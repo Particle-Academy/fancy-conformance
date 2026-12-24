@@ -1,0 +1,143 @@
+/** Independent executable reading of suites/heuristics/SPEC.md, never a golden lookup. */
+type Dict = Record<string, any>;
+export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted";
+
+const legacyNames: Dict = {pageview:"ui.view",click:"ui.activate",dwell:"engage.time",scroll:"engage.scroll",pointer:"pointer.sample"};
+const kinds: Dict = {"ui.view":"pageview","ui.activate":"click","engage.time":"dwell","engage.scroll":"scroll","pointer.sample":"pointer"};
+const names = ["ui.view","ui.activate","ui.change","ui.submit","ui.open","ui.close","ui.copy","engage.time","engage.scroll","pointer.sample","agent.act","agent.tool"];
+const clean = (x: unknown, n: number) => typeof x === "string" && x.trim() ? x.trim().replace(/\s+/g," ").slice(0,n) : null;
+const emptyTarget = () => ({component:null,part:null,instance:null,role:null,name:null});
+function event(e: Dict, batch: Dict, now: number, limits: Dict, registered: string[], m: Mutation): Dict {
+  const v2 = batch.schemaVersion === 2 || e.name !== undefined;
+  const path = typeof e.path === "string" ? (m === "keepQuery" ? e.path : e.path.split(/[?#]/,1)[0]) : "";
+  if (!path || path.length > (limits.max_path_length ?? 255)) throw "invalid_path";
+  if (v2 && m!=="unknownAccepted" && ![...names,...registered].includes(e.name)) throw "unknown_name";
+  const ts = e.ts ?? now;
+  if (ts > now+86400000 || ts < now-2592000000) throw "bad";
+  if ((e.scrollPct != null && (e.scrollPct<0 || e.scrollPct>100)) || (e.dwellMs != null && (e.dwellMs<0 || e.dwellMs>3600000)) || [e.x,e.y].some(x=>x!=null && Math.abs(x)>100000)) throw "bad";
+  const map = v2 ? e.props : e.meta;
+  if (map != null && ((m!=="ignoreMetaBounds" && (Object.keys(map).length>(limits.max_meta_keys??16) || Buffer.byteLength(JSON.stringify(map))>(limits.max_meta_bytes??2048))) || (m!=="nestedMeta" && Object.values(map).some(x=>x!==null && typeof x==="object")))) throw "bad";
+  const actor=e.actor??"human";
+  let name=v2?e.name:legacyNames[e.kind], kind=v2?(kinds[name]??name.split(".")[0]):e.kind;
+  let props=v2?(e.props??null):null;
+  const label=clean(e.label,120);
+  if (!v2 && actor==="agent" && kind==="click" && m!=="agentClick") {
+    kind="agent"; name=e.meta?.via==="relay"?"agent.tool":"agent.act";
+    if(e.meta?.action) props=e.meta.via==="relay"?{tool:e.meta.action}:{action:e.meta.action};
+  }
+  if (!v2 && label) props={...props,legacy_label:label};
+  const pattern = path.split("/").map((s:string)=>/^\d+$/.test(s)||/^[a-f\d]{16,}$/i.test(s)||/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(s)?":id":s).join("/");
+  const target=e.target?{...emptyTarget(),...e.target,name:clean(e.target.name,60)}:emptyTarget();
+  return {siteKey:e.siteKey??batch.siteKey,sessionId:e.sessionId??batch.sessionId??null,eventId:v2?(e.eventId??null):null,schemaVersion:v2?2:1,
+    name,kind,actor,path,ts,route:{name:e.route?.name??null,pattern:e.route?.pattern??pattern},title:v2&&name==="ui.view"?clean(e.title,120):null,
+    target,props,meta:v2?null:(e.meta??null),legacy:{targetId:v2?null:(e.targetId??null),label:v2?null:label}};
+}
+
+function ingest(i: Dict,m: Mutation): Dict {
+  const stored: Dict[]=[]; const receipts=new Map<string,Dict>(); const seen=new Set<string>(); const responses:Dict[]=[];
+  let leaked=false;
+  for(const b of i.batches) {
+    const invalid = !b.siteKey?["siteKey"]:(b.events.length>(i.limits?.max_events_per_batch??500)?["events"]:(![1,2].includes(b.schemaVersion??1)?["schemaVersion"]:[]));
+    if(invalid.length){responses.push({status:422,validation:invalid});continue;}
+    const receiptKey=`${b.siteKey}:${b.batchId}`;
+    if(m!=="noIdentity" && b.batchId && receipts.has(receiptKey)){responses.push({...receipts.get(receiptKey)!,replayed:true});continue;}
+    const errors:Dict[]=[]; let count=0;
+    for(const [index,e] of b.events.entries()) {
+      try {
+        const result=event(e,b,i.now,i.limits??{},i.names??[],m);
+        const key=`${result.siteKey}:${result.eventId}`;
+        if(m!=="noIdentity" && result.eventId && seen.has(key))throw "bad";
+        if(result.eventId)seen.add(key); stored.push(result);count++;
+      }catch(reason){
+        const code=reason==="invalid_path"||reason==="unknown_name"?reason:"<nonempty-code>";
+        errors.push({index:m==="oneBasedErrors"?index+1:index,code});
+        if(m==="echoRejected" && (i.secrets??[]).some((s:string)=>JSON.stringify(e).includes(s)))leaked=true;
+      }
+    }
+    const r={status:202,ok:true,replayed:false,accepted:count,rejected:errors.length,errors};responses.push(r);
+    if(b.batchId)receipts.set(receiptKey,r);
+  }
+  return {responses,events:stored,leaked};
+}
+
+function cors(i: Dict,m: Mutation): Dict {
+  const grant=i.origin!==null && i.origin!=="" && i.origin!=="*" && (i.allowed_origins.includes("*")||i.allowed_origins.includes(i.origin));
+  const enabled=grant && !(m==="noErrorCors" && i.downstream_status>=400);
+  return {status:i.method==="OPTIONS"?204:i.downstream_status,
+    allow_origin:enabled?[m==="literalWildcard"&&i.allowed_origins.includes("*")?"*":i.origin]:[],
+    allow_credentials:enabled&&m!=="dropCredentials"?"true":null,allow_methods:enabled?"POST, OPTIONS":null,
+    allow_headers:enabled?"Content-Type":null,max_age:enabled?"86400":null,vary:[...new Set([...i.existing_vary,"Origin"])].sort()};
+}
+
+function heatmap(i: Dict,m: Mutation): Dict {
+  const grid=Math.max(1,i.grid); const buckets=new Map<number,number>(); let total=0;
+  for(const e of i.events){
+    if(e.site_key!==i.site||e.path!==i.path||!["pointer","click"].includes(e.kind)||e.x==null||e.y==null||!(e.vw>0)||!(e.vh>0)||i.range&&(e.ts<i.range[0]||e.ts>i.range[1]))continue;
+    const x=Math.floor(Math.min(.999999,Math.max(0,e.x/(m==="ignoreViewport"?1000:e.vw)))*grid);
+    const y=Math.floor(Math.min(.999999,Math.max(0,e.y/(m==="ignoreViewport"?1000:e.vh)))*grid);
+    const key=y*grid+x; buckets.set(key,(buckets.get(key)??0)+1);total++;
+  }
+  const max=buckets.size?Math.max(...buckets.values()):0;
+  return {site_key:i.site,path:i.path,grid_size:grid,sample_count:total,max,
+    cells:[...buckets].sort(([a],[b])=>a-b).map(([key,count])=>({x:key%grid,y:Math.floor(key/grid),count,weight:Math.round(count/(m==="divideByTotal"?total:max)*10000)/10000}))};
+}
+
+function sessions(i: Dict,m: Mutation): Dict {
+  const all=new Map<string,Dict>();let count=0;
+  for(const b of i.batches){
+    const events:Dict[]=[];
+    for(const e of b.events){try{events.push(event(e,b,i.now,{},[],""));count++;}catch{}}
+    if(!b.sessionId||!events.length)continue;
+    const ordered=m==="arrayOrder"?events:[...events].sort((a,b)=>a.ts-b.ts);
+    const first=ordered[0]!,last=ordered.at(-1)!; const key=b.siteKey+":"+b.sessionId;
+    const context={lang:b.context?.lang??null,utmSource:b.context?.utm?.source??null};
+    let s=all.get(key);
+    if(!s){s={siteKey:b.siteKey,sessionId:b.sessionId,actor:first.actor,startedAt:first.ts,lastEventAt:first.ts,landingPath:first.path,exitPath:first.path,durationMs:0,events:0,pageviews:0,isBounce:true,...context};all.set(key,s);}
+    else if(m==="overwriteContext")Object.assign(s,context);
+    if(first.ts<s.startedAt){s.startedAt=first.ts;s.landingPath=first.path;}
+    if(last.ts>=s.lastEventAt||m==="lateExit"){s.lastEventAt=Math.max(last.ts,s.lastEventAt);s.exitPath=last.path;s.actor=last.actor;}
+    s.durationMs=s.lastEventAt-s.startedAt;s.events+=events.length;s.pageviews+=events.filter(e=>e.kind==="pageview").length;
+    s.isBounce=s.pageviews<=1 && s.events-s.pageviews<=1;
+  }
+  return {sessions:[...all.values()].sort((a,b)=>(a.siteKey+":"+a.sessionId).localeCompare(b.siteKey+":"+b.sessionId)),storedEvents:count};
+}
+
+function collector(i: Dict,m: Mutation): any {
+  if(i.operation==="builder"){
+    const [a,b]=i.args;
+    if(i.builder==="scrollPercent")return b<=0?100:Math.max(0,Math.min(100,Math.round(a/b*100)));
+    if(i.builder==="buildPageview")return {kind:"pageview",actor:i.args[2]??"human",path:a,ts:b};
+    if(i.builder==="buildEvent")return {eventId:"<generated-id>",name:a,kind:kinds[a]??a.split(".")[0],actor:b.actor??"human",...b};
+    const kind:Dict={buildClick:"click",buildScroll:"scroll",buildPointer:"pointer",buildDwell:"dwell"};
+    return {kind:kind[i.builder],actor:"human",...a};
+  }
+  if(i.operation==="buffer"){
+    const attempts:Dict[]=[];let pending:Dict|undefined,identity=0;let context=true,attempt=0;
+    const send=(batch:Dict)=>{attempts.push(structuredClone(batch));return i.sendResults[attempt++];};
+    for(const e of i.events){
+      if(pending){if(m==="retryIdentity")pending.batchId=`<batch-${++identity}>`;if(!send(pending))continue;pending=undefined;}
+      const b:Dict={url:"https://ingest.example/heuristics/collect",schemaVersion:2,batchId:`<batch-${++identity}>`,siteKey:"site-a",sessionId:"session-a",sentAt:i.now,events:[e]};
+      if(context){b.context={lang:"en"};context=false;} if(!send(b))pending=b;
+    }
+    return {attempts};
+  }
+  let allowed=i.consent===true||m==="consentDefault",queued:Dict[]=[];const events:Dict[]=[];
+  for(const action of i.actions){
+    if(action==="start"&&allowed)queued.push({name:"ui.view",kind:"pageview",actor:"human",path:"/fixture",title:(i.title??"Fixture").slice(0,120)});
+    if(action==="click"&&allowed)queued.push({name:"ui.activate",kind:"click",actor:"human",path:"/fixture",targetName:i.buttonName.slice(0,60)});
+    if(action==="clickInput"&&allowed)queued.push({name:"ui.activate",kind:"click",actor:"human",path:"/fixture",targetName:null});
+    if(action==="deny"){allowed=false;queued=[];}
+    if(action==="flush"&&allowed){events.push(...queued);queued=[];}
+  }
+  return {events};
+}
+
+export function probe(surface: string,input: unknown,mutation: Mutation=""): unknown {
+  const i=input as Dict;
+  if(surface==="wire")return ingest(i,mutation);
+  if(surface==="cors")return cors(i,mutation);
+  if(surface==="heatmap")return heatmap(i,mutation);
+  if(surface==="sessions")return sessions(i,mutation);
+  if(surface==="collector")return collector(i,mutation);
+  throw new Error("Unknown heuristics surface");
+}

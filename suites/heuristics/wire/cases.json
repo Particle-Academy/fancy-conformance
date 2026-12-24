@@ -1,0 +1,1986 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/wire",
+  "cases": [
+    {
+      "id": "0001-v1-remains-accepted",
+      "title": "V1 remains accepted",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "click",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "dwell",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "scroll",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "pointer",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 5,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "engage.time",
+            "kind": "dwell",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "engage.scroll",
+            "kind": "scroll",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "pointer.sample",
+            "kind": "pointer",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "All five legacy kinds map to their documented v2 name without changing kind or actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0002-agent-actions-are-not-clicks",
+      "title": "Agent actions are not clicks",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "click",
+                "path": "/",
+                "ts": 1717000000000,
+                "actor": "agent",
+                "meta": {
+                  "via": "relay",
+                  "action": "save"
+                }
+              },
+              {
+                "kind": "click",
+                "path": "/",
+                "ts": 1717000000000,
+                "actor": "agent",
+                "meta": {
+                  "action": "open"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 2,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "agent.tool",
+            "kind": "agent",
+            "actor": "agent",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": {
+              "tool": "save"
+            },
+            "meta": {
+              "via": "relay",
+              "action": "save"
+            },
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "agent.act",
+            "kind": "agent",
+            "actor": "agent",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": {
+              "action": "open"
+            },
+            "meta": {
+              "action": "open"
+            },
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Agent tool/action mapping keeps these out of click totals and heatmaps.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0003-v2-structured-control-and-page-title",
+      "title": "V2 structured control and page title",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/orders/123",
+                "ts": 1717000000000,
+                "title": "Orders",
+                "route": {
+                  "name": "orders.show",
+                  "pattern": "/orders/:order"
+                },
+                "target": {
+                  "component": "button",
+                  "part": "label",
+                  "instance": "save-order",
+                  "role": "button",
+                  "name": "Save order"
+                },
+                "props": {
+                  "mode": "edit",
+                  "count": 2,
+                  "ready": true,
+                  "empty": null
+                }
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "batch-a"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/orders/123",
+            "ts": 1717000000000,
+            "route": {
+              "name": "orders.show",
+              "pattern": "/orders/:order"
+            },
+            "title": "Orders",
+            "target": {
+              "component": "button",
+              "part": "label",
+              "instance": "save-order",
+              "role": "button",
+              "name": "Save order"
+            },
+            "props": {
+              "mode": "edit",
+              "count": 2,
+              "ready": true,
+              "empty": null
+            },
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "The route, page title, bounded structured target and flat scalar properties remain separate fields.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0004-activation-never-keeps-page-title",
+      "title": "Activation never keeps page title",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.activate",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000,
+                "title": "Page secret",
+                "target": {
+                  "component": "button",
+                  "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+                }
+              }
+            ],
+            "schemaVersion": 2
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": "button",
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "A title belongs to a view, and a target name is bounded to 60 characters.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0005-derive-route-patterns",
+      "title": "Derive route patterns",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "route-0",
+                "path": "/orders/123",
+                "ts": 1717000000000
+              },
+              {
+                "name": "ui.view",
+                "eventId": "route-1",
+                "path": "/users/550e8400-e29b-41d4-a716-446655440000",
+                "ts": 1717000000000
+              },
+              {
+                "name": "ui.view",
+                "eventId": "route-2",
+                "path": "/blobs/0123456789abcdef",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 3,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "route-0",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/orders/123",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/orders/:id"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "route-1",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/users/550e8400-e29b-41d4-a716-446655440000",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/users/:id"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "route-2",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/blobs/0123456789abcdef",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/blobs/:id"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Numeric, UUID and long-hex segments become :id when the host supplies no pattern.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0006-strip-query-and-preserve-legacy-label",
+      "title": "Strip query and preserve legacy label",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "click",
+                "path": "/account?token=secret-token#private",
+                "ts": 1717000000000,
+                "label": "  Save \n order  ",
+                "targetId": "legacy-save"
+              }
+            ]
+          }
+        ],
+        "secrets": [
+          "secret-token",
+          "private"
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/account",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/account"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": {
+              "legacy_label": "Save order"
+            },
+            "meta": null,
+            "legacy": {
+              "targetId": "legacy-save",
+              "label": "Save order"
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Queries and fragments never become report paths; a collapsed legacy label never becomes a target name.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0007-batch-replay-keeps-first-result",
+      "title": "Batch replay keeps first result",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "name": "ui.view",
+                "eventId": "bad",
+                "path": "",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "same-batch"
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "different",
+                "path": "/changed",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "same-batch"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "invalid_path"
+              }
+            ]
+          },
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": true,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "invalid_path"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "A reused batch id returns the first accepted/rejected result, even if the replay body differs, and writes no new event.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0008-event-identity-across-batches",
+      "title": "Event identity across batches",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "one"
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "two"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              }
+            ]
+          },
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 0,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 0,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Event identity deduplicates both within a batch and across different batch ids.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0009-identity-is-site-scoped",
+      "title": "Identity is site scoped",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "batch-a"
+          },
+          {
+            "siteKey": "site-b",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2,
+            "batchId": "batch-a"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          },
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-b",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "The same batch and event ids on another site are independent.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0010-unknown-name-index-and-custom-registration",
+      "title": "Unknown name index and custom registration",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "custom.known",
+                "eventId": "custom",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "name": "custom.secret-sentinel",
+                "eventId": "unknown",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "name": "ui.view",
+                "eventId": "view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2
+          }
+        ],
+        "names": [
+          "custom.known"
+        ],
+        "secrets": [
+          "custom.secret-sentinel"
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 2,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "unknown_name"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "custom",
+            "schemaVersion": 2,
+            "name": "custom.known",
+            "kind": "custom",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "view",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "A registered host name works; a well-formed unregistered name is rejected by its original index without echoing its value.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0011-bad-envelope-is-422",
+      "title": "Bad envelope is 422",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "sessionId": "s",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "siteKey"
+            ]
+          }
+        ],
+        "events": [],
+        "leaked": false
+      },
+      "notes": "A missing site key rejects the envelope before any event or session write.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0012-batch-count-bound-is-envelope-validation",
+      "title": "Batch count bound is envelope validation",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "click",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ],
+        "limits": {
+          "max_events_per_batch": 1
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "events"
+            ]
+          }
+        ],
+        "events": [],
+        "leaked": false
+      },
+      "notes": "A configured batch maximum is enforced on the envelope, not by silently dropping the tail.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0013-nested-meta-rejected-flat-scalars-kept",
+      "title": "Nested meta rejected flat scalars kept",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "label": "ok",
+                  "count": 2,
+                  "ready": true,
+                  "none": null
+                }
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "nested": {
+                    "secret": "nested-sentinel"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "secrets": [
+          "nested-sentinel"
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": {
+              "label": "ok",
+              "count": 2,
+              "ready": true,
+              "none": null
+            },
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Flat scalar/null metadata is allowed; a nested value is an indexed event rejection.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0014-meta-key-count-bound",
+      "title": "Meta key count bound",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "a": 1,
+                  "b": 2
+                }
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "a": 1,
+                  "b": 2,
+                  "c": 3
+                }
+              }
+            ]
+          }
+        ],
+        "limits": {
+          "max_meta_keys": 2
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": {
+              "a": 1,
+              "b": 2
+            },
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "The configured key limit accepts the boundary and rejects the next key.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0015-meta-byte-bound",
+      "title": "Meta byte bound",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "a": "ok"
+                }
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000,
+                "meta": {
+                  "a": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+                }
+              }
+            ]
+          }
+        ],
+        "limits": {
+          "max_meta_bytes": 32
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": {
+              "a": "ok"
+            },
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "The configured JSON byte cap applies even when the map contains only one scalar.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0016-nested-v2-props-rejected",
+      "title": "Nested v2 props rejected",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "event-a",
+                "path": "/",
+                "ts": 1717000000000,
+                "props": {
+                  "ok": false
+                }
+              },
+              {
+                "name": "ui.view",
+                "eventId": "nested",
+                "path": "/",
+                "ts": 1717000000000,
+                "props": {
+                  "bad": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "schemaVersion": 2
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "event-a",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": {
+              "ok": false
+            },
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "v2 props obey the same flat scalar rule; nested arrays cannot bypass it.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0017-path-length-after-query-removal",
+      "title": "Path length after query removal",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/1234567?very-long-query",
+                "ts": 1717000000000
+              },
+              {
+                "kind": "pageview",
+                "path": "/12345678",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ],
+        "limits": {
+          "max_path_length": 8
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "invalid_path"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/1234567",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/:id"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "Length is checked on the privacy-stripped pathname, inclusively.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0018-impossible-numbers-rejected",
+      "title": "Impossible numbers rejected",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "scroll",
+                "path": "/",
+                "ts": 1717000000000,
+                "scrollPct": 100
+              },
+              {
+                "kind": "scroll",
+                "path": "/",
+                "ts": 1717000000000,
+                "scrollPct": 101
+              },
+              {
+                "kind": "dwell",
+                "path": "/",
+                "ts": 1717000000000,
+                "dwellMs": 3600001
+              },
+              {
+                "kind": "pointer",
+                "path": "/",
+                "ts": 1717000000000,
+                "x": 100001
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 3,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              },
+              {
+                "index": 2,
+                "code": "<nonempty-code>"
+              },
+              {
+                "index": 3,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "engage.scroll",
+            "kind": "scroll",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "The public endpoint rejects out-of-range scroll, dwell and coordinates instead of storing impossible values.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0019-timestamp-skew-boundaries",
+      "title": "Timestamp skew boundaries",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717086400000
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717086400001
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1714408000000
+              },
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1714407999999
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 2,
+            "rejected": 2,
+            "errors": [
+              {
+                "index": 1,
+                "code": "<nonempty-code>"
+              },
+              {
+                "index": 3,
+                "code": "<nonempty-code>"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717086400000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 1,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1714408000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "One day future and 30 days past are inclusive boundaries; one millisecond beyond either is rejected.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0020-unsupported-wire-version",
+      "title": "Unsupported wire version",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 3
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "schemaVersion"
+            ]
+          }
+        ],
+        "events": [],
+        "leaked": false
+      },
+      "notes": "An unsupported schema version is an envelope error, not a v1 fallback.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    }
+  ]
+}

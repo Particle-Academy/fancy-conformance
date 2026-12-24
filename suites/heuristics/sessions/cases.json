@@ -1,0 +1,398 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/sessions",
+  "cases": [
+    {
+      "id": "0001-batch-position-is-not-time",
+      "title": "Batch position is not time",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "click",
+                "path": "/last",
+                "ts": 1717000005000,
+                "actor": "agent"
+              },
+              {
+                "kind": "pageview",
+                "path": "/first",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "actor": "agent",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000005000,
+            "landingPath": "/first",
+            "exitPath": "/last",
+            "durationMs": 5000,
+            "events": 2,
+            "pageviews": 1,
+            "isBounce": true,
+            "lang": null,
+            "utmSource": null
+          }
+        ],
+        "storedEvents": 2
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0002-late-beacon-corrects-landing-only",
+      "title": "Late beacon corrects landing only",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/middle",
+                "ts": 1717000010000
+              },
+              {
+                "kind": "click",
+                "path": "/last",
+                "ts": 1717000020000,
+                "actor": "agent"
+              }
+            ],
+            "context": {
+              "lang": "en",
+              "utm": {
+                "source": "first"
+              }
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/early",
+                "ts": 1717000000000
+              }
+            ],
+            "context": {
+              "lang": "fr",
+              "utm": {
+                "source": "late"
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "actor": "agent",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000020000,
+            "landingPath": "/early",
+            "exitPath": "/last",
+            "durationMs": 20000,
+            "events": 3,
+            "pageviews": 2,
+            "isBounce": false,
+            "lang": "en",
+            "utmSource": "first"
+          }
+        ],
+        "storedEvents": 3
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0003-counter-and-bounce-accumulation",
+      "title": "Counter and bounce accumulation",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "click",
+                "path": "/",
+                "ts": 1717000001000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "dwell",
+                "path": "/",
+                "ts": 1717000002000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "actor": "human",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000002000,
+            "landingPath": "/",
+            "exitPath": "/",
+            "durationMs": 2000,
+            "events": 3,
+            "pageviews": 1,
+            "isBounce": false,
+            "lang": null,
+            "utmSource": null
+          }
+        ],
+        "storedEvents": 3
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0004-one-view-is-bounce",
+      "title": "One view is bounce",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "actor": "human",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000000000,
+            "landingPath": "/",
+            "exitPath": "/",
+            "durationMs": 0,
+            "events": 1,
+            "pageviews": 1,
+            "isBounce": true,
+            "lang": null,
+            "utmSource": null
+          }
+        ],
+        "storedEvents": 1
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0005-no-session-id-no-rollup",
+      "title": "No session id no rollup",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": null,
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [],
+        "storedEvents": 1
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0006-rejected-only-batch-no-rollup",
+      "title": "Rejected only batch no rollup",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [],
+        "storedEvents": 0
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0007-site-and-session-isolation",
+      "title": "Site and session isolation",
+      "since": "0.67.0",
+      "input": {
+        "now": 1717000030000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-b",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/b",
+                "ts": 1717000000000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-c",
+            "events": [
+              {
+                "kind": "pageview",
+                "path": "/c",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "actor": "human",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000000000,
+            "landingPath": "/",
+            "exitPath": "/",
+            "durationMs": 0,
+            "events": 1,
+            "pageviews": 1,
+            "isBounce": true,
+            "lang": null,
+            "utmSource": null
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-c",
+            "actor": "human",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000000000,
+            "landingPath": "/c",
+            "exitPath": "/c",
+            "durationMs": 0,
+            "events": 1,
+            "pageviews": 1,
+            "isBounce": true,
+            "lang": null,
+            "utmSource": null
+          },
+          {
+            "siteKey": "site-b",
+            "sessionId": "session-a",
+            "actor": "human",
+            "startedAt": 1717000000000,
+            "lastEventAt": 1717000000000,
+            "landingPath": "/b",
+            "exitPath": "/b",
+            "durationMs": 0,
+            "events": 1,
+            "pageviews": 1,
+            "isBounce": true,
+            "lang": null,
+            "utmSource": null
+          }
+        ],
+        "storedEvents": 3
+      },
+      "notes": "Rollups follow event time, preserve first-seen context and add only accepted events. A late earlier beacon changes landing, never the newer exit/actor.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    }
+  ]
+}

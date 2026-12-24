@@ -1,0 +1,431 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/cors",
+  "cases": [
+    {
+      "id": "0001-wildcard-preflight-reflects",
+      "title": "Wildcard preflight reflects",
+      "since": "0.67.0",
+      "input": {
+        "method": "OPTIONS",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 204,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0002-concrete-preflight-reflects",
+      "title": "Concrete preflight reflects",
+      "since": "0.67.0",
+      "input": {
+        "method": "OPTIONS",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "https://client.example"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 204,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0003-denied-preflight",
+      "title": "Denied preflight",
+      "since": "0.67.0",
+      "input": {
+        "method": "OPTIONS",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "https://other.example"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 204,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0004-absent-origin-preflight",
+      "title": "Absent origin preflight",
+      "since": "0.67.0",
+      "input": {
+        "method": "OPTIONS",
+        "origin": null,
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 204,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0005-wildcard-post-reflects",
+      "title": "Wildcard post reflects",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0006-concrete-post-reflects",
+      "title": "Concrete post reflects",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "https://client.example"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0007-denied-post",
+      "title": "Denied post",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "https://other.example"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0008-absent-origin-post",
+      "title": "Absent origin post",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": null,
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0009-validation-response-keeps-cors",
+      "title": "Validation response keeps cors",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 422,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 422,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0010-throttle-response-keeps-cors",
+      "title": "Throttle response keeps cors",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "https://client.example"
+        ],
+        "downstream_status": 429,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 429,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0011-vary-is-merged",
+      "title": "Vary is merged",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "https://client.example",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": [
+          "Accept-Encoding"
+        ]
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [
+          "https://client.example"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Accept-Encoding",
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0012-opaque-origin-is-reflected",
+      "title": "Opaque origin is reflected",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "null",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [
+          "null"
+        ],
+        "allow_credentials": "true",
+        "allow_methods": "POST, OPTIONS",
+        "allow_headers": "Content-Type",
+        "max_age": "86400",
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0013-empty-origin-is-not-a-grant",
+      "title": "Empty origin is not a grant",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0014-literal-star-origin-is-not-a-grant",
+      "title": "Literal star origin is not a grant",
+      "since": "0.67.0",
+      "input": {
+        "method": "POST",
+        "origin": "*",
+        "allowed_origins": [
+          "*"
+        ],
+        "downstream_status": 202,
+        "existing_vary": []
+      },
+      "expected": {
+        "status": 202,
+        "allow_origin": [],
+        "allow_credentials": null,
+        "allow_methods": null,
+        "allow_headers": null,
+        "max_age": null,
+        "vary": [
+          "Origin"
+        ]
+      },
+      "notes": "Credentialed JSON beacons require one reflected origin and credentials; denied/absent origins receive no CORS grant. Vary preserves cache safety.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    }
+  ]
+}

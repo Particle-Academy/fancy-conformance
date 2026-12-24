@@ -92,6 +92,11 @@ verbatim.
 | `sign/fields` | 11 | The fields an envelope carries (document nodes, final page, per-page marks, the organisation's setting) and the page each lands on, never the final page for a per-page mark |
 | `sign/otp` | 24 | One-time codes: the stored digest, purpose binding, expiry, consumption, replacement, locking, rate limits, the ceremony order, the closed error-code set, refusals as the kit-wide error envelope, and requests for changes |
 | `sign/stored-chain` | 3 | Event chains a RELEASED fancy-sign (v0.7.1) stored on SQLite, with their sealed records: the exact head hash and row count must still verify. Never regenerated |
+| `heuristics/wire` | 20 | Public v1/v2 ingestion: taxonomy, replay identity, bounded metadata, indexed rejection and path privacy |
+| `heuristics/cors` | 14 | Credentialed JSON beacons: reflected origins, preflight, error responses and cache variation |
+| `heuristics/heatmap` | 7 | Sparse viewport-normalized cells, filtering, edge clamping and count/max weights |
+| `heuristics/sessions` | 7 | Chronological landing/exit, late beacons, counters, first-seen context and bounce |
+| `heuristics/collector` | 17 | Released JS producer helpers, stable retries, explicit consent and bounded control labels |
 
 Every case carries an `id`, a `title`, the suite version it arrived in, and —
 where it exists to catch something specific — a `notes` field saying what.

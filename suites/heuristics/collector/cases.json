@@ -1,0 +1,626 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/collector",
+  "cases": [
+    {
+      "id": "0001-legacy-pageview",
+      "title": "Legacy pageview",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildPageview",
+        "args": [
+          "/",
+          1717000000000
+        ]
+      },
+      "expected": {
+        "kind": "pageview",
+        "path": "/",
+        "ts": 1717000000000,
+        "actor": "human"
+      },
+      "notes": "The released v1 builder keeps its public shape and default human actor.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0002-legacy-agent-click",
+      "title": "Legacy agent click",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildClick",
+        "args": [
+          {
+            "path": "/save",
+            "ts": 1717000000000,
+            "x": 5,
+            "y": 8,
+            "vw": 100,
+            "vh": 200,
+            "actor": "agent",
+            "meta": {
+              "via": "relay"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "kind": "click",
+        "path": "/save",
+        "ts": 1717000000000,
+        "x": 5,
+        "y": 8,
+        "vw": 100,
+        "vh": 200,
+        "actor": "agent",
+        "meta": {
+          "via": "relay"
+        }
+      },
+      "notes": "An agent click remains valid v1 producer data; the server owns the agent.tool mapping.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0003-legacy-scroll",
+      "title": "Legacy scroll",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildScroll",
+        "args": [
+          {
+            "path": "/",
+            "ts": 1717000000000,
+            "scrollPct": 75
+          }
+        ]
+      },
+      "expected": {
+        "kind": "scroll",
+        "actor": "human",
+        "path": "/",
+        "ts": 1717000000000,
+        "scrollPct": 75
+      },
+      "notes": "Optional fields are omitted rather than invented or set to null.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0004-legacy-pointer",
+      "title": "Legacy pointer",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildPointer",
+        "args": [
+          {
+            "path": "/",
+            "ts": 1717000000000,
+            "x": 1,
+            "y": 2,
+            "vw": 100,
+            "vh": 200
+          }
+        ]
+      },
+      "expected": {
+        "kind": "pointer",
+        "actor": "human",
+        "path": "/",
+        "ts": 1717000000000,
+        "x": 1,
+        "y": 2,
+        "vw": 100,
+        "vh": 200
+      },
+      "notes": "Optional fields are omitted rather than invented or set to null.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0005-legacy-dwell",
+      "title": "Legacy dwell",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildDwell",
+        "args": [
+          {
+            "path": "/",
+            "ts": 1717000000000,
+            "dwellMs": 5000
+          }
+        ]
+      },
+      "expected": {
+        "kind": "dwell",
+        "actor": "human",
+        "path": "/",
+        "ts": 1717000000000,
+        "dwellMs": 5000
+      },
+      "notes": "Optional fields are omitted rather than invented or set to null.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0006-non-scrollable-is-seen",
+      "title": "Non scrollable is seen",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "scrollPercent",
+        "args": [
+          0,
+          0
+        ]
+      },
+      "expected": 100,
+      "notes": "Scroll percentage is an integer clamped to 0..100; a non-scrollable page is fully seen.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0007-scroll-rounding",
+      "title": "Scroll rounding",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "scrollPercent",
+        "args": [
+          1,
+          3
+        ]
+      },
+      "expected": 33,
+      "notes": "Scroll percentage is an integer clamped to 0..100; a non-scrollable page is fully seen.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0008-scroll-clamping",
+      "title": "Scroll clamping",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "scrollPercent",
+        "args": [
+          120,
+          100
+        ]
+      },
+      "expected": 100,
+      "notes": "Scroll percentage is an integer clamped to 0..100; a non-scrollable page is fully seen.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0009-v2-agent-builder",
+      "title": "V2 agent builder",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildEvent",
+        "args": [
+          "agent.act",
+          {
+            "path": "/",
+            "ts": 1717000000000,
+            "actor": "agent",
+            "props": {
+              "action": "save"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "eventId": "<generated-id>",
+        "name": "agent.act",
+        "kind": "agent",
+        "actor": "agent",
+        "path": "/",
+        "ts": 1717000000000,
+        "props": {
+          "action": "save"
+        }
+      },
+      "notes": "v2 agent activity is not projected as a click, and receives a nonempty generated event identity.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0010-v2-structured-builder",
+      "title": "V2 structured builder",
+      "since": "0.67.0",
+      "input": {
+        "operation": "builder",
+        "builder": "buildEvent",
+        "args": [
+          "ui.view",
+          {
+            "path": "/orders/123",
+            "ts": 1717000000000,
+            "route": {
+              "name": "orders.show",
+              "pattern": "/orders/:id"
+            },
+            "title": "Orders"
+          }
+        ]
+      },
+      "expected": {
+        "eventId": "<generated-id>",
+        "name": "ui.view",
+        "kind": "pageview",
+        "actor": "human",
+        "path": "/orders/123",
+        "ts": 1717000000000,
+        "route": {
+          "name": "orders.show",
+          "pattern": "/orders/:id"
+        },
+        "title": "Orders"
+      },
+      "notes": "A v2 builder preserves route and page title and omits absent target/props fields.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0011-context-only-first-batch",
+      "title": "Context only first batch",
+      "since": "0.67.0",
+      "input": {
+        "operation": "buffer",
+        "now": 1717000000000,
+        "sendResults": [
+          true,
+          true
+        ],
+        "events": [
+          {
+            "eventId": "first",
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000
+          },
+          {
+            "eventId": "second",
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "attempts": [
+          {
+            "url": "https://ingest.example/heuristics/collect",
+            "schemaVersion": 2,
+            "batchId": "<batch-1>",
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "sentAt": 1717000000000,
+            "events": [
+              {
+                "eventId": "first",
+                "name": "ui.view",
+                "kind": "pageview",
+                "actor": "human",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "context": {
+              "lang": "en"
+            }
+          },
+          {
+            "url": "https://ingest.example/heuristics/collect",
+            "schemaVersion": 2,
+            "batchId": "<batch-2>",
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "sentAt": 1717000000000,
+            "events": [
+              {
+                "eventId": "second",
+                "name": "ui.activate",
+                "kind": "click",
+                "actor": "human",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "notes": "Successful flush consumes the context once; each fresh batch has its own nonempty identity.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0012-failed-batch-retried-unchanged",
+      "title": "Failed batch retried unchanged",
+      "since": "0.67.0",
+      "input": {
+        "operation": "buffer",
+        "now": 1717000000000,
+        "sendResults": [
+          false,
+          true,
+          true
+        ],
+        "events": [
+          {
+            "eventId": "first",
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000
+          },
+          {
+            "eventId": "second",
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "attempts": [
+          {
+            "url": "https://ingest.example/heuristics/collect",
+            "schemaVersion": 2,
+            "batchId": "<batch-1>",
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "sentAt": 1717000000000,
+            "events": [
+              {
+                "eventId": "first",
+                "name": "ui.view",
+                "kind": "pageview",
+                "actor": "human",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "context": {
+              "lang": "en"
+            }
+          },
+          {
+            "url": "https://ingest.example/heuristics/collect",
+            "schemaVersion": 2,
+            "batchId": "<batch-1>",
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "sentAt": 1717000000000,
+            "events": [
+              {
+                "eventId": "first",
+                "name": "ui.view",
+                "kind": "pageview",
+                "actor": "human",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "context": {
+              "lang": "en"
+            }
+          },
+          {
+            "url": "https://ingest.example/heuristics/collect",
+            "schemaVersion": 2,
+            "batchId": "<batch-2>",
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "sentAt": 1717000000000,
+            "events": [
+              {
+                "eventId": "second",
+                "name": "ui.activate",
+                "kind": "click",
+                "actor": "human",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "notes": "A transport refusal retains identical bytes and batch id, retrying before newer events without dropping first-batch context.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0013-consent-denied-by-default",
+      "title": "Consent denied by default",
+      "since": "0.67.0",
+      "input": {
+        "operation": "browser",
+        "consent": "absent",
+        "actions": [
+          "start",
+          "flush",
+          "stop"
+        ]
+      },
+      "expected": {
+        "events": []
+      },
+      "notes": "Without explicit consent a started collector sends nothing. The documented development warning is not a network event.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0014-consent-enables-one-view",
+      "title": "Consent enables one view",
+      "since": "0.67.0",
+      "input": {
+        "operation": "browser",
+        "consent": true,
+        "actions": [
+          "start",
+          "flush",
+          "stop"
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/fixture",
+            "title": "Fixture"
+          }
+        ]
+      },
+      "notes": "Explicit consent enables the one initial view; other automatic trackers are disabled by this fixture.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0015-withdrawal-drops-unsent-events",
+      "title": "Withdrawal drops unsent events",
+      "since": "0.67.0",
+      "input": {
+        "operation": "browser",
+        "consent": true,
+        "actions": [
+          "start",
+          "deny",
+          "flush",
+          "stop"
+        ]
+      },
+      "expected": {
+        "events": []
+      },
+      "notes": "Withdrawing consent clears the queued initial view before any flush.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0016-bounded-title-and-control-name",
+      "title": "Bounded title and control name",
+      "since": "0.67.0",
+      "input": {
+        "operation": "browser",
+        "consent": true,
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "buttonName": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+        "actions": [
+          "start",
+          "click",
+          "flush",
+          "stop"
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/fixture",
+            "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+          },
+          {
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/fixture",
+            "targetName": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+          }
+        ]
+      },
+      "notes": "Page titles are bounded to 120 characters and activated control names to 60; form values and container text are never used.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    },
+    {
+      "id": "0017-form-values-never-label-controls",
+      "title": "Form values never label controls",
+      "since": "0.67.0",
+      "input": {
+        "operation": "browser",
+        "consent": true,
+        "actions": [
+          "start",
+          "clickInput",
+          "flush",
+          "stop"
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/fixture",
+            "title": "Fixture"
+          },
+          {
+            "name": "ui.activate",
+            "kind": "click",
+            "actor": "human",
+            "path": "/fixture",
+            "targetName": null
+          }
+        ]
+      },
+      "notes": "A clicked input has no accessible label here. Its value and its containing text must not become its name or appear anywhere in sent JSON.",
+      "skip": {
+        "php": "The PHP package is an ingestion/query server, not a browser collector.",
+        "python": "The planned Python package is a server; browser collection belongs to the JS producer."
+      }
+    }
+  ]
+}

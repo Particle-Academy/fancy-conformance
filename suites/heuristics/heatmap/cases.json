@@ -1,0 +1,437 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/heatmap",
+  "cases": [
+    {
+      "id": "0001-empty-has-no-cells",
+      "title": "Empty has no cells",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": []
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 0,
+        "max": 0,
+        "cells": []
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0002-weight-is-relative-to-busiest-cell",
+      "title": "Weight is relative to busiest cell",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 50,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 90,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 500,
+            "y": 500,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 4,
+        "max": 3,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "count": 3,
+            "weight": 1
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "count": 1,
+            "weight": 0.3333
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0003-negative-and-far-edge-clamp",
+      "title": "Negative and far edge clamp",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": -5,
+            "y": -5,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 1000,
+            "y": 1000,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 2,
+        "max": 1,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "count": 1,
+            "weight": 1
+          },
+          {
+            "x": 9,
+            "y": 9,
+            "count": 1,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0004-each-sample-has-own-viewport",
+      "title": "Each sample has own viewport",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 500,
+            "y": 500,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "click",
+            "x": 50,
+            "y": 50,
+            "vw": 100,
+            "vh": 100,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 2,
+        "max": 2,
+        "cells": [
+          {
+            "x": 5,
+            "y": 5,
+            "count": 2,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0005-filter-ineligible-samples",
+      "title": "Filter ineligible samples",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": null,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 0,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": null,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "agent",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "other",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/other",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 1,
+        "max": 1,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "count": 1,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0006-grid-is-at-least-one",
+      "title": "Grid is at least one",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 0,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 500,
+            "y": 500,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 1,
+        "sample_count": 1,
+        "max": 1,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "count": 1,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    },
+    {
+      "id": "0007-range-is-inclusive",
+      "title": "Range is inclusive",
+      "since": "0.67.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1716999999000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 500,
+            "y": 500,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000001000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "pointer",
+            "x": 10,
+            "y": 10,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000002000
+          }
+        ],
+        "range": [
+          1717000000000,
+          1717000001000
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 2,
+        "max": 1,
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "count": 1,
+            "weight": 1
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "count": 1,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Each sample is normalized by its own viewport; cells are sparse and sorted by (y,x), with weight round(count/max,4).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
+    }
+  ]
+}

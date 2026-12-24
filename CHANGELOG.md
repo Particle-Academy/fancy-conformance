@@ -10,6 +10,15 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Five authored heuristics suites (65 cases): v1/v2 ingestion and replay
+  identities, credentialed collector CORS, sparse heatmap weights, chronological
+  session rollups, and the JS collector's builders, retry, consent and labels.
+  Server and producer applicability is explicit on every row. Independent
+  controls and 18 semantic mutants pin the contract; pixel HMAC, retention and
+  concurrent database locking are explicitly outside this first set.
+
 ## [0.66.0] - 2026-12-24
 
 ### Added

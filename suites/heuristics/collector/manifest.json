@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/collector",
+  "title": "Heuristics collector",
+  "since": "0.67.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Released browser producer: v1 helpers, v2 identity/retry, explicit consent and bounded labels.",
+    "function": "collectorScenario(input) -> wireObservation",
+    "reference": "authored",
+    "referenceNote": "Authored from the PHP and JS README wire contracts, PHP CHANGELOG 0.6 chronological-rollup contract, and the reviewed CORS/heatmap corrections of 2026-12-24. No implementation output was used to choose goldens. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "node",
+        "package": "@particle-academy/fancy-heuristics-js",
+        "symbol": "buildEvent / EventBuffer / createCollector"
+      }
+    ]
+  },
+  "notes": [
+    "Builders compare their entire returned JSON shape. Only a nonempty generated eventId is replaced with <generated-id>.",
+    "Buffer attempts compare complete batches, retaining equality/distinctness of nonempty generated ids via <batch-N>. Retry bytes must be identical before this projection.",
+    "Browser cases run an actual browser with only pageview/click tracking enabled as needed. The projection compares ordered event name/kind/actor/path and page title or activated-control name. All generated identities must be present and unique.",
+    "No server case is claimed as a JS pass: all server rows carry explicit node skip reasons, and the runner must list them.",
+    "The Python server port is not implemented yet. Its server runner must consume these same rows; collector rows explicitly do not apply.",
+    "Pixel HMAC, retention, pixel verification, full UA classification and GA report variants are outside this first suite."
+  ]
+}

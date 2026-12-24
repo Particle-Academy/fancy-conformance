@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/wire",
+  "title": "Heuristics wire",
+  "since": "0.67.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Public ingestion: v1 acceptance, v2 identities/taxonomy, indexed refusal and privacy.",
+    "function": "ingestScenario(input) -> {responses, events, leaked}",
+    "reference": "authored",
+    "referenceNote": "Authored from the PHP and JS README wire contracts, PHP CHANGELOG 0.6 chronological-rollup contract, and the reviewed CORS/heatmap corrections of 2026-12-24. No implementation output was used to choose goldens. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/fancy-heuristics",
+        "symbol": "FancyHeuristics\\HeuristicsManager::ingest"
+      }
+    ]
+  },
+  "notes": [
+    "Every case starts with empty storage and a fixed clock; every batch uses the public skew checks.",
+    "Event projection is specified in ../SPEC.md. Only invalid_path and unknown_name code spellings are public goldens; other nonempty rejection codes are projected as <nonempty-code>.",
+    "422 responses compare validation field names, not framework message prose. The exact 202 result keys are compared.",
+    "The Python server port is not implemented yet. Its server runner must consume these same rows; collector rows explicitly do not apply.",
+    "Pixel HMAC, retention, pixel verification, full UA classification and GA report variants are outside this first suite."
+  ]
+}

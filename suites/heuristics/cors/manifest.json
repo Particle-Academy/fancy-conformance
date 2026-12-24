@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/cors",
+  "title": "Heuristics cors",
+  "since": "0.67.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Credentialed collector CORS on preflight and downstream responses.",
+    "function": "corsScenario(input) -> responseHeaders",
+    "reference": "authored",
+    "referenceNote": "Authored from the PHP and JS README wire contracts, PHP CHANGELOG 0.6 chronological-rollup contract, and the reviewed CORS/heatmap corrections of 2026-12-24. No implementation output was used to choose goldens. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/fancy-heuristics",
+        "symbol": "FancyHeuristics\\Http\\Middleware\\HandleHeuristicsCors::handle"
+      }
+    ]
+  },
+  "notes": [
+    "The response header projection includes all Access-Control-Allow-* fields, max age and Vary, whose set is sorted.",
+    "OPTIONS short-circuits with 204; POST uses the declared downstream status (including 422 and 429).",
+    "This is the middleware contract. End-to-end browser delivery and route-cache/throttle ordering are additional package integration checks, not claimed by these data rows.",
+    "The Python server port is not implemented yet. Its server runner must consume these same rows; collector rows explicitly do not apply.",
+    "Pixel HMAC, retention, pixel verification, full UA classification and GA report variants are outside this first suite."
+  ]
+}

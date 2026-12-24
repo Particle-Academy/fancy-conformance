@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/sessions",
+  "title": "Heuristics sessions",
+  "since": "0.67.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Chronological per-site/session engagement rollups.",
+    "function": "sessionScenario(input) -> {sessions, storedEvents}",
+    "reference": "authored",
+    "referenceNote": "Authored from the PHP and JS README wire contracts, PHP CHANGELOG 0.6 chronological-rollup contract, and the reviewed CORS/heatmap corrections of 2026-12-24. No implementation output was used to choose goldens. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/fancy-heuristics",
+        "symbol": "FancyHeuristics\\Services\\SessionRollup::rollUp"
+      }
+    ]
+  },
+  "notes": [
+    "startedAt and lastEventAt are UTC epoch milliseconds; rows are sorted by (siteKey,sessionId).",
+    "This table proves sequential accumulation and late-arrival semantics. Concurrent SQL row-lock correctness remains a native integration test, not a claim of these fixtures.",
+    "The Python server port is not implemented yet. Its server runner must consume these same rows; collector rows explicitly do not apply.",
+    "Pixel HMAC, retention, pixel verification, full UA classification and GA report variants are outside this first suite."
+  ]
+}
