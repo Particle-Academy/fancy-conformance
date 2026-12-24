@@ -26,6 +26,7 @@ Implementations:
 | `message` | Required. One plain sentence, section 5 rules applied. Never exception text (section 4.4). At most 4000 code points; 300 unless the app raised the limit (section 4.0). |
 | `field` | Optional. Dotted path (section 3.3) of the one field at fault. Never on a 422 (it uses `errors`). |
 | `limit` | Optional. `{name, max, actual?}`, integers, the limit that refused the request. |
+| `customMessage` | Optional. Only ever `true`, and only on a `body_too_large` whose `message` is the app's configured `bodyTooLargeMessage` (section 3.1). Absent everywhere else, never `false`. It tells a client to show `message` instead of rebuilding the sentence from `limit`. A client that does not know it rebuilds the sentence, as before. |
 | `errors` | Present on every 422 and only on a 422, at least one item. Item: `{error, message, field?, limit?}`. |
 | `retryAfter` | Optional non-negative integer seconds. Present exactly when the response carries a delta-seconds `Retry-After`, and equal to it. |
 | `requestId` | Required. Equal to the response's request-id header. |
@@ -66,6 +67,7 @@ when a request id is known. Nothing a server or an exception said reaches it.
 
 - **`body_too_large` with a `limit`:** `This request is {bytes(actual)}, over this endpoint's limit of {bytes(max)}.`;
   without `actual`: `This request is over this endpoint's limit of {bytes(max)}.`
+  A route's own `bodyTooLargeMessage` (3.1) replaces it.
 - **`workbook_too_large`**, by `limit.name` (counts through `count()`, sizes through `bytes()`):
   - `maxRows`: `This spreadsheet has {actual} rows, over the limit of {max}.`
   - `maxColumns`: `This spreadsheet has {actual} columns, over the limit of {max}.`
@@ -117,6 +119,7 @@ Per route, every one configurable (names identical in every port):
 | `maxErrors` | 20 |
 | `finiteNumbers` | true |
 | `maxMessageLength` | 300 |
+| `bodyTooLargeMessage` | absent |
 | `workbook.maxRows` | 100000 |
 | `workbook.maxColumns` | 1000 |
 | `workbook.maxCells` | 100000 |
@@ -130,7 +133,40 @@ integer **no greater than 4000**: a larger value is refused when the settings ar
 built, like any other bad value, so a misconfiguration cannot send unbounded text.
 It changes the length and nothing else.
 
-A row's `input.limits` overrides the defaults key by key; `input.config` sets the app-wide two.
+**`bodyTooLargeMessage`** (since 0.65.0) is the app's own `message` for the guard's
+413 `body_too_large` answer.
+
+- **Absent, the sentence is the 2.2 template** and nothing changes.
+- **It is a fixed string.** Not a callback and not a template: the guard answers before
+  sign-in, so anything taken from the request would be reflected to anyone. Text that
+  looks like a placeholder or like markup is sent as written.
+- **A value is refused** when the settings are built, or where the route declares it,
+  if it is not a string, is not valid Unicode text, or is empty after `sanitise`.
+- **It is sent as `sanitise(text, maxMessageLength)`**, with the `maxMessageLength`
+  resolved for the same route: the rule every other public message follows (4.0).
+- **It reaches that one answer.** Every other refusal, everything the renderer writes
+  (section 4, an app's own 413 included) and `workbook_too_large` ignore it.
+- `status`, `error` and `limit` are the same with it and without it.
+
+**Precedence** is per setting, and the same for every setting. A route's limits are the
+defaults, overridden key by key by the app's `limits`, then by ONE of these:
+
+1. what the route itself declares (a profile's limits, or inline limits);
+2. only when it declares nothing, the `routes` entry for its name (a profile name, or
+   inline limits).
+
+So a route that sets `maxBodyBytes` and no message keeps the app's
+`bodyTooLargeMessage`, and a `routes` entry contributes nothing to a route that declares
+its own limits.
+
+A row's `input.limits` is the app's `limits`; `input.config` sets the app-wide two.
+`input.profiles` and `input.routes` are the app's named profiles and its limits by route
+name. `input.route` is the route that serves the request: `{name?, guard?}`, where
+`guard` is what the route declares (a profile name, or inline limits).
+
+Fn `configure` takes the same `limits`, `profiles`, `routes` and `route`, builds the app
+without sending a request, and gives `{accepted: true}`, or `{refused: name}` with the
+setting the error names.
 
 ### 3.2 Order
 
@@ -148,7 +184,8 @@ A row's `input.limits` overrides the defaults key by key; `input.config` sets th
    `Content-Type` header is present. Section 3.3.
 4. **Pass.** The application receives the identical bytes.
 
-The 413 envelope: `{error: "body_too_large", message, limit: {name: "maxBodyBytes", max, actual?}, requestId}`.
+The 413 envelope: `{error: "body_too_large", message, limit: {name: "maxBodyBytes", max, actual?}, customMessage?, requestId}`.
+With a `bodyTooLargeMessage`, `message` is that text and `customMessage` is `true`.
 
 ### 3.3 The scan
 
@@ -326,6 +363,9 @@ Output: `null` for a status from 100 to 399. Otherwise
      items give `{n} fields need attention.` Items are the envelope's `errors[]` (with or
      without a field), FastAPI's list entries, or Laravel's fields.
    - **`rate_limited`, or status 429:** the template.
+   - **`body_too_large` in an envelope whose `customMessage` is exactly `true`**, when the
+     `message` is non-empty after `sanitise`: that message, under the client's own length
+     limit. No other code reads `customMessage`, and no other value of it counts.
    - **`body_too_large` or `workbook_too_large` with a well-formed `limit`:** the template.
    - **the server's message** (envelope `message`, `detail`, or Laravel `message`), when
      non-empty after `sanitise`.

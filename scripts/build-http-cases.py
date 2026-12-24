@@ -888,6 +888,178 @@ def error_envelope() -> None:
         "sets the prototype and the field silently disappears.",
     )
 
+    # --- a route's own 413 message (since 0.65.0, SPEC 6 item 6). Appended
+    # after every earlier row, so no id moves. Every sentence is typed.
+    def own(slug: str, title: str, status: int, body: object, expected: object, notes: str) -> None:
+        norm(slug, title, status, {}, json.dumps(body), expected, since="0.65.0", notes=notes)
+
+    ten_mb = {"name": "maxBodyBytes", "max": 10485760, "actual": 13002342}
+    own(
+        "413-custom-message",
+        "A route's own 413 message is shown instead of the template",
+        413,
+        {
+            "error": "body_too_large",
+            "message": "Split the upload into smaller files and try again.",
+            "limit": ten_mb,
+            "customMessage": True,
+            "requestId": "r-20",
+        },
+        out(
+            413,
+            "body_too_large",
+            "Split the upload into smaller files and try again.",
+            rid="r-20",
+        ),
+        "customMessage says the message is the route's own. Row 0033 is the same body without "
+        "it, and still rebuilds the sentence.",
+    )
+    own(
+        "413-custom-not-true",
+        "Only the boolean true counts: a string does not",
+        413,
+        {
+            "error": "body_too_large",
+            "message": "server wording",
+            "limit": ten_mb,
+            "customMessage": "true",
+            "requestId": "r-21",
+        },
+        out(
+            413,
+            "body_too_large",
+            "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+            rid="r-21",
+        ),
+        "Truthiness differs between languages (PHP's '0', JavaScript's 'false'), so the field is "
+        "compared with true and nothing else.",
+    )
+    own(
+        "413-custom-false",
+        "customMessage false is the generated sentence",
+        413,
+        {
+            "error": "body_too_large",
+            "message": "server wording",
+            "limit": ten_mb,
+            "customMessage": False,
+            "requestId": "r-22",
+        },
+        out(
+            413,
+            "body_too_large",
+            "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+            rid="r-22",
+        ),
+        "No Fancy server sends false; a client must still not read its presence as yes.",
+    )
+    own(
+        "413-custom-long",
+        "The client's own length limit applies to a custom message",
+        413,
+        {
+            "error": "body_too_large",
+            "message": "m" * 1000,
+            "limit": ten_mb,
+            "customMessage": True,
+            "requestId": "r-23",
+        },
+        out(413, "body_too_large", "m" * 299 + chr(0x2026), rid="r-23"),
+        "The server may have been set to send up to 4000. The client keeps 300 by default.",
+    )
+    own(
+        "413-custom-hygiene",
+        "A custom message is cleaned, and its markup stays text",
+        413,
+        {
+            "error": "body_too_large",
+            "message": "<b>Too" + chr(10) + chr(0) + "big</b> {max}",
+            "limit": ten_mb,
+            "customMessage": True,
+            "requestId": "r-24",
+        },
+        out(413, "body_too_large", "<b>Too big</b> {max}", rid="r-24"),
+        "The upstream may not be a Fancy server, so the client cleans it again. Nothing is "
+        "escaped or filled in: the sentence is text.",
+    )
+    own(
+        "413-custom-blank",
+        "A custom message that cleans to nothing falls back to the template",
+        413,
+        {
+            "error": "body_too_large",
+            "message": " " + chr(10) + " ",
+            "limit": ten_mb,
+            "customMessage": True,
+            "requestId": "r-25",
+        },
+        out(
+            413,
+            "body_too_large",
+            "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+            rid="r-25",
+        ),
+        "An empty toast says less than the generated sentence.",
+    )
+    own(
+        "workbook-custom-ignored",
+        "customMessage does not reach workbook_too_large",
+        413,
+        {
+            "error": "workbook_too_large",
+            "message": "server wording",
+            "limit": {"name": "maxRows", "max": 100000, "actual": 150000},
+            "customMessage": True,
+            "requestId": "r-26",
+        },
+        out(
+            413,
+            "workbook_too_large",
+            "This spreadsheet has 150,000 rows, over the limit of 100,000.",
+            rid="r-26",
+        ),
+        "Same status, different refusal. Only body_too_large reads the field.",
+    )
+    own(
+        "429-custom-ignored",
+        "customMessage does not reach a rate limit",
+        429,
+        {
+            "error": "rate_limited",
+            "message": "server wording",
+            "customMessage": True,
+            "retryAfter": 30,
+            "requestId": "r-27",
+        },
+        out(
+            429,
+            "rate_limited",
+            "Too many requests. Try again in 30 seconds.",
+            retry=30,
+            rid="r-27",
+        ),
+        "A 429 always uses its template.",
+    )
+    own(
+        "500-custom-ignored",
+        "customMessage never lets a 5xx show server text",
+        500,
+        {
+            "error": "body_too_large",
+            "message": "db at 10.0.0.4 refused",
+            "limit": ten_mb,
+            "customMessage": True,
+            "requestId": "r-28",
+        },
+        out(
+            500,
+            "body_too_large",
+            "Something went wrong on our side. If it keeps happening, quote reference r-28.",
+            rid="r-28",
+        ),
+        "An upstream could set the field on a crash. The 5xx rule is checked first.",
+    )
+
     d = HTTP / "error-envelope"
     write_json(
         d / "cases.json",
@@ -2003,6 +2175,362 @@ def request_guards(holy_sheet_src: str) -> None:
         limits={"maxMessageLength": 4000},
     )
 
+    # --- the app's own 413 message (since 0.65.0, SPEC 3.1). Appended after
+    # every earlier row, so no id moves. Every sentence below is typed.
+    split = "Split the upload into smaller files and try again."
+    over = "x" * 11  # 11 bytes against a cap of 10
+
+    def bm(
+        slug: str,
+        title: str,
+        expected: object,
+        *,
+        limits: dict[str, object] | None = None,
+        profiles: dict[str, object] | None = None,
+        routes: dict[str, object] | None = None,
+        route: dict[str, object] | None = None,
+        body: object = over,
+        headers: dict[str, str] | None = None,
+        **extra: object,
+    ) -> None:
+        h: dict[str, str] = {"content-type": "text/plain", "content-length": "11"}
+        h.update(headers or {})
+        inp: dict[str, object] = {"headers": {k: v for k, v in h.items() if v != ""}, "body": body}
+        for key, value in (
+            ("limits", limits),
+            ("profiles", profiles),
+            ("routes", routes),
+            ("route", route),
+        ):
+            if value is not None:
+                inp[key] = value
+        t.add(slug, title, "guard", inp, expected, since="0.65.0", **extra)
+
+    def own(message: str, mx: int = 10) -> dict[str, object]:
+        """The guard's 413 for the 11-byte body, with the app's own message."""
+        return refused(
+            413,
+            env(
+                "body_too_large",
+                message,
+                limit={"name": "maxBodyBytes", "max": mx, "actual": 11},
+                customMessage=True,
+            ),
+            "none",
+        )
+
+    def generated(mx: int) -> dict[str, object]:
+        return refused(
+            413,
+            env(
+                "body_too_large",
+                f"This request is 11 bytes, over this endpoint's limit of {mx} bytes.",
+                limit={"name": "maxBodyBytes", "max": mx, "actual": 11},
+            ),
+            "none",
+        )
+
+    bm(
+        "own-413-app",
+        "The app's bodyTooLargeMessage replaces the sentence and nothing else",
+        own(split),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": split},
+        notes="Status, code and limit are what they were. customMessage tells a client that the "
+        "message is the app's, so it does not rebuild the sentence from the limit.",
+    )
+    bm(
+        "own-413-absent",
+        "With no bodyTooLargeMessage the sentence is generated, with no customMessage",
+        generated(10),
+        limits={"maxBodyBytes": 10},
+    )
+    bm(
+        "own-413-counted",
+        "It also answers an overflow found by counting",
+        refused(
+            413,
+            env(
+                "body_too_large",
+                split,
+                limit={"name": "maxBodyBytes", "max": 10},
+                customMessage=True,
+            ),
+            "bounded",
+        ),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": split},
+        headers={"content-type": "application/json", "content-length": ""},
+        notes="No Content-Length: the total is unknown, so limit.actual is still omitted.",
+    )
+    bm(
+        "own-413-long",
+        "Text over 300 code points is truncated like any public message",
+        own("m" * 299 + chr(0x2026)),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": "m" * 5000},
+        notes="It is not refused for its length, and there is no second limit: maxMessageLength "
+        "governs it.",
+    )
+    bm(
+        "own-413-long-raised",
+        "maxMessageLength raises its limit too",
+        own("m" * 1999 + chr(0x2026)),
+        limits={"maxBodyBytes": 10, "maxMessageLength": 2000, "bodyTooLargeMessage": "m" * 5000},
+    )
+    bm(
+        "own-413-route-length",
+        "The route's maxMessageLength cuts the app's message",
+        own("Split the" + chr(0x2026)),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": split},
+        route={"guard": {"maxMessageLength": 10}},
+        notes="Both settings are resolved for the route first; then the text is cut. A port that "
+        "cleans the text when the app starts cuts it at the app's 300 instead.",
+    )
+    bm(
+        "own-413-controls",
+        "Control characters become spaces",
+        own("Too big [31m. Try a smaller file."),
+        limits={
+            "maxBodyBytes": 10,
+            "bodyTooLargeMessage": "  Too"
+            + chr(0)
+            + chr(13)
+            + chr(10)
+            + "big"
+            + chr(27)
+            + "[31m."
+            + chr(0x85)
+            + "Try a"
+            + chr(9)
+            + "smaller"
+            + chr(0x7F)
+            + "file."
+            + chr(10),
+        },
+    )
+    bm(
+        "own-413-bidi",
+        "Direction-changing characters are kept, as in every other public message",
+        own("Too " + chr(0x202E) + "big" + chr(0x202C) + " " + chr(0x2066) + "file" + chr(0x2069)),
+        limits={
+            "maxBodyBytes": 10,
+            "bodyTooLargeMessage": "Too "
+            + chr(0x202E)
+            + "big"
+            + chr(0x202C)
+            + " "
+            + chr(0x2066)
+            + "file"
+            + chr(0x2069),
+        },
+        notes="sanitise (2.3) replaces C0, DEL and C1 only, and right-to-left languages need these "
+        "characters. The message gets the same rule as the rest, not a stricter one of its own.",
+    )
+    markup = '<b>Too big</b> <script>alert(1)</script> &amp; "more"'
+    bm(
+        "own-413-markup",
+        "Text that looks like HTML is sent as written",
+        own(markup),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": markup},
+        notes="The answer is JSON and the message is text. Escaping it here would show a reader "
+        "&lt;b&gt;.",
+    )
+    holes = "Limit {max} {0} :max %s %1$s %(max)s ${actual} {{ path }} {x-name}"
+    bm(
+        "own-413-placeholders",
+        "Text that looks like a placeholder is sent as written",
+        own(holes),
+        limits={"maxBodyBytes": 10, "bodyTooLargeMessage": holes},
+        headers={"x-name": "reflected"},
+        notes="There is no template. The guard answers before sign-in, so a value taken from the "
+        "request would be reflected to anyone.",
+    )
+
+    # precedence: app limits, then what the route declares, else its name's entry
+    app = {"maxBodyBytes": 10, "bodyTooLargeMessage": "From the app."}
+    bm(
+        "own-413-profile",
+        "A profile's message wins over the app's",
+        own("From the profile."),
+        limits=app,
+        profiles={"small": {"bodyTooLargeMessage": "From the profile."}},
+        route={"guard": "small"},
+    )
+    bm(
+        "own-413-by-name",
+        "A message by route name wins over the app's",
+        own("From the route name."),
+        limits=app,
+        routes={"imports.store": {"bodyTooLargeMessage": "From the route name."}},
+        route={"name": "imports.store"},
+    )
+    bm(
+        "own-413-by-name-profile",
+        "A route name may point at a profile",
+        own("From the profile."),
+        limits=app,
+        profiles={"small": {"bodyTooLargeMessage": "From the profile."}},
+        routes={"imports.store": "small"},
+        route={"name": "imports.store"},
+    )
+    bm(
+        "own-413-inline",
+        "The route's inline message wins over its name's entry and the app's",
+        own("From the route itself."),
+        limits=app,
+        routes={"imports.store": {"bodyTooLargeMessage": "From the route name."}},
+        route={
+            "name": "imports.store",
+            "guard": {"bodyTooLargeMessage": "From the route itself."},
+        },
+    )
+    bm(
+        "own-413-inherited",
+        "A route that sets only maxBodyBytes keeps the app's message",
+        own("From the app.", 8),
+        limits=app,
+        route={"guard": {"maxBodyBytes": 8}},
+        notes="Limits are overridden key by key, and this is a key like the others. The limit in "
+        "the envelope is the route's 8; the text is the app's, which is why it should not name a "
+        "number.",
+    )
+    bm(
+        "own-413-inherited-profile",
+        "A profile that sets only maxBodyBytes keeps the app's message",
+        own("From the app.", 8),
+        limits=app,
+        profiles={"small": {"maxBodyBytes": 8}},
+        route={"guard": "small"},
+    )
+    bm(
+        "own-413-declared-drops-name",
+        "A route that declares its own limits takes nothing from its name's entry",
+        generated(8),
+        limits={"maxBodyBytes": 10},
+        routes={"imports.store": {"bodyTooLargeMessage": "From the route name."}},
+        route={"name": "imports.store", "guard": {"maxBodyBytes": 8}},
+        notes="The two are alternatives, not layers. A port that merges them shows a message the "
+        "route never got under any other setting.",
+    )
+    bm(
+        "own-413-other-route",
+        "One route's message does not reach another route",
+        generated(10),
+        limits={"maxBodyBytes": 10},
+        routes={"imports.store": {"bodyTooLargeMessage": "From the route name."}},
+        route={"name": "orders.store"},
+    )
+
+    # no other refusal picks it up
+    bm(
+        "own-413-not-on-400",
+        "A malformed Content-Length does not pick it up",
+        refused(400, env("bad_request", "The request could not be understood."), "none"),
+        limits=app,
+        headers={"content-length": "eleven"},
+    )
+    bm(
+        "own-413-not-on-422",
+        "A scan refusal does not pick it up",
+        v422([deep("a", 1)]),
+        limits={"maxDepth": 1, "bodyTooLargeMessage": "From the app."},
+        body='{"a":[1]}',
+        headers={"content-type": "application/json", "content-length": "9"},
+    )
+
+    def br(
+        slug: str, title: str, throw: dict[str, object], expected: object, **extra: object
+    ) -> None:
+        inp: dict[str, object] = {
+            "throw": throw,
+            "limits": {"bodyTooLargeMessage": "From the app."},
+        }
+        t.add(slug, title, "render", inp, expected, since="0.65.0", **extra)
+
+    br(
+        "own-413-not-on-429",
+        "A rate limit does not pick it up",
+        {"kind": "http", "status": 429, "headers": {"Retry-After": "30"}},
+        refused(
+            429,
+            env("rate_limited", "Too many requests. Try again in 30 seconds.", retryAfter=30),
+            headers={"retry-after": "30"},
+        ),
+    )
+    br(
+        "own-413-not-on-app-413",
+        "A 413 the app raises itself does not pick it up",
+        {"kind": "http", "status": 413},
+        refused(413, env("body_too_large", "This request is too large for the server.")),
+        notes="Same status and code, but not the guard's answer: the app can write its own message "
+        "where it raises it. No customMessage either.",
+    )
+    br(
+        "own-413-not-on-workbook",
+        "A workbook refusal does not pick it up",
+        {"kind": "workbook", "limit": "maxRows", "max": 100, "actual": 150},
+        refused(
+            413,
+            env(
+                "workbook_too_large",
+                "This spreadsheet has 150 rows, over the limit of 100.",
+                limit={"name": "maxRows", "max": 100, "actual": 150},
+            ),
+        ),
+    )
+    br(
+        "own-413-not-on-crash",
+        "A crash does not pick it up",
+        {"kind": "crash", "message": "db at 10.0.0.4 refused"},
+        refused(500, env("server_error", "Something went wrong on our side." + REF)),
+    )
+
+    # a bad value is refused when the app is built, wherever it is set
+    def cfg(slug: str, title: str, expected: object, **inp: object) -> None:
+        t.add(slug, title, "configure", inp, expected, since="0.65.0")
+
+    bad = {"refused": "bodyTooLargeMessage"}
+    for slug, words_, value in [
+        ("number", "A number", 413),
+        ("true", "A boolean", True),
+        ("null", "null", None),
+        ("list", "A list", ["Too big."]),
+        ("object", "An object", {"en": "Too big."}),
+        ("empty", "An empty string", ""),
+        ("blank", "Only spaces and controls", " " + chr(10) + chr(0) + " "),
+    ]:
+        cfg(
+            f"own-413-refuses-{slug}",
+            f"{words_} is refused",
+            bad,
+            limits={"bodyTooLargeMessage": value},
+        )
+    cfg(
+        "own-413-refuses-in-profile",
+        "A bad value in a profile is refused, used or not",
+        bad,
+        profiles={"small": {"bodyTooLargeMessage": ""}},
+    )
+    cfg(
+        "own-413-refuses-by-name",
+        "A bad value by route name is refused, used or not",
+        bad,
+        routes={"imports.store": {"bodyTooLargeMessage": 413}},
+    )
+    cfg(
+        "own-413-refuses-inline",
+        "A bad inline value is refused where the route declares it",
+        bad,
+        route={"guard": {"bodyTooLargeMessage": ""}},
+    )
+    cfg(
+        "own-413-accepts",
+        "A string is accepted in all four places",
+        {"accepted": True},
+        limits={"bodyTooLargeMessage": "From the app."},
+        profiles={"small": {"bodyTooLargeMessage": "From the profile."}},
+        routes={"imports.store": {"bodyTooLargeMessage": "From the route name."}},
+        route={"guard": {"bodyTooLargeMessage": "From the route itself."}},
+    )
+
     write_json(
         d / "cases.json",
         {
@@ -2024,8 +2552,10 @@ def request_guards(holy_sheet_src: str) -> None:
             "cases": "cases.json",
             "contract": {
                 "functions": {
-                    "guard": "guard({headers, body, limits?, config?}) -> {pass, requestId?} | "
-                    "{status, headers, body, bodyRead?}",
+                    "guard": "guard({headers, body, limits?, config?, profiles?, routes?, "
+                    "route?}) -> {pass, requestId?} | {status, headers, body, bodyRead?}",
+                    "configure": "configure({limits?, profiles?, routes?, route?}) -> {accepted: "
+                    "true} | {refused: the setting named by the error}",
                     "render": "render({throw, limits?, config?, headers?}) -> {status, headers, "
                     "body} | {passthrough, status}",
                     "workbookLimits": "workbookLimits(limits) -> holy-sheet limits",
@@ -2047,7 +2577,9 @@ def request_guards(holy_sheet_src: str) -> None:
                 "checkout; everything else is typed from the spec. "
                 "tests/http-probe.ts passes every row but the workbook ones, "
                 "which need holy-sheet. The message-length rows (since 0.64.0, "
-                "CC-fancy-0063) were added the same way, from SPEC 3.1 and 4.0.",
+                "CC-fancy-0063) were added the same way, from SPEC 3.1 and 4.0, "
+                "and so were the bodyTooLargeMessage rows (since 0.65.0), from "
+                "SPEC 3.1 and 3.2.",
                 "implementations": [
                     {
                         "language": "php",

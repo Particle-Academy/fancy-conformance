@@ -2806,6 +2806,1102 @@
           "requestId": "$generated"
         }
       }
+    },
+    {
+      "id": "0099-own-413-app",
+      "title": "The app's bodyTooLargeMessage replaces the sentence and nothing else",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "Split the upload into smaller files and try again."
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Split the upload into smaller files and try again.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "Status, code and limit are what they were. customMessage tells a client that the message is the app's, so it does not rebuild the sentence from the limit."
+    },
+    {
+      "id": "0100-own-413-absent",
+      "title": "With no bodyTooLargeMessage the sentence is generated, with no customMessage",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "This request is 11 bytes, over this endpoint's limit of 10 bytes.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0101-own-413-counted",
+      "title": "It also answers an overflow found by counting",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "Split the upload into smaller files and try again."
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Split the upload into smaller files and try again.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "bounded"
+      },
+      "notes": "No Content-Length: the total is unknown, so limit.actual is still omitted."
+    },
+    {
+      "id": "0102-own-413-long",
+      "title": "Text over 300 code points is truncated like any public message",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\u2026",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "It is not refused for its length, and there is no second limit: maxMessageLength governs it."
+    },
+    {
+      "id": "0103-own-413-long-raised",
+      "title": "maxMessageLength raises its limit too",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "maxMessageLength": 2000,
+          "bodyTooLargeMessage": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\u2026",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0104-own-413-route-length",
+      "title": "The route's maxMessageLength cuts the app's message",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "Split the upload into smaller files and try again."
+        },
+        "route": {
+          "guard": {
+            "maxMessageLength": 10
+          }
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Split the\u2026",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "Both settings are resolved for the route first; then the text is cut. A port that cleans the text when the app starts cuts it at the app's 300 instead."
+    },
+    {
+      "id": "0105-own-413-controls",
+      "title": "Control characters become spaces",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "  Too\u0000\r\nbig\u001b[31m.\u0085Try a\tsmaller\u007ffile.\n"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Too big [31m. Try a smaller file.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0106-own-413-bidi",
+      "title": "Direction-changing characters are kept, as in every other public message",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "Too \u202ebig\u202c \u2066file\u2069"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Too \u202ebig\u202c \u2066file\u2069",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "sanitise (2.3) replaces C0, DEL and C1 only, and right-to-left languages need these characters. The message gets the same rule as the rest, not a stricter one of its own."
+    },
+    {
+      "id": "0107-own-413-markup",
+      "title": "Text that looks like HTML is sent as written",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "<b>Too big</b> <script>alert(1)</script> &amp; \"more\""
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "<b>Too big</b> <script>alert(1)</script> &amp; \"more\"",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "The answer is JSON and the message is text. Escaping it here would show a reader &lt;b&gt;."
+    },
+    {
+      "id": "0108-own-413-placeholders",
+      "title": "Text that looks like a placeholder is sent as written",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11",
+          "x-name": "reflected"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "Limit {max} {0} :max %s %1$s %(max)s ${actual} {{ path }} {x-name}"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "Limit {max} {0} :max %s %1$s %(max)s ${actual} {{ path }} {x-name}",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "There is no template. The guard answers before sign-in, so a value taken from the request would be reflected to anyone."
+    },
+    {
+      "id": "0109-own-413-profile",
+      "title": "A profile's message wins over the app's",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "profiles": {
+          "small": {
+            "bodyTooLargeMessage": "From the profile."
+          }
+        },
+        "route": {
+          "guard": "small"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the profile.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0110-own-413-by-name",
+      "title": "A message by route name wins over the app's",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": "From the route name."
+          }
+        },
+        "route": {
+          "name": "imports.store"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the route name.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0111-own-413-by-name-profile",
+      "title": "A route name may point at a profile",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "profiles": {
+          "small": {
+            "bodyTooLargeMessage": "From the profile."
+          }
+        },
+        "routes": {
+          "imports.store": "small"
+        },
+        "route": {
+          "name": "imports.store"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the profile.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0112-own-413-inline",
+      "title": "The route's inline message wins over its name's entry and the app's",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": "From the route name."
+          }
+        },
+        "route": {
+          "name": "imports.store",
+          "guard": {
+            "bodyTooLargeMessage": "From the route itself."
+          }
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the route itself.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0113-own-413-inherited",
+      "title": "A route that sets only maxBodyBytes keeps the app's message",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "route": {
+          "guard": {
+            "maxBodyBytes": 8
+          }
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the app.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 8,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "Limits are overridden key by key, and this is a key like the others. The limit in the envelope is the route's 8; the text is the app's, which is why it should not name a number."
+    },
+    {
+      "id": "0114-own-413-inherited-profile",
+      "title": "A profile that sets only maxBodyBytes keeps the app's message",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        },
+        "profiles": {
+          "small": {
+            "maxBodyBytes": 8
+          }
+        },
+        "route": {
+          "guard": "small"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "From the app.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 8,
+            "actual": 11
+          },
+          "customMessage": true,
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0115-own-413-declared-drops-name",
+      "title": "A route that declares its own limits takes nothing from its name's entry",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10
+        },
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": "From the route name."
+          }
+        },
+        "route": {
+          "name": "imports.store",
+          "guard": {
+            "maxBodyBytes": 8
+          }
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "This request is 11 bytes, over this endpoint's limit of 8 bytes.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 8,
+            "actual": 11
+          },
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      },
+      "notes": "The two are alternatives, not layers. A port that merges them shows a message the route never got under any other setting."
+    },
+    {
+      "id": "0116-own-413-other-route",
+      "title": "One route's message does not reach another route",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "11"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10
+        },
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": "From the route name."
+          }
+        },
+        "route": {
+          "name": "orders.store"
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "This request is 11 bytes, over this endpoint's limit of 10 bytes.",
+          "limit": {
+            "name": "maxBodyBytes",
+            "max": 10,
+            "actual": 11
+          },
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0117-own-413-not-on-400",
+      "title": "A malformed Content-Length does not pick it up",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "eleven"
+        },
+        "body": "xxxxxxxxxxx",
+        "limits": {
+          "maxBodyBytes": 10,
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "bad_request",
+          "message": "The request could not be understood.",
+          "requestId": "$generated"
+        },
+        "bodyRead": "none"
+      }
+    },
+    {
+      "id": "0118-own-413-not-on-422",
+      "title": "A scan refusal does not pick it up",
+      "since": "0.65.0",
+      "fn": "guard",
+      "input": {
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "9"
+        },
+        "body": "{\"a\":[1]}",
+        "limits": {
+          "maxDepth": 1,
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "validation_failed",
+          "message": "This is nested more than 1 levels deep.",
+          "errors": [
+            {
+              "error": "too_deep",
+              "message": "This is nested more than 1 levels deep.",
+              "limit": {
+                "name": "maxDepth",
+                "max": 1
+              },
+              "field": "a"
+            }
+          ],
+          "requestId": "$generated"
+        }
+      }
+    },
+    {
+      "id": "0119-own-413-not-on-429",
+      "title": "A rate limit does not pick it up",
+      "since": "0.65.0",
+      "fn": "render",
+      "input": {
+        "throw": {
+          "kind": "http",
+          "status": 429,
+          "headers": {
+            "Retry-After": "30"
+          }
+        },
+        "limits": {
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 429,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated",
+          "retry-after": "30"
+        },
+        "body": {
+          "error": "rate_limited",
+          "message": "Too many requests. Try again in 30 seconds.",
+          "retryAfter": 30,
+          "requestId": "$generated"
+        }
+      }
+    },
+    {
+      "id": "0120-own-413-not-on-app-413",
+      "title": "A 413 the app raises itself does not pick it up",
+      "since": "0.65.0",
+      "fn": "render",
+      "input": {
+        "throw": {
+          "kind": "http",
+          "status": 413
+        },
+        "limits": {
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "body_too_large",
+          "message": "This request is too large for the server.",
+          "requestId": "$generated"
+        }
+      },
+      "notes": "Same status and code, but not the guard's answer: the app can write its own message where it raises it. No customMessage either."
+    },
+    {
+      "id": "0121-own-413-not-on-workbook",
+      "title": "A workbook refusal does not pick it up",
+      "since": "0.65.0",
+      "fn": "render",
+      "input": {
+        "throw": {
+          "kind": "workbook",
+          "limit": "maxRows",
+          "max": 100,
+          "actual": 150
+        },
+        "limits": {
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "workbook_too_large",
+          "message": "This spreadsheet has 150 rows, over the limit of 100.",
+          "limit": {
+            "name": "maxRows",
+            "max": 100,
+            "actual": 150
+          },
+          "requestId": "$generated"
+        }
+      }
+    },
+    {
+      "id": "0122-own-413-not-on-crash",
+      "title": "A crash does not pick it up",
+      "since": "0.65.0",
+      "fn": "render",
+      "input": {
+        "throw": {
+          "kind": "crash",
+          "message": "db at 10.0.0.4 refused"
+        },
+        "limits": {
+          "bodyTooLargeMessage": "From the app."
+        }
+      },
+      "expected": {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json",
+          "x-request-id": "$generated"
+        },
+        "body": {
+          "error": "server_error",
+          "message": "Something went wrong on our side. If it keeps happening, quote reference $generated.",
+          "requestId": "$generated"
+        }
+      }
+    },
+    {
+      "id": "0123-own-413-refuses-number",
+      "title": "A number is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": 413
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0124-own-413-refuses-true",
+      "title": "A boolean is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": true
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0125-own-413-refuses-null",
+      "title": "null is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": null
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0126-own-413-refuses-list",
+      "title": "A list is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": [
+            "Too big."
+          ]
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0127-own-413-refuses-object",
+      "title": "An object is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": {
+            "en": "Too big."
+          }
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0128-own-413-refuses-empty",
+      "title": "An empty string is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": ""
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0129-own-413-refuses-blank",
+      "title": "Only spaces and controls is refused",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": " \n\u0000 "
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0130-own-413-refuses-in-profile",
+      "title": "A bad value in a profile is refused, used or not",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "profiles": {
+          "small": {
+            "bodyTooLargeMessage": ""
+          }
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0131-own-413-refuses-by-name",
+      "title": "A bad value by route name is refused, used or not",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": 413
+          }
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0132-own-413-refuses-inline",
+      "title": "A bad inline value is refused where the route declares it",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "route": {
+          "guard": {
+            "bodyTooLargeMessage": ""
+          }
+        }
+      },
+      "expected": {
+        "refused": "bodyTooLargeMessage"
+      }
+    },
+    {
+      "id": "0133-own-413-accepts",
+      "title": "A string is accepted in all four places",
+      "since": "0.65.0",
+      "fn": "configure",
+      "input": {
+        "limits": {
+          "bodyTooLargeMessage": "From the app."
+        },
+        "profiles": {
+          "small": {
+            "bodyTooLargeMessage": "From the profile."
+          }
+        },
+        "routes": {
+          "imports.store": {
+            "bodyTooLargeMessage": "From the route name."
+          }
+        },
+        "route": {
+          "guard": {
+            "bodyTooLargeMessage": "From the route itself."
+          }
+        }
+      },
+      "expected": {
+        "accepted": true
+      }
     }
   ]
 }

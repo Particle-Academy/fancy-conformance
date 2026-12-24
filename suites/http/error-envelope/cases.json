@@ -1527,6 +1527,213 @@
         "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "JSON.parse makes __proto__ an own key; assigning it into a plain object instead sets the prototype and the field silently disappears."
+    },
+    {
+      "id": "0083-413-custom-message",
+      "title": "A route's own 413 message is shown instead of the template",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"Split the upload into smaller files and try again.\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": true, \"requestId\": \"r-20\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "Split the upload into smaller files and try again.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-20"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "customMessage says the message is the route's own. Row 0033 is the same body without it, and still rebuilds the sentence."
+    },
+    {
+      "id": "0084-413-custom-not-true",
+      "title": "Only the boolean true counts: a string does not",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"server wording\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": \"true\", \"requestId\": \"r-21\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-21"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "Truthiness differs between languages (PHP's '0', JavaScript's 'false'), so the field is compared with true and nothing else."
+    },
+    {
+      "id": "0085-413-custom-false",
+      "title": "customMessage false is the generated sentence",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"server wording\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": false, \"requestId\": \"r-22\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-22"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "No Fancy server sends false; a client must still not read its presence as yes."
+    },
+    {
+      "id": "0086-413-custom-long",
+      "title": "The client's own length limit applies to a custom message",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": true, \"requestId\": \"r-23\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\u2026",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-23"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "The server may have been set to send up to 4000. The client keeps 300 by default."
+    },
+    {
+      "id": "0087-413-custom-hygiene",
+      "title": "A custom message is cleaned, and its markup stays text",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"<b>Too\\n\\u0000big</b> {max}\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": true, \"requestId\": \"r-24\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "<b>Too big</b> {max}",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-24"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "The upstream may not be a Fancy server, so the client cleans it again. Nothing is escaped or filled in: the sentence is text."
+    },
+    {
+      "id": "0088-413-custom-blank",
+      "title": "A custom message that cleans to nothing falls back to the template",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \" \\n \", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": true, \"requestId\": \"r-25\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "body_too_large",
+        "sentence": "This request is 12.4 MB, over this endpoint's limit of 10 MB.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-25"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "An empty toast says less than the generated sentence."
+    },
+    {
+      "id": "0089-workbook-custom-ignored",
+      "title": "customMessage does not reach workbook_too_large",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 413,
+        "headers": {},
+        "body": "{\"error\": \"workbook_too_large\", \"message\": \"server wording\", \"limit\": {\"name\": \"maxRows\", \"max\": 100000, \"actual\": 150000}, \"customMessage\": true, \"requestId\": \"r-26\"}"
+      },
+      "expected": {
+        "status": 413,
+        "code": "workbook_too_large",
+        "sentence": "This spreadsheet has 150,000 rows, over the limit of 100,000.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-26"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "Same status, different refusal. Only body_too_large reads the field."
+    },
+    {
+      "id": "0090-429-custom-ignored",
+      "title": "customMessage does not reach a rate limit",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 429,
+        "headers": {},
+        "body": "{\"error\": \"rate_limited\", \"message\": \"server wording\", \"customMessage\": true, \"retryAfter\": 30, \"requestId\": \"r-27\"}"
+      },
+      "expected": {
+        "status": 429,
+        "code": "rate_limited",
+        "sentence": "Too many requests. Try again in 30 seconds.",
+        "fields": {},
+        "retryAfter": 30,
+        "requestId": "r-27"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "A 429 always uses its template."
+    },
+    {
+      "id": "0091-500-custom-ignored",
+      "title": "customMessage never lets a 5xx show server text",
+      "since": "0.65.0",
+      "fn": "normalise",
+      "input": {
+        "status": 500,
+        "headers": {},
+        "body": "{\"error\": \"body_too_large\", \"message\": \"db at 10.0.0.4 refused\", \"limit\": {\"name\": \"maxBodyBytes\", \"max\": 10485760, \"actual\": 13002342}, \"customMessage\": true, \"requestId\": \"r-28\"}"
+      },
+      "expected": {
+        "status": 500,
+        "code": "body_too_large",
+        "sentence": "Something went wrong on our side. If it keeps happening, quote reference r-28.",
+        "fields": {},
+        "retryAfter": null,
+        "requestId": "r-28"
+      },
+      "skip": {
+        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
+      },
+      "notes": "An upstream could set the field on a crash. The 5xx rule is checked first."
     }
   ]
 }

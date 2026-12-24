@@ -86,6 +86,27 @@ test("every mutation the probe knows is pinned", () => {
     "uncappedOverride",
     "overrideLeaks",
     "rawWhenRaised",
+    // the app's own 413 message, on the client
+    "truthyCustom",
+    "ignoresCustom",
+    "customAnyCode",
+    "rawCustom",
+    "customBefore5xx",
+    "showsBlankCustom",
+    // and on the server
+    "mergesByName",
+    "nameWins",
+    "capDropsMessage",
+    "lazyRoutes",
+    "acceptsBlank",
+    "nullIsAbsent",
+    "fillsPlaceholders",
+    "escapesMarkup",
+    "stripsBidi",
+    "rawOwn",
+    "cleansAtBoot",
+    "ownEverywhere",
+    "unmarkedOwn",
   ];
   assert.deepEqual(Object.keys(MUTANTS).sort(), [...known].sort());
 });
@@ -121,6 +142,8 @@ test("the validator itself refuses what the schema forbids", async () => {
   assert.ok(validate(schema, { ...ok, retryAfter: 1.5 }).length > 0);
   assert.ok(validate(schema, { ...ok, errors: [] }).length > 0);
   assert.ok(validate(schema, { ...ok, limit: { name: "maxRows" } }).length > 0);
+  assert.deepEqual(validate(schema, { ...ok, customMessage: true }), []);
+  assert.ok(validate(schema, { ...ok, customMessage: false }).length > 0, "customMessage is true or absent");
   assert.ok(validate(schema, { ...ok, message: "x".repeat(4001) }).length > 0, "4000 is the hard bound (SPEC 3.1)");
   assert.deepEqual(validate(schema, { ...ok, message: "x".repeat(4000) }), []);
 });

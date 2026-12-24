@@ -10,6 +10,37 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-24
+
+### Added
+
+- `http/request-guards` pins `bodyTooLargeMessage`, an app's own fixed message
+  for the guard's 413 `body_too_large` answer, as 35 NEW rows `0099` to `0133`
+  (appended; no existing id moved), each `since: 0.65.0`. SPEC 3.1 adds the
+  setting (absent by default, so nothing changes for an app that does not set
+  it) and writes down the precedence every limit already followed: the app's
+  `limits`, overridden key by key by what the route declares, or by its name's
+  `routes` entry only when it declares nothing.
+- **A new envelope member, `customMessage`** (SPEC section 1): `true` on a 413
+  whose `message` is the app's own, absent everywhere else. It tells a client to
+  show `message` instead of rebuilding the sentence from `limit`. A client that
+  does not read it behaves as before.
+- `http/error-envelope` rows `0083` to `0091`: the normaliser shows a custom
+  message for `body_too_large` only, only when `customMessage` is exactly
+  `true`, cleaned and cut at the client's own limit, and never on a 5xx.
+- A `configure` fn in `http/request-guards` (which bad settings are refused when
+  the app is built), and `profiles`, `routes` and `route` inputs on `guard`
+  rows. **A runner must handle both before it moves its pin to this version.**
+- 19 discrimination mutants for the new rows.
+
+### Changed
+
+- `envelope.schema.json` allows `customMessage: true`. **Packages that ship a
+  byte copy of the schema must take the new copy when they move their pin.** The
+  schema refuses unknown members, so anything that validates responses with the
+  0.64.0 copy refuses a 413 that carries the new member: take the new copy before
+  a server you validate sets `bodyTooLargeMessage`.
+
 ## [0.64.0] - 2026-11-24
 
 ### Added

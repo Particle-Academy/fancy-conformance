@@ -261,11 +261,14 @@ export function normalise(input: J, m: Mutations = {}): J {
     else Object.defineProperty(fields, f, { value: sanitise(msg, 300, m), enumerable: true, writable: true, configurable: true });
   };
   let limit: J;
+  let custom = false;
 
   if (b && typeof b.error === "string" && CODE.test(b.error) && typeof b.message === "string") {
     code = b.error;
     serverMessage = b.message;
     limit = b.limit;
+    const flag = m.truthyCustom ? Boolean(b.customMessage) : b.customMessage === true;
+    custom = flag && !m.ignoresCustom && (code === "body_too_large" || m.customAnyCode === true);
     if (Array.isArray(b.errors)) {
       for (const it of b.errors) {
         if (!isObj(it) || typeof it.message !== "string") continue;
@@ -304,8 +307,12 @@ export function normalise(input: J, m: Mutations = {}): J {
     serverMessage = b.message;
   }
 
+  const customText = custom ? (m.rawCustom ? serverMessage! : sanitise(serverMessage!, 300, m)) : "";
+
   let sentence: string;
-  if (status === 0 || status >= 500) {
+  if (m.customBefore5xx && customText) {
+    sentence = customText;
+  } else if (status === 0 || status >= 500) {
     const msg = m.echo5xx && serverMessage ? sanitise(serverMessage, 300, m) : "";
     sentence = msg || serverSentence(status, retryAfter, requestId, m);
   } else if (code === "validation_failed" && items > 0) {
@@ -313,8 +320,12 @@ export function normalise(input: J, m: Mutations = {}): J {
       const only = Object.values(fields)[0];
       sentence = only ?? sanitise(firstItemMessage(b) ?? "", 300, m);
     } else sentence = `${items} fields need attention.`;
+  } else if (m.customAnyCode && customText) {
+    sentence = customText;
   } else if (code === "rate_limited" || status === 429) {
     sentence = rateLimited(retryAfter, m);
+  } else if (code === "body_too_large" && custom && (customText || m.showsBlankCustom)) {
+    sentence = customText;
   } else if (code === "body_too_large" && wellFormedLimit(limit)) {
     sentence = bodyTooLarge(limit, m);
   } else if (code === "workbook_too_large" && wellFormedLimit(limit)) {
@@ -352,6 +363,44 @@ export const MESSAGE_CEILING = 4000;
 
 export function settings(limits: J = {}): typeof DEFAULTS {
   return { ...DEFAULTS, ...limits, workbook: { ...DEFAULTS.workbook, ...(limits.workbook ?? {}) } };
+}
+
+const PROFILES: J = { default: {}, upload: { maxBodyBytes: 10485760 } };
+
+/** SPEC 3.1: the app's limits, then what the route declares, ELSE its name's entry. */
+export function routeLimits(input: J, m: Mutations = {}): J {
+  const profiles = { ...PROFILES, ...(input.profiles ?? {}) };
+  const named = (v: J): J => (typeof v === "string" ? profiles[v] : v);
+  const declared = named(input.route?.guard);
+  const byName = input.route?.name === undefined ? undefined : named((input.routes ?? {})[input.route.name]);
+  const chosen = m.mergesByName ? { ...byName, ...declared } : m.nameWins ? (byName ?? declared) : (declared ?? byName);
+  const app = { ...(input.limits ?? {}) };
+  if (m.capDropsMessage && chosen?.maxBodyBytes !== undefined) delete app.bodyTooLargeMessage;
+  return settings({ ...app, ...(chosen ?? {}) });
+}
+
+/** SPEC 3.1: which setting a bad `bodyTooLargeMessage` is refused under, wherever it is set. */
+export function configure(input: J, m: Mutations = {}): J {
+  const places: J[] = [input.limits, ...Object.values(input.profiles ?? {}), ...(m.lazyRoutes ? [] : Object.values(input.routes ?? {})), input.route?.guard];
+  for (const place of places) {
+    if (!isObj(place) || !("bodyTooLargeMessage" in place)) continue;
+    const text = place.bodyTooLargeMessage;
+    const blank = typeof text === "string" && (m.acceptsBlank ? text === "" : sanitise(text) === "");
+    if ((typeof text !== "string" && !(m.nullIsAbsent && text === null)) || blank) return { refused: "bodyTooLargeMessage" };
+  }
+  return { accepted: true };
+}
+
+/** The app's own 413 message as sent, or null. */
+function ownMessage(lim: J, input: J, m: Mutations): string | null {
+  let text = lim.bodyTooLargeMessage;
+  if (typeof text !== "string") return null;
+  if (m.fillsPlaceholders) text = text.split("{max}").join(String(lim.maxBodyBytes));
+  if (m.escapesMarkup) text = text.split("<").join("&lt;");
+  if (m.stripsBidi) text = text.replace(/[\u202a-\u202e\u2066-\u2069]/g, "");
+  if (m.rawOwn) return text;
+  const max = m.fixedMessageLength ? 300 : m.cleansAtBoot ? settings(input.limits).maxMessageLength : lim.maxMessageLength;
+  return sanitise(text, max, m);
 }
 
 function requestId(headers: Record<string, string>, config: J, m: Mutations): [string, string] {
@@ -583,17 +632,19 @@ function bodyBytes(body: J, resolve: (ref: J) => Uint8Array): Uint8Array {
 }
 
 export function guard(input: J, resolve: (ref: J) => Uint8Array, m: Mutations = {}): J {
-  const lim = settings(input.limits);
+  const lim = routeLimits(input, m);
+  const own = ownMessage(lim, input, m);
   const headers: Record<string, string> = input.headers ?? {};
   const [ridName, rid] = requestId(headers, input.config, m);
   const bytes = bodyBytes(input.body, resolve);
   const err = (status: number, body: J, read?: string) => {
+    if (m.ownEverywhere && own !== null && status !== 413) body = { ...body, message: own };
     const out = envelope(status, { ...body, requestId: rid }, ridName);
     if (read) out.bodyRead = read;
     return out;
   };
   const tooLarge = (actual: number | undefined, read: string) =>
-    err(413, { error: "body_too_large", message: bodyTooLarge({ max: lim.maxBodyBytes, actual }, m), limit: actual === undefined ? { name: "maxBodyBytes", max: lim.maxBodyBytes } : { name: "maxBodyBytes", max: lim.maxBodyBytes, actual } }, read);
+    err(413, { error: "body_too_large", message: own ?? bodyTooLarge({ max: lim.maxBodyBytes, actual }, m), limit: actual === undefined ? { name: "maxBodyBytes", max: lim.maxBodyBytes } : { name: "maxBodyBytes", max: lim.maxBodyBytes, actual }, ...(own === null || m.unmarkedOwn ? {} : { customMessage: true }) }, read);
 
   const unread = m.readsBeforeRefusing ? "bounded" : "none";
   const cl = header(headers, "content-length");
@@ -631,8 +682,11 @@ export function guard(input: J, resolve: (ref: J) => Uint8Array, m: Mutations = 
 export function render(input: J, m: Mutations = {}): J {
   const t = input.throw;
   const [ridName, rid] = requestId(input.headers ?? {}, input.config, m);
-  const env = (status: number, body: J, extra: Record<string, string> = {}) =>
-    envelope(status, { ...body, requestId: rid }, ridName, extra);
+  const lim: J = settings(input.limits);
+  const env = (status: number, body: J, extra: Record<string, string> = {}) => {
+    if (m.ownEverywhere && typeof lim.bodyTooLargeMessage === "string") body = { ...body, message: lim.bodyTooLargeMessage };
+    return envelope(status, { ...body, requestId: rid }, ridName, extra);
+  };
   const crash = () => env(500, { error: "server_error", message: serverSentence(500, null, rid, m) });
 
   // section 4.0: the route's maxMessageLength, or the error's own, capped.
@@ -739,6 +793,8 @@ export function run(fn: string, input: J, resolve: (ref: J) => Uint8Array, m: Mu
       return render(input, m);
     case "workbookLimits":
       return workbookLimits(input, m);
+    case "configure":
+      return configure(input, m);
   }
   throw new Error(`the probe does not run ${fn}`);
 }

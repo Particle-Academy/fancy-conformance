@@ -18,7 +18,8 @@
     "env:0056",
     "env:0057",
     "env:0062",
-    "env:0081"
+    "env:0081",
+    "env:0091"
   ],
   "trustInboundId": [
     "req:0053",
@@ -29,7 +30,8 @@
     "req:0034",
     "req:0035",
     "req:0036",
-    "req:0037"
+    "req:0037",
+    "req:0118"
   ],
   "arraysOnly": [
     "req:0040",
@@ -65,7 +67,25 @@
     "req:0009",
     "req:0010",
     "req:0011",
-    "req:0015"
+    "req:0015",
+    "req:0099",
+    "req:0100",
+    "req:0102",
+    "req:0103",
+    "req:0104",
+    "req:0105",
+    "req:0106",
+    "req:0107",
+    "req:0108",
+    "req:0109",
+    "req:0110",
+    "req:0111",
+    "req:0112",
+    "req:0113",
+    "req:0114",
+    "req:0115",
+    "req:0116",
+    "req:0117"
   ],
   "scansOnlyDeclaredJson": [
     "req:0004"
@@ -77,7 +97,8 @@
   "echoCrash": [
     "req:0061",
     "req:0062",
-    "req:0097"
+    "req:0097",
+    "req:0122"
   ],
   "echoHttp5xx": [
     "req:0060",
@@ -94,7 +115,9 @@
     "req:0093",
     "req:0094",
     "req:0095",
-    "req:0096"
+    "req:0096",
+    "req:0103",
+    "req:0104"
   ],
   "uncappedOverride": [
     "req:0094"
@@ -104,5 +127,90 @@
   ],
   "rawWhenRaised": [
     "req:0096"
+  ],
+  "truthyCustom": [
+    "env:0084"
+  ],
+  "ignoresCustom": [
+    "env:0083",
+    "env:0086",
+    "env:0087"
+  ],
+  "customAnyCode": [
+    "env:0089",
+    "env:0090"
+  ],
+  "rawCustom": [
+    "env:0086",
+    "env:0087",
+    "env:0088"
+  ],
+  "customBefore5xx": [
+    "env:0091"
+  ],
+  "showsBlankCustom": [
+    "env:0088"
+  ],
+  "mergesByName": [
+    "req:0115"
+  ],
+  "nameWins": [
+    "req:0112",
+    "req:0115"
+  ],
+  "capDropsMessage": [
+    "req:0113",
+    "req:0114"
+  ],
+  "lazyRoutes": [
+    "req:0131"
+  ],
+  "acceptsBlank": [
+    "req:0129"
+  ],
+  "nullIsAbsent": [
+    "req:0125"
+  ],
+  "fillsPlaceholders": [
+    "req:0108"
+  ],
+  "escapesMarkup": [
+    "req:0107"
+  ],
+  "stripsBidi": [
+    "req:0106"
+  ],
+  "rawOwn": [
+    "req:0102",
+    "req:0103",
+    "req:0104",
+    "req:0105"
+  ],
+  "cleansAtBoot": [
+    "req:0104"
+  ],
+  "ownEverywhere": [
+    "req:0117",
+    "req:0119",
+    "req:0120",
+    "req:0121",
+    "req:0122"
+  ],
+  "unmarkedOwn": [
+    "req:0099",
+    "req:0101",
+    "req:0102",
+    "req:0103",
+    "req:0104",
+    "req:0105",
+    "req:0106",
+    "req:0107",
+    "req:0108",
+    "req:0109",
+    "req:0110",
+    "req:0111",
+    "req:0112",
+    "req:0113",
+    "req:0114"
   ]
 }
