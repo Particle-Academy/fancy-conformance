@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-24
+
 ### Added
 
 - New suite `sign/stored-chain`, 3 rows, each `since: 0.66.0`: event chains
