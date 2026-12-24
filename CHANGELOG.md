@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-24
+
 ### Added
 
 - Five authored heuristics suites (65 cases): v1/v2 ingestion and replay
