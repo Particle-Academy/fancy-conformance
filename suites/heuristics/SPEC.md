@@ -2,30 +2,42 @@
 
 These goldens were authored from the PHP and JS READMEs and the PHP 0.6
 changelog, with the reviewed CORS and heatmap corrections of 2026-12-24.
-They were decided before running either reference. The PHP server and JS
-collector are complementary implementations, not two servers.
+They were decided before running either reference. The PHP and Python servers
+consume the server contracts; the JS package is their browser collector.
+The appended 0.68 rows follow the four reviewed identity, pixel privacy,
+retention-count and public pixel timestamp rulings of 2026-12-24. Every
+released 0.67 row remains unchanged.
 
-| Suite | PHP server | JS collector | Planned Python server |
+| Suite | PHP server | JS collector | Python server |
 |---|---|---|---|
 | wire | applies | explicitly inapplicable | applies |
 | cors | applies | explicitly inapplicable | applies |
 | heatmap | applies | explicitly inapplicable | applies |
 | sessions | applies | explicitly inapplicable | applies |
+| pixel | applies | explicitly inapplicable | applies |
+| prune | applies | explicitly inapplicable | applies |
 | collector | explicitly inapplicable | applies | explicitly inapplicable |
 
 Every inapplicable row has a language-keyed `skip` reason. A reference runner
 must list these rows and reasons as well as passes and failures; a missing
-toolchain is a failure. Python is not an existing implementation. Its future
-runner must use the shipped loader, not a private copy.
+toolchain is a failure. Each runner must use the shipped loader, not a private
+copy. Python runs all 72 server rows on both MemoryStore and SQLiteStore;
+the 17 producer rows are explicitly inapplicable to both server stores.
 
 ## Wire scenarios
 
 Each case starts with empty storage and the given UTC epoch-millisecond clock.
 Apply `limits` and additional registered `names`, then send each `batches`
 entry through **public** ingestion, with timestamp-skew enforcement enabled.
+For PHP this is `HeuristicsManager::ingest(..., public: true)`, the symbol
+declared in the wire manifest. Host framework middleware can trim strings
+before ingestion; that behavior is outside the exact-identity contract.
+In particular, do not disable Laravel middleware or skip the identity row
+to make an HTTP adapter pass it.
 
 The 202 projection contains every result key: status, ok, replayed, accepted,
-rejected and ordered errors. `invalid_path` and `unknown_name` are documented
+rejected and ordered errors. `invalid_path`, `unknown_name` and
+`invalid_event_id` are documented
 code spellings and compare literally. Other codes must be nonempty strings,
 and are projected as `<nonempty-code>`; this table does not invent a public
 catalog of undocumented error names. Original event indexes must survive.
@@ -45,6 +57,14 @@ one day future skew and 30 days past skew. Per-case overrides are explicit.
 Only flat scalar/null metadata and props are allowed. Paths drop both query
 and fragment. Agent actions are never click-kind rows. A legacy label becomes
 `props.legacy_label`, never a structured target name.
+
+An absent, null or empty-string event identity is stored as null without
+deduplication. Other identities must be strings of at most `max_key_length`
+Unicode code points, including under a smaller configured bound. Preserve
+whitespace, case and Unicode normalization exactly. A non-string or overlong
+identity rejects only its original event index as `invalid_event_id`; never
+truncate it or mistake two shared prefixes for a duplicate. Overlong site,
+session or batch keys still refuse the whole envelope with 422.
 
 ## CORS scenarios
 
@@ -82,6 +102,49 @@ Duration is last minus start. Bounce means at most one pageview and at most
 one other event. Null session ids and rejected-only batches create no rollup.
 These sequential rows do not prove concurrent SQL row-lock correctness.
 
+## Pixel scenarios
+
+Start with an empty store and the fixed clock. A `public` operation goes
+through the pixel HTTP endpoint; `trusted` calls the server's ping API for
+imports. Project a successful result to `{status:202,ok:true}` only after
+checking that its generated id is a positive integer. Project 422 to its
+sorted validation field names. Framework-specific error-body formatting is
+outside that projection; Python's ASGI app reports `fields`, while Laravel
+reports `errors`.
+
+Compare stored pings in insertion order: site key, style, mode, visibility,
+pathname and UTC millisecond timestamp. Strip query and fragment before
+measuring the pathname; an empty result is `/`. The default pathname bound
+is 255 Unicode code points, and a configured bound is inclusive. A long
+query attached to a valid pathname is not a long stored pathname.
+
+An omitted public timestamp uses the fixed clock. Public timestamps use the
+event skew limits: one day future and 30 days past by default, with inclusive
+boundaries and per-case overrides expressed in seconds. Values outside the
+window, including a huge finite number, refuse with 422 on `ts` and write
+nothing. Trusted imports may supply a historical timestamp outside that
+public window. These rows do not claim that arbitrary numeric magnitudes
+are valid trusted timestamps.
+
+## Prune scenarios
+
+Seed only the declared rows and ages relative to the fixed clock. Use the
+default retention windows unless a case overrides them: events 90 days,
+pointer samples 14, pings 90, sessions 395 and ingest receipts 7. Snapshot
+the declared identities in sorted order before and after each operation.
+
+The `pointer` bucket counts eligible pointer rows first. The `events` bucket
+counts rows older than the event cutoff that were not already counted in
+`pointer`. This includes a pointer that has not reached its longer pointer
+window but has reached the event window. Never count a row twice or clamp
+one configured window to the other. A row exactly on a cutoff is retained.
+
+Dry-run counts and deletion counts must match, dry run must change nothing,
+and the remaining identities must match the declared rows. A second prune
+returns zero in every bucket. Pings, sessions and receipts have their own
+cutoffs and counts. The cases cover both pointer/event window orders, equal
+windows, fresh data and entirely old data.
+
 ## Collector scenarios
 
 Run builders and EventBuffer from the actual JS package, not a server model.
@@ -111,7 +174,8 @@ are compared, not silently trimmed by the runner. No form value is a label.
 
 ## Explicit limits of this first suite
 
-Pixel HMAC, retention/pruning, pixel verification, complete UA classification,
-GA report variants and concurrent database locking are not covered here.
+Pixel HMAC, pixel verification, complete UA classification, GA report variants
+and concurrent database locking are not covered here. Native server tests
+cover HMAC and concurrent transactions separately; these rows do not claim it.
 No fixture authoring or reference check makes a paid/model call. Passing JS
 producer cases never claims that JS implements server ingestion or reports.

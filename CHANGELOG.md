@@ -10,6 +10,18 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- 24 append-only heuristics cases for the reviewed 0.68 contracts: seven
+  exact bounded event-identity rows, twelve pixel privacy/time rows and five
+  disjoint retention rows. All 65 released rows stay unchanged. PHP and both
+  Python stores share 72 server cases; the 17 JS producer cases remain
+  explicitly inapplicable to servers. Twenty new semantic mutants supplement
+  the existing eighteen, with exact failing-case inventories.
+- Document direct PHP wire ingestion separately from host middleware string
+  normalization, and the public/trusted pixel and dry-run projections. Package
+  versions remain unchanged until the reviewed release is cut.
+
 ## [0.67.0] - 2026-12-24
 
 ### Added

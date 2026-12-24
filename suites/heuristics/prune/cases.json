@@ -1,0 +1,580 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/prune",
+  "cases": [
+    {
+      "id": "0001-pointer-shorter-than-raw",
+      "title": "Pointer shorter than raw",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "seed": {
+          "events": [
+            {
+              "id": "p100",
+              "kind": "pointer",
+              "ageMs": 8640000000
+            },
+            {
+              "id": "p20",
+              "kind": "pointer",
+              "ageMs": 1728000000
+            },
+            {
+              "id": "p14",
+              "kind": "pointer",
+              "ageMs": 1209600000
+            },
+            {
+              "id": "c100",
+              "kind": "click",
+              "ageMs": 8640000000
+            },
+            {
+              "id": "c90",
+              "kind": "click",
+              "ageMs": 7776000000
+            },
+            {
+              "id": "v10",
+              "kind": "pageview",
+              "ageMs": 864000000
+            }
+          ],
+          "pings": [
+            {
+              "id": "ping91",
+              "ageMs": 7862400000
+            },
+            {
+              "id": "ping90",
+              "ageMs": 7776000000
+            }
+          ],
+          "sessions": [
+            {
+              "id": "session396",
+              "ageMs": 34214400000
+            },
+            {
+              "id": "session395",
+              "ageMs": 34128000000
+            }
+          ],
+          "receipts": [
+            {
+              "id": "receipt8",
+              "ageMs": 691200000
+            },
+            {
+              "id": "receipt7",
+              "ageMs": 604800000
+            }
+          ]
+        }
+      },
+      "expected": {
+        "before": {
+          "events": [
+            "c100",
+            "c90",
+            "p100",
+            "p14",
+            "p20",
+            "v10"
+          ],
+          "pings": [
+            "ping90",
+            "ping91"
+          ],
+          "sessions": [
+            "session395",
+            "session396"
+          ],
+          "receipts": [
+            "receipt7",
+            "receipt8"
+          ]
+        },
+        "dry": {
+          "pointer": 2,
+          "events": 1,
+          "pings": 1,
+          "sessions": 1,
+          "receipts": 1
+        },
+        "afterDry": {
+          "events": [
+            "c100",
+            "c90",
+            "p100",
+            "p14",
+            "p20",
+            "v10"
+          ],
+          "pings": [
+            "ping90",
+            "ping91"
+          ],
+          "sessions": [
+            "session395",
+            "session396"
+          ],
+          "receipts": [
+            "receipt7",
+            "receipt8"
+          ]
+        },
+        "removed": {
+          "pointer": 2,
+          "events": 1,
+          "pings": 1,
+          "sessions": 1,
+          "receipts": 1
+        },
+        "remaining": {
+          "events": [
+            "c90",
+            "p14",
+            "v10"
+          ],
+          "pings": [
+            "ping90"
+          ],
+          "sessions": [
+            "session395"
+          ],
+          "receipts": [
+            "receipt7"
+          ]
+        },
+        "repeat": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        }
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Dry-run is read-only; classes are disjoint, cutoff equality survives, deletion matches dry counts and the second run removes nothing."
+    },
+    {
+      "id": "0002-raw-shorter-than-pointer",
+      "title": "Raw shorter than pointer",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "seed": {
+          "events": [
+            {
+              "id": "p20",
+              "kind": "pointer",
+              "ageMs": 1728000000
+            },
+            {
+              "id": "p10",
+              "kind": "pointer",
+              "ageMs": 864000000
+            },
+            {
+              "id": "p7",
+              "kind": "pointer",
+              "ageMs": 604800000
+            },
+            {
+              "id": "p14",
+              "kind": "pointer",
+              "ageMs": 1209600000
+            },
+            {
+              "id": "c8",
+              "kind": "click",
+              "ageMs": 691200000
+            },
+            {
+              "id": "c7",
+              "kind": "click",
+              "ageMs": 604800000
+            }
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "retention": {
+          "events_days": 7,
+          "pointer_days": 14
+        }
+      },
+      "expected": {
+        "before": {
+          "events": [
+            "c7",
+            "c8",
+            "p10",
+            "p14",
+            "p20",
+            "p7"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "dry": {
+          "pointer": 1,
+          "events": 3,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "afterDry": {
+          "events": [
+            "c7",
+            "c8",
+            "p10",
+            "p14",
+            "p20",
+            "p7"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "removed": {
+          "pointer": 1,
+          "events": 3,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "remaining": {
+          "events": [
+            "c7",
+            "p7"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "repeat": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        }
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Dry-run is read-only; classes are disjoint, cutoff equality survives, deletion matches dry counts and the second run removes nothing."
+    },
+    {
+      "id": "0003-equal-windows-stay-disjoint",
+      "title": "Equal windows stay disjoint",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "seed": {
+          "events": [
+            {
+              "id": "p15",
+              "kind": "pointer",
+              "ageMs": 1296000000
+            },
+            {
+              "id": "p14",
+              "kind": "pointer",
+              "ageMs": 1209600000
+            },
+            {
+              "id": "c15",
+              "kind": "click",
+              "ageMs": 1296000000
+            },
+            {
+              "id": "c14",
+              "kind": "click",
+              "ageMs": 1209600000
+            }
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "retention": {
+          "events_days": 14,
+          "pointer_days": 14
+        }
+      },
+      "expected": {
+        "before": {
+          "events": [
+            "c14",
+            "c15",
+            "p14",
+            "p15"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "dry": {
+          "pointer": 1,
+          "events": 1,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "afterDry": {
+          "events": [
+            "c14",
+            "c15",
+            "p14",
+            "p15"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "removed": {
+          "pointer": 1,
+          "events": 1,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "remaining": {
+          "events": [
+            "c14",
+            "p14"
+          ],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "repeat": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        }
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Dry-run is read-only; classes are disjoint, cutoff equality survives, deletion matches dry counts and the second run removes nothing."
+    },
+    {
+      "id": "0004-fresh-rows-are-untouched",
+      "title": "Fresh rows are untouched",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "seed": {
+          "events": [
+            {
+              "id": "new",
+              "kind": "pointer",
+              "ageMs": 86400000
+            }
+          ],
+          "pings": [
+            {
+              "id": "ping",
+              "ageMs": 86400000
+            }
+          ],
+          "sessions": [
+            {
+              "id": "session",
+              "ageMs": 86400000
+            }
+          ],
+          "receipts": [
+            {
+              "id": "receipt",
+              "ageMs": 86400000
+            }
+          ]
+        }
+      },
+      "expected": {
+        "before": {
+          "events": [
+            "new"
+          ],
+          "pings": [
+            "ping"
+          ],
+          "sessions": [
+            "session"
+          ],
+          "receipts": [
+            "receipt"
+          ]
+        },
+        "dry": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "afterDry": {
+          "events": [
+            "new"
+          ],
+          "pings": [
+            "ping"
+          ],
+          "sessions": [
+            "session"
+          ],
+          "receipts": [
+            "receipt"
+          ]
+        },
+        "removed": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        },
+        "remaining": {
+          "events": [
+            "new"
+          ],
+          "pings": [
+            "ping"
+          ],
+          "sessions": [
+            "session"
+          ],
+          "receipts": [
+            "receipt"
+          ]
+        },
+        "repeat": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        }
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Dry-run is read-only; classes are disjoint, cutoff equality survives, deletion matches dry counts and the second run removes nothing."
+    },
+    {
+      "id": "0005-all-expired-rows-count-once",
+      "title": "All expired rows count once",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "seed": {
+          "events": [
+            {
+              "id": "old-pointer",
+              "kind": "pointer",
+              "ageMs": 43200000000
+            },
+            {
+              "id": "old-view",
+              "kind": "pageview",
+              "ageMs": 43200000000
+            }
+          ],
+          "pings": [
+            {
+              "id": "old-ping",
+              "ageMs": 43200000000
+            }
+          ],
+          "sessions": [
+            {
+              "id": "old-session",
+              "ageMs": 43200000000
+            }
+          ],
+          "receipts": [
+            {
+              "id": "old-receipt",
+              "ageMs": 43200000000
+            }
+          ]
+        }
+      },
+      "expected": {
+        "before": {
+          "events": [
+            "old-pointer",
+            "old-view"
+          ],
+          "pings": [
+            "old-ping"
+          ],
+          "sessions": [
+            "old-session"
+          ],
+          "receipts": [
+            "old-receipt"
+          ]
+        },
+        "dry": {
+          "pointer": 1,
+          "events": 1,
+          "pings": 1,
+          "sessions": 1,
+          "receipts": 1
+        },
+        "afterDry": {
+          "events": [
+            "old-pointer",
+            "old-view"
+          ],
+          "pings": [
+            "old-ping"
+          ],
+          "sessions": [
+            "old-session"
+          ],
+          "receipts": [
+            "old-receipt"
+          ]
+        },
+        "removed": {
+          "pointer": 1,
+          "events": 1,
+          "pings": 1,
+          "sessions": 1,
+          "receipts": 1
+        },
+        "remaining": {
+          "events": [],
+          "pings": [],
+          "sessions": [],
+          "receipts": []
+        },
+        "repeat": {
+          "pointer": 0,
+          "events": 0,
+          "pings": 0,
+          "sessions": 0,
+          "receipts": 0
+        }
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Dry-run is read-only; classes are disjoint, cutoff equality survives, deletion matches dry counts and the second run removes nothing."
+    }
+  ]
+}

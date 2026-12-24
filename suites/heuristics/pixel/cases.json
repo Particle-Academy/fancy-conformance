@@ -1,0 +1,603 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/pixel",
+  "cases": [
+    {
+      "id": "0001-query-and-fragment-are-private",
+      "title": "Query and fragment are private",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/article?secret-query#secret-fragment",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/article",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Neither query nor fragment can be stored in a pixel pathname."
+    },
+    {
+      "id": "0002-first-fragment-wins",
+      "title": "First fragment wins",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/article#secret-fragment?secret-query",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/article",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Strip at the first delimiter regardless of delimiter order."
+    },
+    {
+      "id": "0003-query-only-becomes-root",
+      "title": "Query only becomes root",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "?private",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "An empty remainder becomes root, never the original query."
+    },
+    {
+      "id": "0004-fragment-only-becomes-root",
+      "title": "Fragment only becomes root",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "#private",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "An empty fragment remainder becomes root."
+    },
+    {
+      "id": "0005-path-bound-follows-privacy-strip",
+      "title": "Path bound follows privacy strip",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/abc?privateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivateprivate",
+            "ts": 1717000000000
+          }
+        ],
+        "limits": {
+          "max_path_length": 4
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/abc",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Bound the retained pathname; discarded private text does not cause a false refusal."
+    },
+    {
+      "id": "0006-overlong-path-refuses",
+      "title": "Overlong path refuses",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/abcd",
+            "ts": 1717000000000
+          }
+        ],
+        "limits": {
+          "max_path_length": 4
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "path"
+            ]
+          }
+        ],
+        "pings": []
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "A remainder above the configured path bound is422, never truncated or stored."
+    },
+    {
+      "id": "0007-default-path-bound-inclusive",
+      "title": "Default path bound inclusive",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "ts": 1717000000000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          },
+          {
+            "status": 422,
+            "validation": [
+              "path"
+            ]
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "255 code points are accepted and256 are refused."
+    },
+    {
+      "id": "0008-missing-time-uses-now",
+      "title": "Missing time uses now",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "An omitted public timestamp is the fixed current time."
+    },
+    {
+      "id": "0009-default-skew-boundaries-inclusive",
+      "title": "Default skew boundaries inclusive",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1714408000000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717086400000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          },
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1714408000000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717086400000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Both exact default timestamp boundaries remain valid."
+    },
+    {
+      "id": "0010-outside-skew-and-huge-time-refuse",
+      "title": "Outside skew and huge time refuse",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1714407999999
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717086400001
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1e+300
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "ts"
+            ]
+          },
+          {
+            "status": 422,
+            "validation": [
+              "ts"
+            ]
+          },
+          {
+            "status": 422,
+            "validation": [
+              "ts"
+            ]
+          }
+        ],
+        "pings": []
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Out-of-window or unrepresentable public timestamps return422 on ts before persistence."
+    },
+    {
+      "id": "0011-configured-skew-in-seconds",
+      "title": "Configured skew in seconds",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1716999998000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000003000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1716999997999
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000003001
+          }
+        ],
+        "limits": {
+          "max_past_skew_seconds": 2,
+          "max_future_skew_seconds": 3
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          },
+          {
+            "status": 202,
+            "ok": true
+          },
+          {
+            "status": 422,
+            "validation": [
+              "ts"
+            ]
+          },
+          {
+            "status": 422,
+            "validation": [
+              "ts"
+            ]
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1716999998000
+          },
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 1717000003000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Public skew is configurable and measured in seconds, including inclusive millisecond endpoints."
+    },
+    {
+      "id": "0012-trusted-import-allows-historical-time",
+      "title": "Trusted import allows historical time",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "trusted",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 0
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/",
+            "ts": 0
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "The framework-free/facade trusted import deliberately skips public skew checks."
+    }
+  ]
+}

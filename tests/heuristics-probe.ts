@@ -1,6 +1,6 @@
 /** Independent executable reading of suites/heuristics/SPEC.md, never a golden lookup. */
 type Dict = Record<string, any>;
-export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted";
+export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted" | "truncateEventId" | "normalizeEventId" | "utf16EventId" | "acceptInvalidEventId" | "keepEmptyEventId" | "unboundedEnvelope" | "keepPixelQuery" | "noPixelRoot" | "pixelLengthBeforeStrip" | "unboundedPixelPath" | "noPixelSkew" | "exclusivePixelSkew" | "ignoreConfiguredPixelSkew" | "applyPixelSkewToTrusted" | "doubleCountPointer" | "ignorePointerRetention" | "clampWindowOrder" | "inclusivePrune" | "dryRunWrites" | "skipOtherRetention";
 
 const legacyNames: Dict = {pageview:"ui.view",click:"ui.activate",dwell:"engage.time",scroll:"engage.scroll",pointer:"pointer.sample"};
 const kinds: Dict = {"ui.view":"pageview","ui.activate":"click","engage.time":"dwell","engage.scroll":"scroll","pointer.sample":"pointer"};
@@ -9,6 +9,15 @@ const clean = (x: unknown, n: number) => typeof x === "string" && x.trim() ? x.t
 const emptyTarget = () => ({component:null,part:null,instance:null,role:null,name:null});
 function event(e: Dict, batch: Dict, now: number, limits: Dict, registered: string[], m: Mutation): Dict {
   const v2 = batch.schemaVersion === 2 || e.name !== undefined;
+  let eventId = v2 ? e.eventId ?? null : null;
+  if (eventId === "" && m !== "keepEmptyEventId") eventId = null;
+  if (eventId !== null) {
+    const bound = limits.max_key_length ?? 128;
+    if (m === "truncateEventId" && typeof eventId === "string") eventId = [...eventId].slice(0,bound).join("");
+    const length = typeof eventId === "string" ? (m === "utf16EventId" ? eventId.length : [...eventId].length) : Infinity;
+    if (m !== "acceptInvalidEventId" && (typeof eventId !== "string" || length > bound)) throw "invalid_event_id";
+    if (m === "normalizeEventId" && typeof eventId === "string") eventId = eventId.trim().toLowerCase().normalize("NFC");
+  }
   const path = typeof e.path === "string" ? (m === "keepQuery" ? e.path : e.path.split(/[?#]/,1)[0]) : "";
   if (!path || path.length > (limits.max_path_length ?? 255)) throw "invalid_path";
   if (v2 && m!=="unknownAccepted" && ![...names,...registered].includes(e.name)) throw "unknown_name";
@@ -28,7 +37,7 @@ function event(e: Dict, batch: Dict, now: number, limits: Dict, registered: stri
   if (!v2 && label) props={...props,legacy_label:label};
   const pattern = path.split("/").map((s:string)=>/^\d+$/.test(s)||/^[a-f\d]{16,}$/i.test(s)||/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(s)?":id":s).join("/");
   const target=e.target?{...emptyTarget(),...e.target,name:clean(e.target.name,60)}:emptyTarget();
-  return {siteKey:e.siteKey??batch.siteKey,sessionId:e.sessionId??batch.sessionId??null,eventId:v2?(e.eventId??null):null,schemaVersion:v2?2:1,
+  return {siteKey:e.siteKey??batch.siteKey,sessionId:e.sessionId??batch.sessionId??null,eventId,schemaVersion:v2?2:1,
     name,kind,actor,path,ts,route:{name:e.route?.name??null,pattern:e.route?.pattern??pattern},title:v2&&name==="ui.view"?clean(e.title,120):null,
     target,props,meta:v2?null:(e.meta??null),legacy:{targetId:v2?null:(e.targetId??null),label:v2?null:label}};
 }
@@ -37,7 +46,8 @@ function ingest(i: Dict,m: Mutation): Dict {
   const stored: Dict[]=[]; const receipts=new Map<string,Dict>(); const seen=new Set<string>(); const responses:Dict[]=[];
   let leaked=false;
   for(const b of i.batches) {
-    const invalid = !b.siteKey?["siteKey"]:(b.events.length>(i.limits?.max_events_per_batch??500)?["events"]:(![1,2].includes(b.schemaVersion??1)?["schemaVersion"]:[]));
+    const overlong = m === "unboundedEnvelope" ? [] : ["siteKey","sessionId","batchId"].filter(key => typeof b[key] === "string" && [...b[key]].length > (i.limits?.max_key_length ?? 128));
+    const invalid = !b.siteKey?["siteKey"]:(overlong.length?overlong:(b.events.length>(i.limits?.max_events_per_batch??500)?["events"]:(![1,2].includes(b.schemaVersion??1)?["schemaVersion"]:[])));
     if(invalid.length){responses.push({status:422,validation:invalid});continue;}
     const receiptKey=`${b.siteKey}:${b.batchId}`;
     if(m!=="noIdentity" && b.batchId && receipts.has(receiptKey)){responses.push({...receipts.get(receiptKey)!,replayed:true});continue;}
@@ -49,7 +59,7 @@ function ingest(i: Dict,m: Mutation): Dict {
         if(m!=="noIdentity" && result.eventId && seen.has(key))throw "bad";
         if(result.eventId)seen.add(key); stored.push(result);count++;
       }catch(reason){
-        const code=reason==="invalid_path"||reason==="unknown_name"?reason:"<nonempty-code>";
+        const code=reason==="invalid_path"||reason==="unknown_name"||reason==="invalid_event_id"?reason:"<nonempty-code>";
         errors.push({index:m==="oneBasedErrors"?index+1:index,code});
         if(m==="echoRejected" && (i.secrets??[]).some((s:string)=>JSON.stringify(e).includes(s)))leaked=true;
       }
@@ -139,5 +149,66 @@ export function probe(surface: string,input: unknown,mutation: Mutation=""): unk
   if(surface==="heatmap")return heatmap(i,mutation);
   if(surface==="sessions")return sessions(i,mutation);
   if(surface==="collector")return collector(i,mutation);
+  if(surface==="pixel")return pixel(i,mutation);
+  if(surface==="prune")return prune(i,mutation);
   throw new Error("Unknown heuristics surface");
+}
+
+function pixel(i: Dict,m: Mutation): Dict {
+  const pings: Dict[] = [], responses: Dict[] = [];
+  const limits = i.limits ?? {};
+  for (const request of i.requests) {
+    const raw = request.path;
+    let path = m === "keepPixelQuery" ? raw : raw.split(/[?#]/,1)[0];
+    if (!path && m !== "noPixelRoot") path = "/";
+    const boundPath = m === "pixelLengthBeforeStrip" ? raw : path;
+    if (m !== "unboundedPixelPath" && [...boundPath].length > (limits.max_path_length ?? 255)) {
+      responses.push({status:422,validation:["path"]}); continue;
+    }
+    const ts = request.ts ?? i.now;
+    const apply = i.operation !== "trusted" || m === "applyPixelSkewToTrusted";
+    const past = m === "ignoreConfiguredPixelSkew" ? 2592000 : limits.max_past_skew_seconds ?? 2592000;
+    const future = m === "ignoreConfiguredPixelSkew" ? 86400 : limits.max_future_skew_seconds ?? 86400;
+    const earliest = i.now - past * 1000, latest = i.now + future * 1000;
+    const outside = m === "exclusivePixelSkew" ? ts <= earliest || ts >= latest : ts < earliest || ts > latest;
+    if (apply && m !== "noPixelSkew" && (!Number.isFinite(ts) || outside)) {
+      responses.push({status:422,validation:["ts"]}); continue;
+    }
+    responses.push({status:202,ok:true});
+    pings.push({...request,path,ts});
+  }
+  return {responses,pings};
+}
+
+function prune(i: Dict,m: Mutation): Dict {
+  const day = 86400000;
+  const windows = {events:90,pointer:14,pings:90,sessions:395,receipts:7};
+  for (const key of Object.keys(windows) as (keyof typeof windows)[]) windows[key] = i.retention?.[`${key}_days`] ?? windows[key];
+  if (m === "clampWindowOrder") windows.pointer = Math.min(windows.pointer,windows.events);
+  const rows: Dict = structuredClone(i.seed);
+  const snapshot = () => Object.fromEntries(Object.entries(rows).map(([key,values]) => [key,(values as Dict[]).map(row=>row.id).sort()]));
+  const expired = (row: Dict,days: number) => m === "inclusivePrune" ? row.ageMs >= days*day : row.ageMs > days*day;
+  type Selection = Record<"pointer" | "events" | "pings" | "sessions" | "receipts", Set<string>>;
+  const selected = () => {
+    const result: Selection = {pointer:new Set(),events:new Set(),pings:new Set(),sessions:new Set(),receipts:new Set()};
+    for (const row of rows.events) {
+      const pointer = row.kind === "pointer" && m !== "ignorePointerRetention" && expired(row,windows.pointer);
+      if (pointer) result.pointer.add(row.id);
+      if (expired(row,windows.events) && (!pointer || m === "doubleCountPointer")) result.events.add(row.id);
+    }
+    for (const key of ["pings","sessions","receipts"] as const) {
+      for (const row of rows[key]) if (m !== "skipOtherRetention" && expired(row,windows[key])) result[key].add(row.id);
+    }
+    return result;
+  };
+  const remove = (plan: Selection) => {
+    rows.events = rows.events.filter((row:Dict)=>!plan.pointer.has(row.id)&&!plan.events.has(row.id));
+    for (const key of ["pings","sessions","receipts"] as const) rows[key] = rows[key].filter((row:Dict)=>!plan[key].has(row.id));
+  };
+  const count = (plan: Selection) => Object.fromEntries(Object.entries(plan).map(([key,ids])=>[key,ids.size]));
+  const before = snapshot(), dryPlan = selected(), dry = count(dryPlan);
+  if (m === "dryRunWrites") remove(dryPlan);
+  const afterDry = snapshot(), plan = selected(), removed = count(plan);
+  remove(plan);
+  return {before,dry,afterDry,removed,remaining:snapshot(),repeat:count(selected())};
 }

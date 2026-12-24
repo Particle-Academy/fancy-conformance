@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { loadSuite } from "../src/index";
 import type { Language } from "../src/types";
 
-const surfaces = ["wire", "collector", "cors", "heatmap", "sessions"];
+const surfaces = ["wire", "collector", "cors", "heatmap", "sessions", "pixel", "prune"];
 for (const surface of surfaces) {
   test(`heuristics/${surface} declares authored, purposeful fixtures`, () => {
     const suite = loadSuite(`heuristics/${surface}`);

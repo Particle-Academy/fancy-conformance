@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/prune",
+  "title": "Heuristics prune",
+  "since": "0.68.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Disjoint read-only retention counts and matching deletion in both window orders.",
+    "function": "pruneScenario(input) -> {before, dry, afterDry, removed, remaining, repeat}",
+    "reference": "authored",
+    "referenceNote": "Authored from the PHP README and the four approved identity/privacy/prune/timestamp rulings of 2026-12-24, before reference execution. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/fancy-heuristics",
+        "symbol": "FancyHeuristics\\HeuristicsManager"
+      },
+      {
+        "language": "python",
+        "package": "fancy-heuristics",
+        "symbol": "fancy_heuristics.Heuristics.prune"
+      }
+    ]
+  },
+  "notes": [
+    "Fixed clock and empty isolated storage per case.",
+    "Node collector is explicitly inapplicable; PHP and Python servers consume the same data."
+  ]
+}

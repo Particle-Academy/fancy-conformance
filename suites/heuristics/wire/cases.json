@@ -1981,6 +1981,874 @@
       "skip": {
         "node": "The JS package is a browser producer, not an ingestion/query server."
       }
+    },
+    {
+      "id": "0021-overlong-same-prefix-never-deduplicates",
+      "title": "Overlong same prefix never deduplicates",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZa",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZb",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 0,
+            "rejected": 2,
+            "errors": [
+              {
+                "index": 0,
+                "code": "invalid_event_id"
+              },
+              {
+                "index": 1,
+                "code": "invalid_event_id"
+              }
+            ]
+          }
+        ],
+        "events": [],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Both129-code-point identities are invalid; neither is truncated into a stored or duplicate identity."
+    },
+    {
+      "id": "0022-nonstring-identities-refused-by-index",
+      "title": "Nonstring identities refused by index",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": 123,
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": true,
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": {},
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": [],
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "valid",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 4,
+            "errors": [
+              {
+                "index": 0,
+                "code": "invalid_event_id"
+              },
+              {
+                "index": 1,
+                "code": "invalid_event_id"
+              },
+              {
+                "index": 2,
+                "code": "invalid_event_id"
+              },
+              {
+                "index": 3,
+                "code": "invalid_event_id"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "valid",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Non-string values reject only their original events; a valid neighbor is still accepted."
+    },
+    {
+      "id": "0023-missing-null-empty-have-no-identity",
+      "title": "Missing null empty have no identity",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "name": "ui.view",
+                "path": "/"
+              },
+              {
+                "eventId": null,
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 3,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": null,
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Missing, null and empty mean no identity and never conflict with each other."
+    },
+    {
+      "id": "0024-valid-identities-preserve-every-code-point",
+      "title": "Valid identities preserve every code point",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "  repeated  ",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "repeated",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "Case",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "case",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "é",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "é",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": " ",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 7,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "  repeated  ",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "repeated",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "Case",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "case",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "é",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "é",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": " ",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "No trimming, case folding, whitespace normalization or Unicode normalization; distinct valid strings remain distinct."
+    },
+    {
+      "id": "0025-astral-identities-count-code-points",
+      "title": "Astral identities count code points",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "invalid_event_id"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪🧪",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "The default128 bound counts Unicode code points, not UTF-8 bytes or UTF-16 code units."
+    },
+    {
+      "id": "0026-configured-identity-bound",
+      "title": "Configured identity bound",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "s",
+            "sessionId": "s",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "ab",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "abc",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              },
+              {
+                "eventId": "🧪🧪",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          }
+        ],
+        "limits": {
+          "max_key_length": 2
+        }
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 2,
+            "rejected": 1,
+            "errors": [
+              {
+                "index": 1,
+                "code": "invalid_event_id"
+              }
+            ]
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "s",
+            "sessionId": "s",
+            "eventId": "ab",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          },
+          {
+            "siteKey": "s",
+            "sessionId": "s",
+            "eventId": "🧪🧪",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "The same configurable bound applies without truncation, including astral Unicode."
+    },
+    {
+      "id": "0027-envelope-key-bounds-still-refuse-whole-batch",
+      "title": "Envelope key bounds still refuse whole batch",
+      "since": "0.68.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "ok",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "ok",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ]
+          },
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "schemaVersion": 2,
+            "events": [
+              {
+                "eventId": "ok",
+                "name": "ui.view",
+                "path": "/",
+                "ts": 1717000000000
+              }
+            ],
+            "batchId": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 422,
+            "validation": [
+              "siteKey"
+            ]
+          },
+          {
+            "status": 422,
+            "validation": [
+              "sessionId"
+            ]
+          },
+          {
+            "status": 422,
+            "validation": [
+              "batchId"
+            ]
+          }
+        ],
+        "events": [],
+        "leaked": false
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "Indexed event-ID refusal does not weaken whole-envelope bounds for site/session/batch keys."
     }
   ]
 }

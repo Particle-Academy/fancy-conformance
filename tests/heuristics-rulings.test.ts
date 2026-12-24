@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { test } from "node:test";
+import { loadSuite } from "../src/index";
+import { probe, type Mutation } from "./heuristics-probe";
+
+const original = {"wire": {"count": 20, "sha256": "fd4603235021d5bf72d03dba89a611d733a78b5ec9187651e5be701755c613ba"}, "collector": {"count": 17, "sha256": "cb2b24ecba24dbfb7b76fe0d0c12fc001f62d53ba3620a23043e49a919e9b7e8"}, "cors": {"count": 14, "sha256": "34178c114a87275120b35b629c620cd1a80c0e6c7c876d3036994ebc4800ac91"}, "heatmap": {"count": 7, "sha256": "343212d54655725896f207fe6e1f729524523b4eecd0720bf07e6f5a287e6f00"}, "sessions": {"count": 7, "sha256": "61613c9223c0ccd2ea4482d81b0b9f9b027b14da2cfaa6e9055ea9e9cd47faef"}};
+for (const [surface, frozen] of Object.entries(original)) {
+  test(`heuristics/${surface}: all released 0.67 rows remain unchanged`, () => {
+    const rows = loadSuite(`heuristics/${surface}`).cases.slice(0, frozen.count);
+    assert.equal(createHash("sha256").update(JSON.stringify(rows)).digest("hex"), frozen.sha256);
+  });
+}
+
+function failing(surface: string, mutation = ""): string[] {
+  return loadSuite(`heuristics/${surface}`).cases.filter(row => surface !== "wire" || Number(row.id.slice(0,4)) > 20)
+    .filter(row => {
+      try { assert.deepStrictEqual(probe(surface, row.input, mutation as Mutation), row.expected); return false; }
+      catch { return true; }
+    }).map(row => row.id.slice(0,4));
+}
+for (const surface of ["wire", "pixel", "prune"]) {
+  test(`CONTROL: four-ruling ${surface} contract`, () => assert.deepEqual(failing(surface), []));
+}
+const guards: [string,string,string[]][] = [
+  ["wire","truncateEventId",["0021","0025","0026"]],
+  ["wire","normalizeEventId",["0024"]],
+  ["wire","utf16EventId",["0025","0026"]],
+  ["wire","acceptInvalidEventId",["0021","0022","0025","0026"]],
+  ["wire","keepEmptyEventId",["0023"]],
+  ["wire","unboundedEnvelope",["0027"]],
+  ["pixel","keepPixelQuery",["0001","0002","0003","0004","0005"]],
+  ["pixel","noPixelRoot",["0003","0004"]],
+  ["pixel","pixelLengthBeforeStrip",["0005"]],
+  ["pixel","unboundedPixelPath",["0006","0007"]],
+  ["pixel","noPixelSkew",["0010","0011"]],
+  ["pixel","exclusivePixelSkew",["0009","0011"]],
+  ["pixel","ignoreConfiguredPixelSkew",["0011"]],
+  ["pixel","applyPixelSkewToTrusted",["0012"]],
+  ["prune","doubleCountPointer",["0001","0002","0003","0005"]],
+  ["prune","ignorePointerRetention",["0001","0002","0003","0005"]],
+  ["prune","clampWindowOrder",["0002"]],
+  ["prune","inclusivePrune",["0001","0002","0003"]],
+  ["prune","dryRunWrites",["0001","0002","0003","0005"]],
+  ["prune","skipOtherRetention",["0001","0005"]],
+];
+for (const [surface, mutation, expected] of guards) {
+  test(`${surface}: ${mutation} fails exactly ${expected.join(",")}`, () => assert.deepEqual(failing(surface, mutation), expected));
+}
