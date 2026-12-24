@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-24
+
 ### Added
 
 - 24 append-only heuristics cases for the reviewed 0.68 contracts: seven
@@ -19,8 +21,7 @@ promising otherwise until 1.0.
   explicitly inapplicable to servers. Twenty new semantic mutants supplement
   the existing eighteen, with exact failing-case inventories.
 - Document direct PHP wire ingestion separately from host middleware string
-  normalization, and the public/trusted pixel and dry-run projections. Package
-  versions remain unchanged until the reviewed release is cut.
+  normalization, and the public/trusted pixel and dry-run projections.
 
 ## [0.67.0] - 2026-12-24
 
