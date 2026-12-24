@@ -1,0 +1,28 @@
+{
+    "type": "fancy-sign.completion",
+    "version": 2,
+    "mode": "data",
+    "envelope_id": "01M7ACESG0RQ870PJ7TJZYE7ND",
+    "data_sha256": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43",
+    "data_bytes": 70,
+    "canonical": "fsig-data-1",
+    "profile": null,
+    "fields_sha256": "f2141f91ec7c0c754dd2ab2ed4faf3fd546ab1544e0fed033fc3b16c3d241ebd",
+    "signers": [
+        {
+            "id": "alice",
+            "name": "\u898b\u672c Example",
+            "email": "alice@example.com",
+            "signed_at": "2026-11-13T12:01:10Z",
+            "method": "otp",
+            "otp_seq": 12,
+            "consent_seq": 7,
+            "signature": "fsig_sig_v1_002c20e5766b86321876604c83a7968e938853453e9763c3873c606904906452"
+        }
+    ],
+    "chain_head": "e90bd57d6d44f48d94bbbdfb5b6267836e200e6df22939fae83431afb23c8dcb",
+    "nonce": "3c15244fe4b902205af7971b9420ce38",
+    "key_id": "fe812c12f3ab4ce6",
+    "token": "fsig_v2_9d904cb19b9b61b003b477f21d5edb3e183d69a20c374bae8c1c8ea14772442e",
+    "seal": "T55tmfiTfSrU31Qh5Gtg8/vnj/7U7HVsGqbQ2P0nguxvi5Eyv3WOllnHOZ3tr7sHA+etzxyWhtsk0QjFBfOLBA=="
+}

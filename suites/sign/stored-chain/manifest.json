@@ -1,0 +1,33 @@
+{
+    "$schema": "../../../schema/suite-manifest.schema.json",
+    "suite": "sign/stored-chain",
+    "title": "fancy-sign: event chains stored by a released version keep verifying",
+    "since": "0.66.0",
+    "caseFormat": "table",
+    "contract": {
+        "summary": "Rows of fancy_sign_events exactly as fancy-sign v0.7.1 stored them on SQLite, with the sealed records that name them. Every later version must verify them to the same head hash and row count. The files are NEVER regenerated: a red row means stored signing evidence stopped verifying, and the fix is in the code. See SPEC.md section 7.",
+        "functions": {
+            "verify": "verify({mode, public_keys, events, completion, document, signatures?, final?}) -> {chain: {ok, checked, head}, evidence: {ok, reason, checks}}. Every value but mode and public_keys is a file reference. `events` is a JSON list of raw rows whose `data` is the STORED TEXT, a string. `chain` is the chain walk over those rows; `evidence` is the completion check (mode pdf: `document` is the final PDF; mode data: `document` is the data's canonical bytes, checked with the signature records and the final record)."
+        },
+        "reference": "php",
+        "referenceNote": "Captured once, on 2026-12-24, from particle-academy/fancy-sign v0.7.1 (commit 09fa38dc618d122e99307aae4b80129d8458f4ca) by scripts/capture-stored-sign-chain.php. The goldens are what v0.7.1 itself said about its own rows. fixtures/provenance.json records the versions around it.",
+        "implementations": [
+            {
+                "language": "php",
+                "package": "particle-academy/fancy-sign",
+                "symbol": "FancySign\\Chain\\EventChain, FancySign\\Verify\\Verifier"
+            },
+            {
+                "language": "node",
+                "package": "@particle-academy/fancy-sign",
+                "symbol": "(fancy-sign-js, planned)"
+            }
+        ]
+    },
+    "notes": [
+        "SQLite only. MySQL and PostgreSQL are NOT covered: either may hand text back differently, and nothing here shows that they do not.",
+        "Row 0003 needs a JSON parser that keeps integers above 2^53. It is a row of its own so a runtime without one can still run 0001 and 0002.",
+        "tests/discrimination-sign.test.ts pins every file's digest, runs a faithful Node reading over the chains, and names the row that catches each mutant."
+    ],
+    "cases": "cases.json"
+}

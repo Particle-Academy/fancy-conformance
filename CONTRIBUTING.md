@@ -111,6 +111,12 @@ earlier draft of both test files re-implemented the guard inside the test, which
 would have asserted nothing — the exact bug this repo exists to catch, nearly
 shipped inside it.
 
+**`sign/stored-chain` is never regenerated.** Its files are database rows a
+released fancy-sign stored, kept to prove that later code still verifies them.
+`scripts/capture-stored-sign-chain.php` shows how they were made and refuses to
+run over them; `tests/discrimination-sign.test.ts` pins every digest. If that
+suite goes red, the code broke stored evidence. Fix the code.
+
 ## Traps
 
 **Do not embed PHP in a JavaScript template literal.** `scripts/cross-check-driver.php`

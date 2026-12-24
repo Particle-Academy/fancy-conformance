@@ -91,6 +91,7 @@ verbatim.
 | `sign/data` | 13 | `fsig-data-1`, the canonical bytes of a data-mode envelope's data: sign/chain canonical JSON with non-integral numbers printed as ECMAScript does, unsafe integers, lone surrogates and non-objects refused |
 | `sign/fields` | 11 | The fields an envelope carries (document nodes, final page, per-page marks, the organisation's setting) and the page each lands on, never the final page for a per-page mark |
 | `sign/otp` | 24 | One-time codes: the stored digest, purpose binding, expiry, consumption, replacement, locking, rate limits, the ceremony order, the closed error-code set, refusals as the kit-wide error envelope, and requests for changes |
+| `sign/stored-chain` | 3 | Event chains a RELEASED fancy-sign (v0.7.1) stored on SQLite, with their sealed records: the exact head hash and row count must still verify. Never regenerated |
 
 Every case carries an `id`, a `title`, the suite version it arrived in, and —
 where it exists to catch something specific — a `notes` field saying what.

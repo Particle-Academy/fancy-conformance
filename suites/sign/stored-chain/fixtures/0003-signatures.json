@@ -1,0 +1,34 @@
+[
+    {
+        "type": "fancy-sign.signature",
+        "version": 1,
+        "envelope_id": "01M7ACESG0Z1REK67W4VJRWCXC",
+        "signer_id": "alice",
+        "name": "\u898b\u672c Example",
+        "email": "alice@example.com",
+        "signed_at": "2026-11-13T12:01:10Z",
+        "method": "otp+passkey",
+        "otp_seq": 12,
+        "consent_seq": 7,
+        "rendered_seq": 9,
+        "renderer": "quote-v7 @ example.com/2026.12 \u2028 \u8868\u793a",
+        "data_sha256": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43",
+        "data_bytes": 70,
+        "canonical": "fsig-data-1",
+        "profile": null,
+        "fields_sha256": "f2141f91ec7c0c754dd2ab2ed4faf3fd546ab1544e0fed033fc3b16c3d241ebd",
+        "fields": [
+            "alice-sig"
+        ],
+        "per_page_pages": null,
+        "mark_sha256": "7085c61a1edd6a2a36124b5828110dae9a5a3a4c99b34818974b56bd6597f595",
+        "adoption_text_sha256": "77254e8fcd7c0f3459be4a4e93547057a1472696ac4a47d6a63bd71b049a2d8d",
+        "consent_text_sha256": "f4f34eaee8c013152dd31a86f399e7bf2848bfa604083b3aa89f3409712529e9",
+        "step_up_sha256": "de15283a057e7312c124da767b6805de3bb5e439cd13cc8de770af7dd424dc32",
+        "chain_head": "5874aea603267f0192751a5e323102020d86b0ff4b96d1298af99cafb98fa810",
+        "nonce": "c9c5f264db70bcd739feef9a4a536ee8",
+        "key_id": "fe812c12f3ab4ce6",
+        "token": "fsig_sig_v1_4d1164bfd971bb9485602348585dcae90af563a6032c401d5d9c60a334c650e0",
+        "seal": "Znf9LjSfAlqv8VT5ru6SwJu5CbRP3kCnh0IqSuxYgMZVcf+Ft5n4wHPHqQUJfImHR/mUfFZuh58xIu/wOmpDCQ=="
+    }
+]

@@ -10,6 +10,16 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- New suite `sign/stored-chain`, 3 rows, each `since: 0.66.0`: event chains
+  that the released fancy-sign v0.7.1 stored on SQLite, with `data` kept as the
+  stored text, and the sealed records that name them. A later version must verify
+  them to the same head hash and row count. The files are never regenerated.
+  SQLite only; MySQL and PostgreSQL are not covered. **A runner that lists the
+  `sign/*` suites it runs must add this one when it moves its pin.** No existing
+  row changed.
+
 ## [0.65.0] - 2026-12-24
 
 ### Added

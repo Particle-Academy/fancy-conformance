@@ -1,0 +1,197 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "sign/stored-chain",
+    "cases": [
+        {
+            "id": "0001-pdf-two-signers",
+            "title": "a pdf envelope with two signers, a wrong code, a request for changes and a passkey step-up",
+            "since": "0.66.0",
+            "tags": [
+                "stored",
+                "pdf",
+                "empty-data",
+                "numeric-keys",
+                "non-latin",
+                "u2028",
+                "null-ip",
+                "ip",
+                "client-event"
+            ],
+            "fn": "verify",
+            "input": {
+                "mode": "pdf",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/0001-events.json",
+                    "sha256": "cf4359cfcded0d740fa139123a3fb48658db79d7a46ec145e7d206492fbaa9b1"
+                },
+                "completion": {
+                    "file": "fixtures/0001-completion.json",
+                    "sha256": "2d0d0f6aa6aebf2f034bb26ebf206a86ac5f91788affdb2beffeff4c927d5578"
+                },
+                "document": {
+                    "file": "fixtures/0001-final.pdf.gz",
+                    "sha256": "6a3cb7d42dfce073fb0a15e375aa72dc2a7d98d261038317e840136935a75e2b"
+                }
+            },
+            "expected": {
+                "chain": {
+                    "ok": true,
+                    "checked": 33,
+                    "head": "dee80d7224cdb1ad2fa4de75b2374440168967549d3a8006dee11608dad4a02b"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "seal": true,
+                        "token": true,
+                        "final_hash": true,
+                        "prefix": true,
+                        "chain": true
+                    }
+                }
+            },
+            "notes": "Holds empty data (link.opened), number-like and astral keys (signer.signed step_up), non-Latin text and U+2028 (signer.requested_changes), a null IP (every server event, and all of bob), 192.0.2.10 (alice), and a client event (page.viewed).",
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "94f02e737d40b827ad5e411ada7d1dca68cdf4d4caeb20af191adf46f7c07b55"
+                }
+            }
+        },
+        {
+            "id": "0002-data-mode",
+            "title": "a data envelope: rendering claim, signature record, sealed completion, attached final",
+            "since": "0.66.0",
+            "tags": [
+                "stored",
+                "data",
+                "empty-data",
+                "non-latin",
+                "u2028",
+                "null-ip",
+                "ip",
+                "client-event"
+            ],
+            "fn": "verify",
+            "input": {
+                "mode": "data",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/0002-events.json",
+                    "sha256": "071b252973c89a7341da8538dea0180a4e862ee0c48f502072c72d338dde17d6"
+                },
+                "completion": {
+                    "file": "fixtures/0002-completion.json",
+                    "sha256": "4b7c0e8bc191a30a0ce84e64187d077670723a70277ec46f1830b379e4552fc5"
+                },
+                "document": {
+                    "file": "fixtures/0002-data.json",
+                    "sha256": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43"
+                },
+                "signatures": {
+                    "file": "fixtures/0002-signatures.json",
+                    "sha256": "04a8f8cc407055c54603319e70f709aae9877804d7cce98f5289df484f1a887a"
+                },
+                "final": {
+                    "file": "fixtures/0002-final.json",
+                    "sha256": "719e85f7801142e88cd9b651005ae5e0c5603463ef3fca9a67888529abe1fa0f"
+                }
+            },
+            "expected": {
+                "chain": {
+                    "ok": true,
+                    "checked": 19,
+                    "head": "67d8071bfdcbbf03f164bc89b96f9565a61625c0446a0e29494ee9e243d98526"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "token": true,
+                        "seal": true,
+                        "data_hash": true,
+                        "signatures": true,
+                        "chain": true,
+                        "final": true
+                    }
+                }
+            },
+            "notes": "The version-2 completion, the per-signature record and the final record are all sealed by the release. U+2028 is in envelope.created and in the client event document.rendered.",
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "94f02e737d40b827ad5e411ada7d1dca68cdf4d4caeb20af191adf46f7c07b55"
+                }
+            }
+        },
+        {
+            "id": "0003-integer-above-2-53",
+            "title": "a data envelope whose step-up evidence holds the integer 9007199254740993 (2^53 + 1)",
+            "since": "0.66.0",
+            "tags": [
+                "stored",
+                "data",
+                "big-integer"
+            ],
+            "fn": "verify",
+            "input": {
+                "mode": "data",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/0003-events.json",
+                    "sha256": "05d8e8acb87397e63116bc125d0c56178e0793a24f09d2285eb63f8bb5c7b2b6"
+                },
+                "completion": {
+                    "file": "fixtures/0003-completion.json",
+                    "sha256": "3e0a924a7c0eccbe351524a7a5420cb632c6b9cb5495ed2c15b70a4a1ba37221"
+                },
+                "document": {
+                    "file": "fixtures/0003-data.json",
+                    "sha256": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43"
+                },
+                "signatures": {
+                    "file": "fixtures/0003-signatures.json",
+                    "sha256": "752c6a089578c196a8554c3ab1d351b442d727b9a757dbbb077308926052866f"
+                },
+                "final": {
+                    "file": "fixtures/0003-final.json",
+                    "sha256": "d731cb9b296e4295194ecdfb0b27d0f2a3647a1f50ab0e38fc38535b34e1324c"
+                }
+            },
+            "expected": {
+                "chain": {
+                    "ok": true,
+                    "checked": 19,
+                    "head": "4ce0b09f18ec30ed9cd0c3af8d895b67bc41f4e1ce9748a9b95d39733147f95b"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "token": true,
+                        "seal": true,
+                        "data_hash": true,
+                        "signatures": true,
+                        "chain": true,
+                        "final": true
+                    }
+                }
+            },
+            "notes": "The release accepted and hashed this integer, so it must keep verifying. In its own row because a runtime that reads JSON numbers as doubles gets 9007199254740992 and a false hash_mismatch: a port needs an integer-preserving parser to pass.",
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "94f02e737d40b827ad5e411ada7d1dca68cdf4d4caeb20af191adf46f7c07b55"
+                }
+            }
+        }
+    ]
+}

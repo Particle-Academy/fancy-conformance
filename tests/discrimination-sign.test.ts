@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, createHmac, createPrivateKey, createPublicKey, sign as edSign, verify as edVerify } from "node:crypto";
 import { test } from "node:test";
 
-import { loadSuite } from "../src/index";
+import { fixtureBytes, loadSuite, type FileRef } from "../src/index";
 
 /**
  * Do the `sign/*` tables actually CATCH a wrong port of fancy-sign?
@@ -41,6 +41,10 @@ type M = {
   digestNoPurpose?: boolean;
   /** An object whose keys are exactly "0".."n-1" is written as a list (what PHP's assoc decode does). */
   indexKeysAsList?: boolean;
+  /** Escape U+2028 / U+2029 (PHP's json_encode default). */
+  escapeLineSep?: boolean;
+  /** Sort keys that look like integers as numbers (what a PHP ksort without SORT_STRING does). */
+  numericKeyOrder?: boolean;
   /** A 422 keeps its own code at the top level instead of validation_failed + one item. */
   flat422?: boolean;
   // ---- sign/data (fsig-data-1, SPEC section 6.1). utf16Keys and escapeSlashes apply there too.
@@ -89,9 +93,11 @@ function canonical(value: unknown, m: M, objects: string[] = [], at = ""): strin
     return JSON.stringify(value);
   }
   if (typeof value === "string") {
-    const s = JSON.stringify(value);
+    let s = JSON.stringify(value);
+    if (m.escapeLineSep) s = s.replace(/[\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`);
     return m.escapeSlashes ? s.replace(/\//g, "\\/") : s;
   }
+  if (typeof value === "bigint") return value.toString();
   if (value === null || typeof value === "boolean") return JSON.stringify(value);
   const path = (k: string | number) => (at === "" ? String(k) : `${at}.${k}`);
   if (Array.isArray(value)) return `[${value.map((v, i) => canonical(v, m, objects, path(i))).join(",")}]`;
@@ -102,6 +108,7 @@ function canonical(value: unknown, m: M, objects: string[] = [], at = ""): strin
     return canonical(list, m, [], at);
   }
   keys.sort(m.utf16Keys ? undefined : byteOrder);
+  if (m.numericKeyOrder) keys.sort((a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? Number(a) - Number(b) : 0));
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k], m, objects, path(k))}`).join(",")}}`;
 }
 
@@ -503,3 +510,104 @@ const MUTANT_NAIVE_TOKEN = [
   "completion/0003", "completion/0004", "completion/0005", "completion/0010", "completion/0011", "completion/0014",
   "completion/0015", "completion/0016", "completion/0017", "completion/0018", "completion/0019", "completion/0020",
 ];
+
+// ---- sign/stored-chain (0.66.0): rows a RELEASED fancy-sign stored. Never regenerated.
+
+const STORED = "sign/stored-chain";
+
+/**
+ * The digest of every stored file, typed here on purpose. The rows carry the
+ * same digests, but someone who re-captured the files would rewrite both
+ * together. This list is the copy that a re-capture does not touch.
+ *
+ * RED HERE MEANS A STORED FILE CHANGED. Put the file back. Never edit the list,
+ * except to add the files of a new capture.
+ */
+const STORED_FILES: Record<string, string> = {
+  "0001-events.json": "cf4359cfcded0d740fa139123a3fb48658db79d7a46ec145e7d206492fbaa9b1",
+  "0001-completion.json": "2d0d0f6aa6aebf2f034bb26ebf206a86ac5f91788affdb2beffeff4c927d5578",
+  "0001-final.pdf.gz": "6a3cb7d42dfce073fb0a15e375aa72dc2a7d98d261038317e840136935a75e2b",
+  "provenance.json": "94f02e737d40b827ad5e411ada7d1dca68cdf4d4caeb20af191adf46f7c07b55",
+  "0002-events.json": "071b252973c89a7341da8538dea0180a4e862ee0c48f502072c72d338dde17d6",
+  "0002-completion.json": "4b7c0e8bc191a30a0ce84e64187d077670723a70277ec46f1830b379e4552fc5",
+  "0002-data.json": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43",
+  "0002-signatures.json": "04a8f8cc407055c54603319e70f709aae9877804d7cce98f5289df484f1a887a",
+  "0002-final.json": "719e85f7801142e88cd9b651005ae5e0c5603463ef3fca9a67888529abe1fa0f",
+  "0003-events.json": "05d8e8acb87397e63116bc125d0c56178e0793a24f09d2285eb63f8bb5c7b2b6",
+  "0003-completion.json": "3e0a924a7c0eccbe351524a7a5420cb632c6b9cb5495ed2c15b70a4a1ba37221",
+  "0003-data.json": "a73b89b6aa815c9add22e5391e51245a452fadd1eb4dfeee6364789714742f43",
+  "0003-signatures.json": "752c6a089578c196a8554c3ab1d351b442d727b9a757dbbb077308926052866f",
+  "0003-final.json": "d731cb9b296e4295194ecdfb0b27d0f2a3647a1f50ab0e38fc38535b34e1324c",
+};
+
+/** The head hash and row count of each chain, typed for the same reason. */
+const STORED_HEADS: Record<string, [number, string]> = {
+  "0001": [33, "dee80d7224cdb1ad2fa4de75b2374440168967549d3a8006dee11608dad4a02b"],
+  "0002": [19, "67d8071bfdcbbf03f164bc89b96f9565a61625c0446a0e29494ee9e243d98526"],
+  "0003": [19, "4ce0b09f18ec30ed9cd0c3af8d895b67bc41f4e1ce9748a9b95d39733147f95b"],
+};
+
+const storedFile = (ref: unknown) => Buffer.from(fixtureBytes(STORED, ref as FileRef));
+
+/** The raw rows, `data` parsed with integers above 2^53 kept exact unless `doubles`. */
+function storedRows(ref: unknown, doubles = false): Event[] {
+  const keep = (_k: string, v: unknown, ctx?: { source?: string }) =>
+    typeof v === "number" && Number.isInteger(v) && !Number.isSafeInteger(v) ? BigInt(ctx!.source!) : v;
+  const rows = JSON.parse(storedFile(ref).toString("utf8")) as Event[];
+  return rows.map((r) => {
+    assert.equal(typeof r.data, "string", "data is kept as the stored text");
+    return { ...r, data: JSON.parse(String(r.data), doubles ? undefined : (keep as (k: string, v: unknown) => unknown)) as Json };
+  });
+}
+
+/** The rows of sign/stored-chain (NNNN) whose chain this implementation does not verify to the stored head. */
+function storedFailing(m: M = {}, doubles = false): string[] {
+  return loadSuite(STORED).cases.filter((c) => {
+    const got = verifyChain(storedRows((c.input as Record<string, unknown>).events, doubles), m);
+    try {
+      assert.deepStrictEqual(got, (c.expected as Record<string, unknown>).chain);
+      return false;
+    } catch {
+      return true;
+    }
+  }).map((c) => c.id.slice(0, 4));
+}
+
+test("stored chains: no stored file, head hash or row count has changed since the capture", () => {
+  const files: Record<string, string> = {};
+  const heads: Record<string, unknown> = {};
+  for (const c of loadSuite(STORED).cases) {
+    for (const ref of Object.values({ ...c.input, ...(c.artifacts as object) }) as FileRef[]) {
+      if (typeof ref?.file === "string") files[ref.file.slice("fixtures/".length)] = sha256(storedFile(ref));
+    }
+    const chain = (c.expected as { chain: Record<string, unknown> }).chain;
+    assert.equal(chain.ok, true);
+    heads[c.id.slice(0, 4)] = [chain.checked, chain.head];
+  }
+  assert.deepEqual(files, STORED_FILES);
+  assert.deepEqual(heads, STORED_HEADS);
+});
+
+test("stored chains: the Node reading reaches every stored head, and verifies the pdf evidence", () => {
+  assert.deepEqual(storedFailing(), []);
+  const c = loadSuite(STORED).cases.find((x) => x.id.startsWith("0001"))!;
+  const input = c.input as Record<string, Json>;
+  assert.deepEqual(verifyCompletion({
+    pdf_base64: storedFile(input.document).toString("base64"),
+    completion: JSON.parse(storedFile(input.completion).toString("utf8")) as Json,
+    events: storedRows(input.events),
+    public_keys: input.public_keys!,
+  }, {}), (c.expected as Record<string, unknown>).evidence);
+});
+
+test("stored chains: each canonical JSON mistake is caught by exactly these rows", () => {
+  assert.deepEqual(storedFailing({ escapeSlashes: true }), ["0001", "0002", "0003"]);
+  assert.deepEqual(storedFailing({ escapeLineSep: true }), ["0001", "0002", "0003"]);
+  assert.deepEqual(storedFailing({ emptyDataAsList: true }), ["0001", "0002", "0003"]);
+  assert.deepEqual(storedFailing({ utf16Keys: true }), ["0001"]);
+  assert.deepEqual(storedFailing({ numericKeyOrder: true }), ["0001"]);
+});
+
+test("stored chains: reading integers as doubles fails exactly the 2^53 row", () => {
+  assert.deepEqual(storedFailing({}, true), ["0003"]);
+});

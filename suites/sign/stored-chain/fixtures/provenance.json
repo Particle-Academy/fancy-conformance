@@ -1,0 +1,14 @@
+{
+    "package": "particle-academy/fancy-sign",
+    "release": "v0.7.1",
+    "commit": "09fa38dc618d122e99307aae4b80129d8458f4ca",
+    "captured_on": "2026-12-24",
+    "php": "8.4.29",
+    "database": "SQLite 3.54.1",
+    "with": {
+        "particle-academy/fine-print": "v0.8.0",
+        "laravel/framework": "v13.49.0"
+    },
+    "script": "scripts/capture-stored-sign-chain.php",
+    "regenerate": "never"
+}
