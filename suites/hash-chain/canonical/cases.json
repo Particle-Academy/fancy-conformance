@@ -1,0 +1,166 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "hash-chain/canonical",
+    "cases": [
+        {
+            "id": "0001-empty-object",
+            "title": "empty object",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{}",
+                "previous": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "expected": {
+                "canonical": "{}",
+                "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "chain_hash": "5649d09ed68c17156095d175eef152856c5b1a81c117c409c1e00f096aa6838e"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0002-empty-list",
+            "title": "empty list",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "[]",
+                "previous": "abababababababababababababababababababababababababababababababab"
+            },
+            "expected": {
+                "canonical": "[]",
+                "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "chain_hash": "803fd22274d21c9dc911f418add39e397721a45a9d4eed807845373779781452"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0003-numeric-keys",
+            "title": "numeric keys",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{\"1\": \"one\", \"0\": \"zero\", \"010\": \"leading\", \"10\": \"ten\", \"2\": \"two\"}",
+                "previous": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "expected": {
+                "canonical": "{\"0\":\"zero\",\"010\":\"leading\",\"1\":\"one\",\"10\":\"ten\",\"2\":\"two\"}",
+                "sha256": "0f3daaffe906bae1078398544473b14bc7f826d7775cf6dabc4610a17125d5ee",
+                "chain_hash": "34d5e2bfb5a611de66dfe92e4a8f76fb6cbd27bfa93e94285a06fc840dacff04"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0004-nested-order",
+            "title": "nested order",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{\"z\": {\"b\": 2, \"a\": 1}, \"a\": [{\"y\": false, \"x\": null}, []]}",
+                "previous": "abababababababababababababababababababababababababababababababab"
+            },
+            "expected": {
+                "canonical": "{\"a\":[{\"x\":null,\"y\":false},[]],\"z\":{\"a\":1,\"b\":2}}",
+                "sha256": "6cc688470931faa0bf5b72428504c1cd91fce5584fe73cbf705180be97cb9ad5",
+                "chain_hash": "b5143be3cd6a11655e28674dec53ad9df25de9a8b185d8e2ece793e0f6d7ec82"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0005-unicode",
+            "title": "unicode",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{\"\\ud83d\\udd11\": \"Zo\\u00eb / \\u898b\\u672c\\u2028\\u2029\\ud83d\\ude42\", \"\\uff61\": \"a/b\\\\c\"}",
+                "previous": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "expected": {
+                "canonical": "{\"\uff61\":\"a/b\\\\c\",\"\ud83d\udd11\":\"Zo\u00eb / \u898b\u672c\u2028\u2029\ud83d\ude42\"}",
+                "sha256": "648a753a190ff8561cb196dd4cd56ac3d20116b07b1348596bc06722f63ebed3",
+                "chain_hash": "7985240d93f6344cf3e34083d62bae0eb7a182e25261e8080eeea349065c7e8c"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0006-null-and-bool",
+            "title": "null and bool",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{\"n\": null, \"true\": true, \"false\": false}",
+                "previous": "abababababababababababababababababababababababababababababababab"
+            },
+            "expected": {
+                "canonical": "{\"false\":false,\"n\":null,\"true\":true}",
+                "sha256": "ef48e06be65ca7fd68b116712c19b76b070a707326e707ec6ce528e427b4b324",
+                "chain_hash": "59323d1cc1326fc34fc853539f10d7ecfa31963cd7a90506c5e68431a12beb4a"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0007-integer-above-double",
+            "title": "integer above double",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "{\"sign_count\": 9007199254740993}",
+                "previous": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "expected": {
+                "canonical": "{\"sign_count\":9007199254740993}",
+                "sha256": "de15283a057e7312c124da767b6805de3bb5e439cd13cc8de770af7dd424dc32",
+                "chain_hash": "11d0c5b1f93c6a121268653deb76c9310d69b1667ba1f71038c865f009e664e2"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0008-negative-integer",
+            "title": "negative integer",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "-9007199254740993",
+                "previous": "abababababababababababababababababababababababababababababababab"
+            },
+            "expected": {
+                "canonical": "-9007199254740993",
+                "sha256": "7d7aaf1cc7ba0797dd856e1f40fc9f3dd00d70b497e32fb6493faaa587b90435",
+                "chain_hash": "20aca6d006254e88c08bcdccf2b3ffd4c9700a9f93de7a6e85d5efa570b38a1b"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0009-integer-max",
+            "title": "integer max",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "9223372036854775807",
+                "previous": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "expected": {
+                "canonical": "9223372036854775807",
+                "sha256": "b34a1c30a715f6bf8b7243afa7fab883ce3612b7231716bdcbbdc1982e1aed29",
+                "chain_hash": "843df6ccf8888db613dbe11bc103f604b1610d2c1a6da3bbacde5d430c49f53f"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        },
+        {
+            "id": "0010-list-order",
+            "title": "list order",
+            "since": "0.69.0",
+            "fn": "canonicalAndHash",
+            "input": {
+                "json": "[3, 1, 2, {}, [], \"quote: \\\" slash: / backslash: \\\\\"]",
+                "previous": "abababababababababababababababababababababababababababababababab"
+            },
+            "expected": {
+                "canonical": "[3,1,2,{},[],\"quote: \\\" slash: / backslash: \\\\\"]",
+                "sha256": "1d8b26966de78d3f635636864e73d7ec8d24c04affbbe23045174d3360578c0e",
+                "chain_hash": "efa78b289e6da5e2568f17d26187d69b2ed4d32a7aeffd543f864d5e19feb4db"
+            },
+            "notes": "Expected bytes and hashes calculated independently with Python json and hashlib."
+        }
+    ]
+}

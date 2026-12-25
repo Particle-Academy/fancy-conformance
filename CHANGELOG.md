@@ -12,6 +12,11 @@ promising otherwise until 1.0.
 
 ### Added
 
+- Ten language-neutral canonical JSON and SHA-256 vectors, independently
+  calculated with Python's stdlib from the released byte contract. Object/list
+  distinctions, key order, Unicode, line separators and exact large integers
+  are explicit.
+
 - Append-only released signing hash inputs: normalized mark, ordered field
   definitions and step-up evidence, bound to real v0.7.1 signature digests.
   Compatibility proofs cover released 0.7.1 and 0.7.3, all four sealed record
