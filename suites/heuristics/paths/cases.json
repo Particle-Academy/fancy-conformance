@@ -1,0 +1,963 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "heuristics/wire",
+  "cases": [
+    {
+      "id": "0001-ordinary",
+      "title": "Kept: /",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/"
+      },
+      "expected": "/",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0002-ordinary",
+      "title": "Kept: (empty)",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": ""
+      },
+      "expected": "",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0003-ordinary-about",
+      "title": "Kept: /about",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/about"
+      },
+      "expected": "/about",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0004-ordinary-orders-123",
+      "title": "Kept: /orders/123",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/orders/123"
+      },
+      "expected": "/orders/123",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0005-ordinary-orders-20261225123456789",
+      "title": "Kept: /orders/20261225123456789",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/orders/20261225123456789"
+      },
+      "expected": "/orders/20261225123456789",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0006-ordinary-blog-2026-12-a-long-ordinary-pos",
+      "title": "Kept: /blog/2026/12/a-long-ordinary-post-title-about-gardens",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/blog/2026/12/a-long-ordinary-post-title-about-gardens"
+      },
+      "expected": "/blog/2026/12/a-long-ordinary-post-title-about-gardens",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0007-ordinary-docs-getting-started-internation",
+      "title": "Kept: /docs/getting-started/internationalization",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/docs/getting-started/internationalization"
+      },
+      "expected": "/docs/getting-started/internationalization",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0008-ordinary-wiki-world-war-2-overview",
+      "title": "Kept: /wiki/World_War_2_Overview",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/wiki/World_War_2_Overview"
+      },
+      "expected": "/wiki/World_War_2_Overview",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0009-ordinary-components-reactfancydatagrid",
+      "title": "Kept: /components/ReactFancyDataGrid",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/components/ReactFancyDataGrid"
+      },
+      "expected": "/components/ReactFancyDataGrid",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0010-ordinary-packages-fancy-heuristics-js",
+      "title": "Kept: /packages/fancy-heuristics-js",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/packages/fancy-heuristics-js"
+      },
+      "expected": "/packages/fancy-heuristics-js",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0011-ordinary-r-caf-c3-a9-au-lait",
+      "title": "Kept: /r/caf%C3%A9-au-lait",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/r/caf%C3%A9-au-lait"
+      },
+      "expected": "/r/caf%C3%A9-au-lait",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0012-ordinary-r-e6-97-a5-e6-9c-ac-e8-aa-9e",
+      "title": "Kept: /r/%E6%97%A5%E6%9C%AC%E8%AA%9E",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/r/%E6%97%A5%E6%9C%AC%E8%AA%9E"
+      },
+      "expected": "/r/%E6%97%A5%E6%9C%AC%E8%AA%9E",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0013-ordinary-r",
+      "title": "Kept: /r/日本語のページ",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/r/日本語のページ"
+      },
+      "expected": "/r/日本語のページ",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0014-ordinary-orders-id",
+      "title": "Kept: /orders/:id",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/orders/:id"
+      },
+      "expected": "/orders/:id",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0015-ordinary-share-code",
+      "title": "Kept: /share/{code}",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/share/{code}"
+      },
+      "expected": "/share/{code}",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0016-ordinary-invite-token",
+      "title": "Kept: /invite/[token]",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invite/[token]"
+      },
+      "expected": "/invite/[token]",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0017-ordinary-reset-password",
+      "title": "Kept: /reset-password",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset-password"
+      },
+      "expected": "/reset-password",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0018-ordinary-releases-v5-72-1",
+      "title": "Kept: /releases/v5.72.1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/releases/v5.72.1"
+      },
+      "expected": "/releases/v5.72.1",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0019-random-account-9f2c4e7a1b3d5f60718293a4",
+      "title": "Cleaned: /account/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/account/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8"
+      },
+      "expected": "/account/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0020-after-word-reset-password-9f2c4e7a1b3d5f607",
+      "title": "Cleaned: /reset-password/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset-password/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8"
+      },
+      "expected": "/reset-password/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0021-after-word-invites-accept-k7pq2",
+      "title": "Cleaned: /invites/accept/k7Pq2",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invites/accept/k7Pq2"
+      },
+      "expected": "/invites/accept/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0022-after-word-verify-482913",
+      "title": "Cleaned: /verify/482913",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/verify/482913"
+      },
+      "expected": "/verify/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0023-after-word-email-verify-42-9f2c4e7a1b3d5f60",
+      "title": "Cleaned: /email/verify/42/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/email/verify/42/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c"
+      },
+      "expected": "/email/verify/:token/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0024-after-word-password-email-sent",
+      "title": "Kept: /password/email/sent",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/password/email/sent"
+      },
+      "expected": "/password/email/sent",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0025-after-word-password-ab12-edit",
+      "title": "Cleaned: /password/ab12/edit",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/password/ab12/edit"
+      },
+      "expected": "/password/:token/edit",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0026-after-word-reset-password-abc",
+      "title": "Cleaned: /Reset-Password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/Reset-Password/abc"
+      },
+      "expected": "/Reset-Password/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0027-random-notifications-project-creation-a",
+      "title": "Cleaned: /notifications/project-creation/aZ3kQ9xV7mB2nL5pR8tW",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/notifications/project-creation/aZ3kQ9xV7mB2nL5pR8tW"
+      },
+      "expected": "/notifications/project-creation/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0028-random-i-azkqxvmbnlprtwcydf",
+      "title": "Cleaned: /i/aZkQxVmBnLpRtWcYdF",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/i/aZkQxVmBnLpRtWcYdF"
+      },
+      "expected": "/i/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0029-random-i-ab3-de9-xk2mn7pq-4rs",
+      "title": "Cleaned: /i/aB3-dE9_xK2mN7pQ-4rS",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/i/aB3-dE9_xK2mN7pQ-4rS"
+      },
+      "expected": "/i/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0030-random-open-eyjhbgcioijiuzi1nij9-eyjzdw",
+      "title": "Cleaned: /open/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.dBjftJeZ4CVP",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/open/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.dBjftJeZ4CVP"
+      },
+      "expected": "/open/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0031-random-p-01kywm29h98cf1zxrv8bq4c5mr",
+      "title": "Cleaned: /p/01KYWM29H98CF1ZXRV8BQ4C5MR",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/p/01KYWM29H98CF1ZXRV8BQ4C5MR"
+      },
+      "expected": "/p/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0032-random-users-550e8400-e29b-41d4-a716-44",
+      "title": "Cleaned: /users/550e8400-e29b-41d4-a716-446655440000",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/users/550e8400-e29b-41d4-a716-446655440000"
+      },
+      "expected": "/users/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0033-random-users-550e8400-e29b-41d4-a716-44",
+      "title": "Cleaned: /users/550E8400-E29B-41D4-A716-446655440000/edit",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/users/550E8400-E29B-41D4-A716-446655440000/edit"
+      },
+      "expected": "/users/:token/edit",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0034-random-posts-my-first-post-3f9a8b2c1d4e",
+      "title": "Cleaned: /posts/my-first-post-3f9a8b2c1d4e5f60",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/posts/my-first-post-3f9a8b2c1d4e5f60"
+      },
+      "expected": "/posts/:token",
+      "notes": "A part that looks random is replaced wherever it appears, with no telling word needed."
+    },
+    {
+      "id": "0035-email-people-someone-example-com",
+      "title": "Cleaned: /people/someone@example.com",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/people/someone@example.com"
+      },
+      "expected": "/people/:token",
+      "notes": "An email address in a path is personal data and is replaced."
+    },
+    {
+      "id": "0036-email-people-someone-40example-com-edi",
+      "title": "Cleaned: /people/someone%40example.com/edit",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/people/someone%40example.com/edit"
+      },
+      "expected": "/people/:token/edit",
+      "notes": "An email address in a path is personal data and is replaced."
+    },
+    {
+      "id": "0037-after-word-reset-password-abc",
+      "title": "Cleaned: /reset-password/abc/",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset-password/abc/"
+      },
+      "expected": "/reset-password/:token/",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0038-after-word-reset-password-abc",
+      "title": "Cleaned: //reset-password//abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "//reset-password//abc"
+      },
+      "expected": "//reset-password//:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0039-after-word-reset-password-abc",
+      "title": "Cleaned: reset-password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "reset-password/abc"
+      },
+      "expected": "reset-password/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0040-after-word-invite-token",
+      "title": "Kept: /invite/:token",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invite/:token"
+      },
+      "expected": "/invite/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0041-after-word-invite",
+      "title": "Cleaned: /invite/日本",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invite/日本"
+      },
+      "expected": "/invite/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0042-limit-x-abcdefghijk1",
+      "title": "Kept: /x/abcdefghijk1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/abcdefghijk1"
+      },
+      "expected": "/x/abcdefghijk1",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0043-limit-x-a1b2c3d4e5f",
+      "title": "Kept: /x/a1b2c3d4e5f",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/a1b2c3d4e5f"
+      },
+      "expected": "/x/a1b2c3d4e5f",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0044-limit-x-a1b2c3d4e5f6",
+      "title": "Cleaned: /x/a1b2c3d4e5f6",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/a1b2c3d4e5f6"
+      },
+      "expected": "/x/:token",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0045-limit-x-abcdefghijklmnop",
+      "title": "Kept: /x/ABCDEFGHIJKLMNOP",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/ABCDEFGHIJKLMNOP"
+      },
+      "expected": "/x/ABCDEFGHIJKLMNOP",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0046-limit-x-abcdefghijklmno1",
+      "title": "Cleaned: /x/ABCDEFGHIJKLMNO1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/ABCDEFGHIJKLMNO1"
+      },
+      "expected": "/x/:token",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0047-limit-x-aaaaaaaaaaaaaaa1",
+      "title": "Cleaned: /x/aaaaaaaaaaaaaaa1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/aaaaaaaaaaaaaaa1"
+      },
+      "expected": "/x/:token",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0048-limit-x-aaaaaaaaaaaaaa1",
+      "title": "Kept: /x/aaaaaaaaaaaaaa1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/aaaaaaaaaaaaaa1"
+      },
+      "expected": "/x/aaaaaaaaaaaaaa1",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0049-limit-x-iphone15promax",
+      "title": "Cleaned: /x/iPhone15ProMax",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/iPhone15ProMax"
+      },
+      "expected": "/x/:token",
+      "notes": "The exact lengths and mixtures at which a part starts to count as random."
+    },
+    {
+      "id": "0050-shape-x-a-2fb-2fc-2fd1e2f3g4h5i6",
+      "title": "Cleaned: /x/a%2Fb%2Fc%2Fd1e2f3g4h5i6",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/a%2Fb%2Fc%2Fd1e2f3g4h5i6"
+      },
+      "expected": "/x/:token",
+      "notes": "Only an exact :id, {id} or [id] is a placeholder, and an encoded slash separates parts."
+    },
+    {
+      "id": "0051-shape-x-abc-def",
+      "title": "Kept: /x/:abc-def",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/:abc-def"
+      },
+      "expected": "/x/:abc-def",
+      "notes": "Only an exact :id, {id} or [id] is a placeholder, and an encoded slash separates parts."
+    },
+    {
+      "id": "0052-shape-x-a-b",
+      "title": "Kept: /x/{a b}",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/{a b}"
+      },
+      "expected": "/x/{a b}",
+      "notes": "Only an exact :id, {id} or [id] is a placeholder, and an encoded slash separates parts."
+    },
+    {
+      "id": "0053-after-word-tokens-new-abc",
+      "title": "Cleaned: /tokens/new/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/tokens/new/abc"
+      },
+      "expected": "/tokens/new/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0054-encoded-72eset-password-abc",
+      "title": "Cleaned: /%72eset-password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/%72eset-password/abc"
+      },
+      "expected": "/%72eset-password/:token",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0055-encoded-reset-2dpassword-abc",
+      "title": "Cleaned: /reset%2Dpassword/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset%2Dpassword/abc"
+      },
+      "expected": "/reset%2Dpassword/:token",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0056-encoded-r-61-5a-33-6b-51-39-78-56-37-6d",
+      "title": "Cleaned: /r/%61%5A%33%6B%51%39%78%56%37%6D%42%32%6E%4C%35%70%52%38%74",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/r/%61%5A%33%6B%51%39%78%56%37%6D%42%32%6E%4C%35%70%52%38%74%57"
+      },
+      "expected": "/r/:token",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0057-encoded-2572eset-password-abc",
+      "title": "Cleaned: /%2572eset-password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/%2572eset-password/abc"
+      },
+      "expected": "/%2572eset-password/:token",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0058-encoded-25252572eset-password-abc",
+      "title": "Kept: /%25252572eset-password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/%25252572eset-password/abc"
+      },
+      "expected": "/%25252572eset-password/abc",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0059-encoded-reset-password-2fabc-next",
+      "title": "Cleaned: /reset-password%2Fabc/next",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset-password%2Fabc/next"
+      },
+      "expected": "/:token/:token",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0060-encoded-a-2fb-c",
+      "title": "Kept: /a%2Fb/c",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/a%2Fb/c"
+      },
+      "expected": "/a%2Fb/c",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0061-after-word-reset-password-abc",
+      "title": "Cleaned: /reset_password/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset_password/abc"
+      },
+      "expected": "/reset_password/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0062-after-word-resetpassword-abc",
+      "title": "Cleaned: /resetPassword/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/resetPassword/abc"
+      },
+      "expected": "/resetPassword/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0063-after-word-reset-password-php-abc",
+      "title": "Cleaned: /reset-password.php/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset-password.php/abc"
+      },
+      "expected": "/reset-password.php/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0064-after-word-reset-mq-c5x-9f2c4e7a1b3d5f60718",
+      "title": "Cleaned: /reset/MQ/c5x-9f2c4e7a1b3d5f607182",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/reset/MQ/c5x-9f2c4e7a1b3d5f607182"
+      },
+      "expected": "/reset/:token/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0065-after-word-invite-e6-97-a5",
+      "title": "Cleaned: /invite/%E6%97%A5",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invite/%E6%97%A5"
+      },
+      "expected": "/invite/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0066-encoded-x-100-25-off",
+      "title": "Kept: /x/100%25-off",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/100%25-off"
+      },
+      "expected": "/x/100%25-off",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0067-encoded-x-zz-4",
+      "title": "Kept: /x/%zz%4",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/%zz%4"
+      },
+      "expected": "/x/%zz%4",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0068-encoded-verify-20email-abc",
+      "title": "Kept: /verify%20email/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/verify%20email/abc"
+      },
+      "expected": "/verify%20email/abc",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0069-encoded-x-0aabc",
+      "title": "Kept: /x/%0Aabc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/x/%0Aabc"
+      },
+      "expected": "/x/%0Aabc",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0070-encoded-invite-3atoken",
+      "title": "Kept: /invite/%3Atoken",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/invite/%3Atoken"
+      },
+      "expected": "/invite/%3Atoken",
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+    },
+    {
+      "id": "0071-ordinary-blog-how-to-reset-your-router-co",
+      "title": "Kept: /blog/how-to-reset-your-router/comments",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/blog/how-to-reset-your-router/comments"
+      },
+      "expected": "/blog/how-to-reset-your-router/comments",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0072-after-word-accept-invitation-abc",
+      "title": "Cleaned: /accept_invitation/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/accept_invitation/abc"
+      },
+      "expected": "/accept_invitation/:token",
+      "notes": "Everything after a word that announces a secret is replaced, however short; a few plain words stay."
+    },
+    {
+      "id": "0073-ordinary-share-html",
+      "title": "Kept: /share.html",
+      "since": "0.69.0",
+      "input": {
+        "kind": "path",
+        "value": "/share.html"
+      },
+      "expected": "/share.html",
+      "notes": "Words, numbers, versions and route placeholders are not secrets and stay readable."
+    },
+    {
+      "id": "0074-referrer-https-app-example-com-reset-pass",
+      "title": "Cleaned: https://app.example.com/reset-password/9f2c4e7a1b3d5f6071829",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://app.example.com/reset-password/9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8?email=a%40b.c#x"
+      },
+      "expected": "https://app.example.com/reset-password/:token",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0075-referrer-https-user-pass-app-example-com",
+      "title": "Cleaned: https://user:pass@app.example.com/docs",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://user:pass@app.example.com/docs"
+      },
+      "expected": "https://app.example.com/docs",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0076-referrer-https-www-google-com-search-q-fa",
+      "title": "Cleaned: https://www.google.com/search?q=fancy",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://www.google.com/search?q=fancy"
+      },
+      "expected": "https://www.google.com/search",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0077-referrer-https-example-com",
+      "title": "Kept: https://example.com/",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://example.com/"
+      },
+      "expected": "https://example.com/",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0078-referrer-https-example-com",
+      "title": "Kept: https://example.com",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://example.com"
+      },
+      "expected": "https://example.com",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0079-referrer-https-example-com-x-1",
+      "title": "Cleaned: https://example.com?x=1",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://example.com?x=1"
+      },
+      "expected": "https://example.com",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0080-referrer-android-app-com-example-reader",
+      "title": "Kept: android-app://com.example.reader/",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "android-app://com.example.reader/"
+      },
+      "expected": "android-app://com.example.reader/",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0081-referrer-invite-abc",
+      "title": "Cleaned: /invite/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "/invite/abc"
+      },
+      "expected": "/invite/:token",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0082-referrer-example-com-invite-abc",
+      "title": "Cleaned: //example.com/invite/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "//example.com/invite/abc"
+      },
+      "expected": "//example.com/invite/:token",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0083-referrer-https-example-com-8443-invite-ab",
+      "title": "Cleaned: HTTPS://Example.com:8443/invite/abc",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "HTTPS://Example.com:8443/invite/abc"
+      },
+      "expected": "HTTPS://Example.com:8443/invite/:token",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0084-referrer-https-u-v-example-com-a",
+      "title": "Cleaned: https://u@v@example.com/a",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "https://u@v@example.com/a"
+      },
+      "expected": "https://example.com/a",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0085-referrer",
+      "title": "Kept: (empty)",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": ""
+      },
+      "expected": "",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0086-referrer-not-a-url",
+      "title": "Kept: not a url",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "not a url"
+      },
+      "expected": "not a url",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    },
+    {
+      "id": "0087-referrer-mailto-someone-example-com",
+      "title": "Cleaned: mailto:someone@example.com",
+      "since": "0.69.0",
+      "input": {
+        "kind": "url",
+        "value": "mailto:someone@example.com"
+      },
+      "expected": ":token",
+      "notes": "A referrer keeps only its scheme, host and cleaned path; user name, query and fragment go."
+    }
+  ]
+}

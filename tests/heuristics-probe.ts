@@ -1,12 +1,46 @@
 /** Independent executable reading of suites/heuristics/SPEC.md, never a golden lookup. */
 type Dict = Record<string, any>;
-export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted" | "truncateEventId" | "normalizeEventId" | "utf16EventId" | "acceptInvalidEventId" | "keepEmptyEventId" | "unboundedEnvelope" | "keepPixelQuery" | "noPixelRoot" | "pixelLengthBeforeStrip" | "unboundedPixelPath" | "noPixelSkew" | "exclusivePixelSkew" | "ignoreConfiguredPixelSkew" | "applyPixelSkewToTrusted" | "doubleCountPointer" | "ignorePointerRetention" | "clampWindowOrder" | "inclusivePrune" | "dryRunWrites" | "skipOtherRetention";
+export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted" | "truncateEventId" | "normalizeEventId" | "utf16EventId" | "acceptInvalidEventId" | "keepEmptyEventId" | "unboundedEnvelope" | "keepPixelQuery" | "noPixelRoot" | "pixelLengthBeforeStrip" | "unboundedPixelPath" | "noPixelSkew" | "exclusivePixelSkew" | "ignoreConfiguredPixelSkew" | "applyPixelSkewToTrusted" | "doubleCountPointer" | "ignorePointerRetention" | "clampWindowOrder" | "inclusivePrune" | "dryRunWrites" | "skipOtherRetention" | "keepSecrets" | "noDecode" | "decodeOnce" | "noSecretWords" | "exactWords" | "noPlainWords" | "noRandom" | "replacePlaceholders" | "keepUserinfo" | "keepReferrerQuery";
 
 const legacyNames: Dict = {pageview:"ui.view",click:"ui.activate",dwell:"engage.time",scroll:"engage.scroll",pointer:"pointer.sample"};
 const kinds: Dict = {"ui.view":"pageview","ui.activate":"click","engage.time":"dwell","engage.scroll":"scroll","pointer.sample":"pointer"};
 const names = ["ui.view","ui.activate","ui.change","ui.submit","ui.open","ui.close","ui.copy","engage.time","engage.scroll","pointer.sample","agent.act","agent.tool"];
 const clean = (x: unknown, n: number) => typeof x === "string" && x.trim() ? x.trim().replace(/\s+/g," ").slice(0,n) : null;
 const emptyTarget = () => ({component:null,part:null,instance:null,role:null,name:null});
+/** The address rule, read from SPEC.md: regular expressions over a decoded part, no character walk. */
+const secretWords = "accept accept-invitation accept-invite account-recovery activate activation change-password claim confirm confirm-email confirmation create-password email-confirmation email-verification forgot-password invitation invitations invite invites join login-link magic magic-link new-password opt-out otp password password-reset password-reset-confirm passwordless recover recovery reset reset-password secret secrets set-password share shared sign-in-link signed token tokens unsubscribe verification verify verify-email".split(" ");
+const plainWords = "create done edit email expired new sent success".split(" ");
+const fold = (s: string) => s.toLowerCase().replace(/\.[a-z]{2,5}$/,"").replace(/[-_]/g,"");
+const folded = new Set(secretWords.map(fold));
+function undo(part: string, m: Mutation): string {
+  if (m === "noDecode") return part;
+  for (let layer = 0; layer < (m === "decodeOnce" ? 1 : 3); layer++) part = part.replace(/%([0-7][\da-f])/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  return part.replace(/%[89a-f][\da-f]/gi,"-");
+}
+function random(part: string): boolean {
+  if (/@|[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/i.test(part)) return true;
+  const runs = part.match(/[A-Za-z0-9]+/g) ?? [];
+  if (runs.some(run=>run.length>=16 && /\d/.test(run) && /[a-z]/i.test(run))) return true;
+  const joined = runs.join("").length;
+  const switches = runs.reduce((n,run)=>n+(run.match(/[a-z](?=[A-Z0-9])|[A-Z](?=\d)|\d(?=[A-Za-z])/g)??[]).length,0);
+  return joined >= 12 && switches*4 >= joined-runs.length;
+}
+function cleanPath(path: string, m: Mutation = ""): string {
+  if (m === "keepSecrets") return path;
+  let told = false;
+  return path.split("/").map(raw => undo(raw,m).split("/").map(part => {
+    if (!part || (m !== "replacePlaceholders" && /^(:[a-z_]\w{0,31}|\{[a-z_][\w:?]{0,31}\}|\[[.a-z_][.\w]{0,31}\])$/i.test(part) && !part.endsWith("\n"))) return false;
+    if (m !== "noSecretWords" && (m === "exactWords" ? secretWords.includes(part) : folded.has(fold(part)))) { told = true; return false; }
+    return told ? m === "noPlainWords" || !plainWords.includes(fold(part)) : m !== "noRandom" && random(part);
+  }).some(Boolean) ? ":token" : raw).join("/");
+}
+function cleanUrl(url: string, m: Mutation): string {
+  if (m !== "keepReferrerQuery") url = url.split(/[?#]/,1)[0]!;
+  const parts = /^((?:[a-z][a-z\d+.-]*:)?\/\/)([^/]*)([^]*)$/i.exec(url);
+  if (!parts) return cleanPath(url,m);
+  const host = parts[2]!;
+  return parts[1]! + (m === "keepUserinfo" ? host : host.slice(host.lastIndexOf("@")+1)) + cleanPath(parts[3]!,m);
+}
 function event(e: Dict, batch: Dict, now: number, limits: Dict, registered: string[], m: Mutation): Dict {
   const v2 = batch.schemaVersion === 2 || e.name !== undefined;
   let eventId = v2 ? e.eventId ?? null : null;
@@ -38,7 +72,7 @@ function event(e: Dict, batch: Dict, now: number, limits: Dict, registered: stri
   const pattern = path.split("/").map((s:string)=>/^\d+$/.test(s)||/^[a-f\d]{16,}$/i.test(s)||/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(s)?":id":s).join("/");
   const target=e.target?{...emptyTarget(),...e.target,name:clean(e.target.name,60)}:emptyTarget();
   return {siteKey:e.siteKey??batch.siteKey,sessionId:e.sessionId??batch.sessionId??null,eventId,schemaVersion:v2?2:1,
-    name,kind,actor,path,ts,route:{name:e.route?.name??null,pattern:e.route?.pattern??pattern},title:v2&&name==="ui.view"?clean(e.title,120):null,
+    name,kind,actor,path:cleanPath(path,m),ts,route:{name:e.route?.name??null,pattern:cleanPath(e.route?.pattern??pattern,m)},title:v2&&name==="ui.view"?clean(e.title,120):null,
     target,props,meta:v2?null:(e.meta??null),legacy:{targetId:v2?null:(e.targetId??null),label:v2?null:label}};
 }
 
@@ -144,6 +178,7 @@ function collector(i: Dict,m: Mutation): any {
 
 export function probe(surface: string,input: unknown,mutation: Mutation=""): unknown {
   const i=input as Dict;
+  if(surface==="paths")return i.kind==="url"?cleanUrl(i.value,mutation):cleanPath(i.value,mutation);
   if(surface==="wire")return ingest(i,mutation);
   if(surface==="cors")return cors(i,mutation);
   if(surface==="heatmap")return heatmap(i,mutation);
@@ -175,7 +210,7 @@ function pixel(i: Dict,m: Mutation): Dict {
       responses.push({status:422,validation:["ts"]}); continue;
     }
     responses.push({status:202,ok:true});
-    pings.push({...request,path,ts});
+    pings.push({...request,path:cleanPath(path,m),ts});
   }
   return {responses,pings};
 }

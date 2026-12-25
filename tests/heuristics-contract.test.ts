@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { loadSuite } from "../src/index";
 import type { Language } from "../src/types";
 
-const surfaces = ["wire", "collector", "cors", "heatmap", "sessions", "pixel", "prune"];
+const surfaces = ["wire", "collector", "cors", "heatmap", "sessions", "pixel", "prune", "paths"];
 for (const surface of surfaces) {
   test(`heuristics/${surface} declares authored, purposeful fixtures`, () => {
     const suite = loadSuite(`heuristics/${surface}`);
@@ -12,7 +12,7 @@ for (const surface of surfaces) {
     assert.ok(suite.cases.length >= 5, "a single happy path is not a conformance surface");
     for (const row of suite.cases) {
       assert.ok(row.notes, `${row.id} lost its purpose`);
-      const inapplicable: Language[] = surface === "collector" ? ["php", "python"] : ["node"];
+      const inapplicable: Language[] = surface === "collector" ? ["php", "python"] : surface === "paths" ? [] : ["node"];
       for (const language of inapplicable) assert.ok(row.skip?.[language], `${row.id} must explain ${language} applicability`);
     }
   });

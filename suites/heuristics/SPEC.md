@@ -6,7 +6,8 @@ They were decided before running either reference. The PHP and Python servers
 consume the server contracts; the JS package is their browser collector.
 The appended 0.68 rows follow the four reviewed identity, pixel privacy,
 retention-count and public pixel timestamp rulings of 2026-12-24. Every
-released 0.67 row remains unchanged.
+released 0.67 row remains unchanged, except wire row 0005: since 0.69.0 the
+UUID and the long hex part of its stored paths are `:token`.
 
 | Suite | PHP server | JS collector | Python server |
 |---|---|---|---|
@@ -17,11 +18,12 @@ released 0.67 row remains unchanged.
 | pixel | applies | explicitly inapplicable | applies |
 | prune | applies | explicitly inapplicable | applies |
 | collector | explicitly inapplicable | applies | explicitly inapplicable |
+| paths | applies | applies | applies |
 
 Every inapplicable row has a language-keyed `skip` reason. A reference runner
 must list these rows and reasons as well as passes and failures; a missing
 toolchain is a failure. Each runner must use the shipped loader, not a private
-copy. Python runs all 72 server rows on both MemoryStore and SQLiteStore;
+copy. Python runs all 74 server rows on both MemoryStore and SQLiteStore;
 the 17 producer rows are explicitly inapplicable to both server stores.
 
 ## Wire scenarios
@@ -65,6 +67,52 @@ whitespace, case and Unicode normalization exactly. A non-string or overlong
 identity rejects only its original event index as `invalid_event_id`; never
 truncate it or mistake two shared prefixes for a duplicate. Overlong site,
 session or batch keys still refuse the whole envelope with 422.
+
+## Address privacy
+
+Sites put one-time secrets in the path itself, such as `/reset-password/{code}`.
+`paths` rows give one address and the exact text that may be sent or stored. A
+`path` input has no query or fragment; a `url` input is a referrer. Use the
+package's default options. The collector applies the rule before sending and a
+server before storing, so an older collector cannot store a secret either.
+
+Split the path on `/`. Undo percent-encoding of ASCII bytes, at most three
+layers, and read any encoded byte above ASCII as `-`. If the decoded part now
+holds a slash, judge each piece, and replace the whole original part when any
+piece is secret. A replaced part becomes `:token`; every other part keeps its
+original spelling. Empty parts stay. Judge a piece in this order:
+
+1. An exact placeholder (`:id`, `{id}`, `[id]`, names up to 32 characters) stays.
+2. A word that announces a secret stays, and every later piece is then secret.
+   Ignore case, `-`, `_` and a trailing two-to-five-letter extension. The default
+   words are listed below.
+3. After such a word, only `create`, `done`, `edit`, `email`, `expired`, `new`,
+   `sent` and `success` stay.
+4. Otherwise a piece is secret when it holds `@` or a UUID; when one unbroken
+   run of at least 16 ASCII letters and digits has both; or when its runs
+   total at least 12 characters and at least a quarter of the neighbouring pairs
+   change kind between upper case, lower case and digit. A capital followed by a
+   lower-case letter is not a change.
+
+The default words: `accept`, `accept-invitation`, `accept-invite`,
+`account-recovery`, `activate`, `activation`, `change-password`, `claim`,
+`confirm`, `confirm-email`, `confirmation`, `create-password`,
+`email-confirmation`, `email-verification`, `forgot-password`, `invitation`,
+`invitations`, `invite`, `invites`, `join`, `login-link`, `magic`,
+`magic-link`, `new-password`, `opt-out`, `otp`, `password`, `password-reset`,
+`password-reset-confirm`, `passwordless`, `recover`, `recovery`, `reset`,
+`reset-password`, `secret`, `secrets`, `set-password`, `share`, `shared`,
+`sign-in-link`, `signed`, `token`, `tokens`, `unsubscribe`, `verification`,
+`verify`, `verify-email`.
+
+A referrer loses its query, fragment and user name first; scheme and host keep
+their spelling. Applying the rule twice changes nothing more.
+
+Known limit: a code made only of lower-case letters, or shorter than 12
+characters, looks like an ordinary name unless a telling word comes before it.
+
+Wire and pixel rows apply the same rule to the stored path. A pattern derived
+from a path first turns ids into `:id`, then follows the rule.
 
 ## CORS scenarios
 

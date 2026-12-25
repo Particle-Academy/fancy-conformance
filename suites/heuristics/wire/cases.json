@@ -582,7 +582,7 @@
             "name": "ui.view",
             "kind": "pageview",
             "actor": "human",
-            "path": "/users/550e8400-e29b-41d4-a716-446655440000",
+            "path": "/users/:token",
             "ts": 1717000000000,
             "route": {
               "name": null,
@@ -611,7 +611,7 @@
             "name": "ui.view",
             "kind": "pageview",
             "actor": "human",
-            "path": "/blobs/0123456789abcdef",
+            "path": "/blobs/:token",
             "ts": 1717000000000,
             "route": {
               "name": null,
@@ -635,7 +635,7 @@
         ],
         "leaked": false
       },
-      "notes": "Numeric, UUID and long-hex segments become :id when the host supplies no pattern.",
+      "notes": "Numeric, UUID and long-hex segments become :id when the host supplies no pattern. Since 0.69.0 a UUID or long random part of the stored path itself is :token.",
       "skip": {
         "node": "The JS package is a browser producer, not an ingestion/query server."
       }
@@ -2849,6 +2849,80 @@
         "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
       },
       "notes": "Indexed event-ID refusal does not weaken whole-envelope bounds for site/session/batch keys."
+    },
+    {
+      "id": "0028-secret-in-path-is-never-stored",
+      "title": "Secret in path is never stored",
+      "since": "0.69.0",
+      "input": {
+        "now": 1717000000000,
+        "batches": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "events": [
+              {
+                "name": "ui.view",
+                "eventId": "secret-0",
+                "path": "/reset-password/Zk3mQ",
+                "ts": 1717000000000
+              }
+            ],
+            "schemaVersion": 2
+          }
+        ],
+        "secrets": [
+          "Zk3mQ"
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true,
+            "replayed": false,
+            "accepted": 1,
+            "rejected": 0,
+            "errors": []
+          }
+        ],
+        "events": [
+          {
+            "siteKey": "site-a",
+            "sessionId": "session-a",
+            "eventId": "secret-0",
+            "schemaVersion": 2,
+            "name": "ui.view",
+            "kind": "pageview",
+            "actor": "human",
+            "path": "/reset-password/:token",
+            "ts": 1717000000000,
+            "route": {
+              "name": null,
+              "pattern": "/reset-password/:token"
+            },
+            "title": null,
+            "target": {
+              "component": null,
+              "part": null,
+              "instance": null,
+              "role": null,
+              "name": null
+            },
+            "props": null,
+            "meta": null,
+            "legacy": {
+              "targetId": null,
+              "label": null
+            }
+          }
+        ],
+        "leaked": false
+      },
+      "notes": "A reset code in the path is replaced in the stored path and in the pattern derived from it.",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
     }
   ]
 }

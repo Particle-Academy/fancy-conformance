@@ -598,6 +598,47 @@
         "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
       },
       "notes": "The framework-free/facade trusted import deliberately skips public skew checks."
+    },
+    {
+      "id": "0013-secret-in-path-is-never-stored",
+      "title": "Secret in path is never stored",
+      "since": "0.69.0",
+      "input": {
+        "now": 1717000000000,
+        "operation": "public",
+        "requests": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/reset-password/Zk3mQ",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "responses": [
+          {
+            "status": 202,
+            "ok": true
+          }
+        ],
+        "pings": [
+          {
+            "siteKey": "site-a",
+            "style": "badge",
+            "mode": "floating",
+            "visible": true,
+            "path": "/reset-password/:token",
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "skip": {
+        "node": "The JS package is a browser collector, not a server ingestion or retention implementation."
+      },
+      "notes": "A reset code in a badge ping is replaced before the ping is stored."
     }
   ]
 }

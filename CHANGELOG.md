@@ -10,6 +10,19 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Security
+
+- `heuristics/paths`: 87 rows for taking secrets out of page addresses and
+  referrers, for the collector and every server. One row each in
+  `heuristics/wire` and `heuristics/pixel` holds a server to it when storing.
+  **What to do:** a runner that covers heuristics adds this suite.
+
+### Changed
+
+- `heuristics/wire` row 0005: the UUID and the long hex part of the stored paths
+  are now `:token`. The derived patterns stay `:id`. An implementation passes it
+  once it follows the address rule (`particle-academy/fancy-heuristics` 0.9.0 does).
+
 ### Added
 
 - Ten language-neutral canonical JSON and SHA-256 vectors, independently

@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "heuristics/paths",
+  "title": "Heuristics address privacy",
+  "since": "0.69.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Secrets in a page address or referrer are replaced before anything is sent or stored.",
+    "function": "redact({kind, value}) -> string",
+    "reference": "authored",
+    "referenceNote": "Authored from the address rule in the PHP README, before the JS and Python ports. See ../SPEC.md.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/fancy-heuristics",
+        "symbol": "FancyHeuristics\\Support\\PathRedactor"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/fancy-heuristics-js",
+        "symbol": "redactPath, redactUrl"
+      }
+    ]
+  },
+  "notes": [
+    "Every runtime applies this table: the collector before sending, a server before storing.",
+    "Default options only. Replacement rules, excluded pages and extra secret words are native package tests."
+  ]
+}
