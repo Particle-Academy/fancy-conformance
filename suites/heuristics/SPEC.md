@@ -23,7 +23,8 @@ UUID and the long hex part of its stored paths are `:token`.
 Every inapplicable row has a language-keyed `skip` reason. A reference runner
 must list these rows and reasons as well as passes and failures; a missing
 toolchain is a failure. Each runner must use the shipped loader, not a private
-copy. Python runs all 74 server rows on both MemoryStore and SQLiteStore;
+copy. Python runs all 161 server rows (74 other rows plus 87 address rows) on
+both MemoryStore and SQLiteStore;
 the 17 producer rows are explicitly inapplicable to both server stores.
 
 ## Wire scenarios
@@ -110,6 +111,9 @@ their spelling. Applying the rule twice changes nothing more.
 
 Known limit: a code made only of lower-case letters, or shorter than 12
 characters, looks like an ordinary name unless a telling word comes before it.
+Decoding stops after three layers; deeper encodings are outside this rule, as
+row 0058 shows. Hosts must not treat this bounded heuristic as a guarantee that
+every possible secret has been removed.
 
 Wire and pixel rows apply the same rule to the stored path. A pattern derived
 from a path first turns ids into `:id`, then follows the rule.

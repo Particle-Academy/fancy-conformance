@@ -594,7 +594,7 @@
         "value": "/%72eset-password/abc"
       },
       "expected": "/%72eset-password/:token",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0055-encoded-reset-2dpassword-abc",
@@ -605,7 +605,7 @@
         "value": "/reset%2Dpassword/abc"
       },
       "expected": "/reset%2Dpassword/:token",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0056-encoded-r-61-5a-33-6b-51-39-78-56-37-6d",
@@ -616,7 +616,7 @@
         "value": "/r/%61%5A%33%6B%51%39%78%56%37%6D%42%32%6E%4C%35%70%52%38%74%57"
       },
       "expected": "/r/:token",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0057-encoded-2572eset-password-abc",
@@ -627,7 +627,7 @@
         "value": "/%2572eset-password/abc"
       },
       "expected": "/%2572eset-password/:token",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0058-encoded-25252572eset-password-abc",
@@ -638,7 +638,7 @@
         "value": "/%25252572eset-password/abc"
       },
       "expected": "/%25252572eset-password/abc",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0059-encoded-reset-password-2fabc-next",
@@ -649,7 +649,7 @@
         "value": "/reset-password%2Fabc/next"
       },
       "expected": "/:token/:token",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0060-encoded-a-2fb-c",
@@ -660,7 +660,7 @@
         "value": "/a%2Fb/c"
       },
       "expected": "/a%2Fb/c",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0061-after-word-reset-password-abc",
@@ -726,7 +726,7 @@
         "value": "/x/100%25-off"
       },
       "expected": "/x/100%25-off",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0067-encoded-x-zz-4",
@@ -737,7 +737,7 @@
         "value": "/x/%zz%4"
       },
       "expected": "/x/%zz%4",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0068-encoded-verify-20email-abc",
@@ -748,7 +748,7 @@
         "value": "/verify%20email/abc"
       },
       "expected": "/verify%20email/abc",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0069-encoded-x-0aabc",
@@ -759,7 +759,7 @@
         "value": "/x/%0Aabc"
       },
       "expected": "/x/%0Aabc",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0070-encoded-invite-3atoken",
@@ -770,7 +770,7 @@
         "value": "/invite/%3Atoken"
       },
       "expected": "/invite/%3Atoken",
-      "notes": "Percent-encoding is undone, at most three layers, before a part is judged; it hides nothing and never fails."
+      "notes": "Percent-encoding is undone, at most three layers, before a part is judged. Invalid escapes stay literal; deeper encodings are outside the rule."
     },
     {
       "id": "0071-ordinary-blog-how-to-reset-your-router-co",

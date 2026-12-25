@@ -10,18 +10,7 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
-### Security
-
-- `heuristics/paths`: 87 rows for taking secrets out of page addresses and
-  referrers, for the collector and every server. One row each in
-  `heuristics/wire` and `heuristics/pixel` holds a server to it when storing.
-  **What to do:** a runner that covers heuristics adds this suite.
-
-### Changed
-
-- `heuristics/wire` row 0005: the UUID and the long hex part of the stored paths
-  are now `:token`. The derived patterns stay `:id`. An implementation passes it
-  once it follows the address rule (`particle-academy/fancy-heuristics` 0.9.0 does).
+## [0.69.0] - 2026-12-25
 
 ### Added
 
@@ -36,6 +25,20 @@ promising otherwise until 1.0.
   types across both stored suites, damaged chains, and an independent Python
   canonical-byte check. Original stored-chain fixtures stay unchanged.
   SQLite only; PostgreSQL and MySQL are not covered.
+
+### Changed
+
+- `heuristics/wire` row 0005: the UUID and the long hex part of the stored paths
+  are now `:token`. The derived patterns stay `:id`. An implementation passes it
+  once it follows the address rule (`particle-academy/fancy-heuristics` 0.9.0 does).
+
+### Security
+
+- `heuristics/paths`: 87 rows for taking secrets out of page addresses and
+  referrers, for the collector and every server. One row each in
+  `heuristics/wire` and `heuristics/pixel` holds a server to it when storing.
+  **What to do:** a runner that covers heuristics adds this suite. Percent
+  decoding is bounded to three layers; deeper encodings are outside that rule.
 
 ## [0.68.0] - 2026-12-24
 
