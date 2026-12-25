@@ -1,0 +1,25 @@
+{
+    "$schema": "../../../schema/suite-manifest.schema.json",
+    "suite": "sign/stored-inputs",
+    "title": "Released signing hash inputs remain bound to their sealed records",
+    "since": "0.69.0",
+    "caseFormat": "table",
+    "cases": "cases.json",
+    "contract": {
+        "summary": "Normalized mark, ordered field definitions and step-up evidence read from a real v0.7.1 SQLite signing. Preserve their canonical UTF-8 bytes and the SHA-256 digest already sealed in the signature record. Existing sign/stored-chain captures are unchanged.",
+        "functions": {
+            "verifyInput": "Canonicalize preimage and compare exact canonical bytes; hash those bytes with SHA-256 and compare the sealed signature field; verify the accompanying stored chain and sealed data completion, signature record and final record."
+        },
+        "reference": "php",
+        "referenceNote": "scripts/capture-stored-sign-inputs.php calls the unchanged public Signing API at released v0.7.1 commit 09fa38dc618d122e99307aae4b80129d8458f4ca, then reads normalized state and raw event TEXT using a second PDO connection. No current implementation supplies the expected digests.",
+        "implementations": [
+            {"language": "php", "package": "particle-academy/fancy-sign", "symbol": "FancySign\\Support\\CanonicalJson, FancySign\\Chain\\EventChain, FancySign\\Verify\\Verifier"}
+        ]
+    },
+    "notes": [
+        "Never regenerate these files. New captures require new case ids and new files.",
+        "SQLite only. PostgreSQL and MySQL are not covered.",
+        "The field-definition array preserves field order; each object's keys sort by UTF-8 bytes. The step-up input needs integer-preserving JSON decoding.",
+        "The original sign/stored-chain PDF case supplies the version-1 completion. This suite additionally binds the three previously unasserted input hashes."
+    ]
+}

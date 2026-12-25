@@ -1,0 +1,11 @@
+{
+    "9": "nine",
+    "10": "ten",
+    "2": "two",
+    "010": "leading zero",
+    "\ud83d\udd11": "astral key",
+    "\uff61": "BMP key",
+    "verified": true,
+    "sign_count": 9007199254740993,
+    "path": "a/b\\c\u2028next"
+}

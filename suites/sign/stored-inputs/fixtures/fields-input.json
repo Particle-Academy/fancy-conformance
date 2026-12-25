@@ -1,0 +1,22 @@
+[
+    {
+        "id": "alice-sig",
+        "signer_id": "alice",
+        "kind": "signature",
+        "required": true,
+        "label": "Buyer \u2028 \ud83d\ude42",
+        "anchor": {
+            "pointer": "/lines"
+        }
+    },
+    {
+        "id": "alice-confirm",
+        "signer_id": "alice",
+        "kind": "initials",
+        "required": true,
+        "label": null,
+        "anchor": {
+            "pointer": "/total"
+        }
+    }
+]

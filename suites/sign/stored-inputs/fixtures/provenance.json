@@ -1,0 +1,16 @@
+{
+    "package": "particle-academy/fancy-sign",
+    "release": "v0.7.1",
+    "commit": "09fa38dc618d122e99307aae4b80129d8458f4ca",
+    "captured_at": "2026-12-25T05:28:48+00:00",
+    "database": "sqlite",
+    "sqlite_version": "3.54.1",
+    "php": "8.4.29",
+    "with": {
+        "laravel/framework": "v13.49.0",
+        "particle-academy/fine-print": "v0.8.0"
+    },
+    "script": "scripts/capture-stored-sign-inputs.php",
+    "regenerate": "never",
+    "source": "Public Signing API; normalized envelope and raw event TEXT read back through a separate PDO connection."
+}

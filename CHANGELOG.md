@@ -10,6 +10,15 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Append-only released signing hash inputs: normalized mark, ordered field
+  definitions and step-up evidence, bound to real v0.7.1 signature digests.
+  Compatibility proofs cover released 0.7.1 and 0.7.3, all four sealed record
+  types across both stored suites, damaged chains, and an independent Python
+  canonical-byte check. Original stored-chain fixtures stay unchanged.
+  SQLite only; PostgreSQL and MySQL are not covered.
+
 ## [0.68.0] - 2026-12-24
 
 ### Added

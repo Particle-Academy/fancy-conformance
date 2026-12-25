@@ -1,0 +1,1 @@
+[{"anchor":{"pointer":"/lines"},"id":"alice-sig","kind":"signature","label":"Buyer   🙂","required":true,"signer_id":"alice"},{"anchor":{"pointer":"/total"},"id":"alice-confirm","kind":"initials","label":null,"required":true,"signer_id":"alice"}]

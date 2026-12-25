@@ -234,3 +234,28 @@ added as new files and new ids.
 
 **Not covered:** MySQL and PostgreSQL. Every row was stored by SQLite, and
 another database may hand text back differently.
+
+## 8. Stored hash inputs (`sign/stored-inputs`, 0.69.0)
+
+An append-only supplement to section 7. One real released v0.7.1 data-mode
+signing retains the normalized typed mark, the ordered field definitions and
+the host's step-up evidence. Their canonical UTF-8 bytes must hash to the
+`mark_sha256`, `fields_sha256` and `step_up_sha256` already sealed in its
+signature record. The completion and final record are retained too. Every
+event's `data` remains the SQLite TEXT read through a second PDO connection.
+
+The mark and field label contain non-ASCII text, an emoji and U+2028; surrounding
+spaces were removed by the released signing API. Fields preserve their list
+order, including a null label and RFC 6901 anchors. Step-up evidence includes
+numeric-looking keys, keys whose UTF-8 and UTF-16 order differs, a slash and
+backslash, and the exact integer 9007199254740993.
+
+`scripts/capture-stored-sign-inputs.php` refuses an existing capture or changed
+release source. `runners/php/stored-sign-inputs.php <sign checkout>` verifies
+both stored suites, exact canonical inputs, sealed digests, SQLite read-back,
+and unchanged problem/sequence results for damaged copies. The independent
+Python stdlib oracle is `scripts/check-stored-sign-inputs.py`.
+
+These files are never regenerated. SQLite only; PostgreSQL and MySQL remain
+not covered. Fancy-sign exposes no event-chain pruning or correction operation,
+so no such historical chain is claimed.

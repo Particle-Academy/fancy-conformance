@@ -1,0 +1,15 @@
+{
+    "type": "fancy-sign.final",
+    "version": 1,
+    "envelope_id": "01M7ACESG0XZYC6BRKVCDW2ED5",
+    "completion_token": "fsig_v2_c45acdcd8a79f613d31427a269b099e800f95441701690262bba68dcdddaa27d",
+    "final_sha256": "0373a1d2465d4dc3af89d3f3f894d00dfe7f0a3d2e534edaefd4e1935eb50031",
+    "final_bytes": 25,
+    "attached_at": "2026-11-13T12:01:10Z",
+    "attached_by": "user:1",
+    "chain_head": "e1b2a4b91f815aaaa28f11059ed9dbea4df545aa5f5f96a0c91e690ea4a1b22d",
+    "nonce": "ee0371a16c6a93677e813fb03ae3c917",
+    "key_id": "fe812c12f3ab4ce6",
+    "token": "fsig_fin_v1_66bb740a8b85227abca7dd3b3eea61f32d8bcc5ad6add39d722ab15db19bae2a",
+    "seal": "fe1jNQXFocNl6j1VY52OnAN9iiSHxihAQr5QyVu8YUeavFYgezHZeFtR6bgLJRvvtm+FmCWmDigtotBOTjfiCA=="
+}

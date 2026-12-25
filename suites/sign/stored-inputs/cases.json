@@ -1,0 +1,240 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "sign/stored-inputs",
+    "cases": [
+        {
+            "id": "0001-normalized-mark",
+            "title": "Released normalized mark input bound to its sealed digest",
+            "since": "0.69.0",
+            "tags": [
+                "stored",
+                "sqlite",
+                "mark"
+            ],
+            "fn": "verifyInput",
+            "input": {
+                "mode": "data",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/events.json",
+                    "sha256": "b847d886302764cc8193a8e525041c87a5edffccb0e32684630b8ef6b8d821be"
+                },
+                "document": {
+                    "file": "fixtures/document.json",
+                    "sha256": "fbcc8246d0e3933e172024a28f40e8cf71429d47032499eb95bf1fbba93c186f"
+                },
+                "completion": {
+                    "file": "fixtures/completion.json",
+                    "sha256": "b8295b2df73ba3b52f31230033e37a03e7507e3d35120085c938f3c02e327c7d"
+                },
+                "signatures": {
+                    "file": "fixtures/signatures.json",
+                    "sha256": "e7b5acfdeadfc319edd54846b4688df74ecc18158ebc87110bae5a86f979af6d"
+                },
+                "final": {
+                    "file": "fixtures/final.json",
+                    "sha256": "a98a76355b5cb82b6a465ceb13285c80a7f02fa36dae3300597cca0587b5aebd"
+                },
+                "kind": "mark",
+                "preimage": {
+                    "file": "fixtures/mark-input.json",
+                    "sha256": "b166ca5baeca1d98fb698e96540f5b3a50a2fe76626c37b53f66ec8a5db9922a"
+                },
+                "canonical": {
+                    "file": "fixtures/mark-canonical.json",
+                    "sha256": "6c54512a647872bb950300e6a4a337bf94aacb8271a5ae4f89532d71ea4de88f"
+                },
+                "binding": {
+                    "record": "signatures",
+                    "index": 0,
+                    "field": "mark_sha256"
+                }
+            },
+            "expected": {
+                "sha256": "6c54512a647872bb950300e6a4a337bf94aacb8271a5ae4f89532d71ea4de88f",
+                "chain": {
+                    "ok": true,
+                    "checked": 19,
+                    "head": "e1b2a4b91f815aaaa28f11059ed9dbea4df545aa5f5f96a0c91e690ea4a1b22d"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "token": true,
+                        "seal": true,
+                        "data_hash": true,
+                        "signatures": true,
+                        "chain": true,
+                        "final": true
+                    }
+                }
+            },
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "3ff88acb7e0ef2e859a426ac14648c21e6fea368cca11f99669e06957319651c"
+                }
+            },
+            "notes": "Captured once from released v0.7.1. Preserve input shape, canonical UTF-8 bytes and stored digest. Never regenerate."
+        },
+        {
+            "id": "0002-field-definitions",
+            "title": "Released normalized fields input bound to its sealed digest",
+            "since": "0.69.0",
+            "tags": [
+                "stored",
+                "sqlite",
+                "fields"
+            ],
+            "fn": "verifyInput",
+            "input": {
+                "mode": "data",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/events.json",
+                    "sha256": "b847d886302764cc8193a8e525041c87a5edffccb0e32684630b8ef6b8d821be"
+                },
+                "document": {
+                    "file": "fixtures/document.json",
+                    "sha256": "fbcc8246d0e3933e172024a28f40e8cf71429d47032499eb95bf1fbba93c186f"
+                },
+                "completion": {
+                    "file": "fixtures/completion.json",
+                    "sha256": "b8295b2df73ba3b52f31230033e37a03e7507e3d35120085c938f3c02e327c7d"
+                },
+                "signatures": {
+                    "file": "fixtures/signatures.json",
+                    "sha256": "e7b5acfdeadfc319edd54846b4688df74ecc18158ebc87110bae5a86f979af6d"
+                },
+                "final": {
+                    "file": "fixtures/final.json",
+                    "sha256": "a98a76355b5cb82b6a465ceb13285c80a7f02fa36dae3300597cca0587b5aebd"
+                },
+                "kind": "fields",
+                "preimage": {
+                    "file": "fixtures/fields-input.json",
+                    "sha256": "ffeb337428707c0942a8463872b3d0c983844c3b31222dad1b8e13c8f6f834f1"
+                },
+                "canonical": {
+                    "file": "fixtures/fields-canonical.json",
+                    "sha256": "c55b92f19eb1e78b4dcf904db43305dd1fbffe1b444055d1d36d50249da36123"
+                },
+                "binding": {
+                    "record": "signatures",
+                    "index": 0,
+                    "field": "fields_sha256"
+                }
+            },
+            "expected": {
+                "sha256": "c55b92f19eb1e78b4dcf904db43305dd1fbffe1b444055d1d36d50249da36123",
+                "chain": {
+                    "ok": true,
+                    "checked": 19,
+                    "head": "e1b2a4b91f815aaaa28f11059ed9dbea4df545aa5f5f96a0c91e690ea4a1b22d"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "token": true,
+                        "seal": true,
+                        "data_hash": true,
+                        "signatures": true,
+                        "chain": true,
+                        "final": true
+                    }
+                }
+            },
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "3ff88acb7e0ef2e859a426ac14648c21e6fea368cca11f99669e06957319651c"
+                }
+            },
+            "notes": "Captured once from released v0.7.1. Preserve input shape, canonical UTF-8 bytes and stored digest. Never regenerate."
+        },
+        {
+            "id": "0003-step-up",
+            "title": "Released normalized step_up input bound to its sealed digest",
+            "since": "0.69.0",
+            "tags": [
+                "stored",
+                "sqlite",
+                "step_up"
+            ],
+            "fn": "verifyInput",
+            "input": {
+                "mode": "data",
+                "public_keys": {
+                    "fe812c12f3ab4ce6": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+                },
+                "events": {
+                    "file": "fixtures/events.json",
+                    "sha256": "b847d886302764cc8193a8e525041c87a5edffccb0e32684630b8ef6b8d821be"
+                },
+                "document": {
+                    "file": "fixtures/document.json",
+                    "sha256": "fbcc8246d0e3933e172024a28f40e8cf71429d47032499eb95bf1fbba93c186f"
+                },
+                "completion": {
+                    "file": "fixtures/completion.json",
+                    "sha256": "b8295b2df73ba3b52f31230033e37a03e7507e3d35120085c938f3c02e327c7d"
+                },
+                "signatures": {
+                    "file": "fixtures/signatures.json",
+                    "sha256": "e7b5acfdeadfc319edd54846b4688df74ecc18158ebc87110bae5a86f979af6d"
+                },
+                "final": {
+                    "file": "fixtures/final.json",
+                    "sha256": "a98a76355b5cb82b6a465ceb13285c80a7f02fa36dae3300597cca0587b5aebd"
+                },
+                "kind": "step_up",
+                "preimage": {
+                    "file": "fixtures/step_up-input.json",
+                    "sha256": "c66714742e3a0ba106b7047aad4231dd5313e0505cb5158442b6be988b348929"
+                },
+                "canonical": {
+                    "file": "fixtures/step_up-canonical.json",
+                    "sha256": "4993854fe799b9e6439320dd5684e3c6037d1cf8416786d020d1da8c4966733b"
+                },
+                "binding": {
+                    "record": "signatures",
+                    "index": 0,
+                    "field": "step_up_sha256"
+                }
+            },
+            "expected": {
+                "sha256": "4993854fe799b9e6439320dd5684e3c6037d1cf8416786d020d1da8c4966733b",
+                "chain": {
+                    "ok": true,
+                    "checked": 19,
+                    "head": "e1b2a4b91f815aaaa28f11059ed9dbea4df545aa5f5f96a0c91e690ea4a1b22d"
+                },
+                "evidence": {
+                    "ok": true,
+                    "reason": null,
+                    "checks": {
+                        "token": true,
+                        "seal": true,
+                        "data_hash": true,
+                        "signatures": true,
+                        "chain": true,
+                        "final": true
+                    }
+                }
+            },
+            "artifacts": {
+                "provenance": {
+                    "file": "fixtures/provenance.json",
+                    "sha256": "3ff88acb7e0ef2e859a426ac14648c21e6fea368cca11f99669e06957319651c"
+                }
+            },
+            "notes": "Captured once from released v0.7.1. Preserve input shape, canonical UTF-8 bytes and stored digest. Never regenerate."
+        }
+    ]
+}
