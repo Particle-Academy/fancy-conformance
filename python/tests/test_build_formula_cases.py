@@ -14,6 +14,7 @@ import importlib.util
 import json
 import sys
 import zipfile
+from decimal import Decimal, localcontext
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -266,7 +267,7 @@ def test_the_manifest_names_google_sheets_and_the_capture(tmp_path: Path) -> Non
     assert contract["implementations"][0]["symbol"] == "FancyFormula\\Engine::evaluate"
 
 
-def test_a_15_digit_export_declares_a_tolerance_on_every_nonzero_number(tmp_path: Path) -> None:
+def test_a_15_digit_export_keeps_the_default_tolerance_for_other_numbers(tmp_path: Path) -> None:
     rows = [r if r[0] != "K-0002" else (*r[:5], 0.3) for r in ROWS]
     export = make_export(tmp_path / "export.xlsx", rows)
     suites = _build(export, request(), provenance(export))
@@ -274,6 +275,111 @@ def test_a_15_digit_export_declares_a_tolerance_on_every_nonzero_number(tmp_path
     assert row["tolerance"] == pytest.approx(5e-15)
     assert "tolerance" not in suites["formula/eval-info"]["cases"][0]
     assert "15 significant digits" in suites["formula/eval-math"]["manifest"]["notes"][0]
+
+
+TEN_DIGIT_CASES = [
+    ("E-0122", "=SQRT(2)", 1.414213562, 5e-10),
+    ("P-0007", "=2^50%", 1.414213562, 5e-10),
+    ("E-0012", "=DIVIDE(1,3)", 0.3333333333, 5e-11),
+]
+
+
+def _precision_export(
+    tmp_path: Path,
+    capture_id: str,
+    formula: str,
+    value: Any,
+    *,
+    full_precision: bool = False,
+    kind: str = "n",
+) -> dict[str, dict[str, Any]]:
+    rows = [row if row[0] != "K-0002" or full_precision else (*row[:5], 0.3) for row in ROWS]
+    rows.append((capture_id, 8, "formula/eval-math", formula, kind, value))
+    req = request()
+    req["cases"].append(
+        {
+            "id": capture_id,
+            "row": 8,
+            "suite": "formula/eval-math",
+            "formula": formula,
+            "fn": "precision_probe",
+            "request": {
+                "version": 1,
+                "formulas": {"result": formula},
+                "outputs": {"result": {}},
+                "trace": "none",
+            },
+        }
+    )
+    export = make_export(tmp_path / "precision.xlsx", rows)
+    return _build(export, req, provenance(export))
+
+
+@pytest.mark.parametrize(("capture_id", "formula", "captured", "tolerance"), TEN_DIGIT_CASES)
+@pytest.mark.parametrize("full_precision", [False, True])
+def test_audited_ten_digit_exports_keep_the_value_and_its_actual_precision(
+    tmp_path: Path,
+    capture_id: str,
+    formula: str,
+    captured: float,
+    tolerance: float,
+    full_precision: bool,
+) -> None:
+    suites = _precision_export(
+        tmp_path, capture_id, formula, captured, full_precision=full_precision
+    )
+    row = next(row for row in suites["formula/eval-math"]["cases"] if row["tags"][0] == capture_id)
+    assert row["expected"] == {"value": {"t": "number", "v": captured}}
+    assert row["tolerance"] == tolerance
+    # Independent arithmetic, not an answer from a formula implementation.
+    with localcontext() as context:
+        context.prec = 50
+        exact = Decimal(1) / Decimal(3) if capture_id == "E-0012" else Decimal(2).sqrt()
+        unit = Decimal(1).scaleb(exact.adjusted() - 9)
+        assert exact.quantize(unit) == Decimal(str(captured))
+        assert unit / 2 == Decimal(str(tolerance))
+        assert abs(exact - Decimal(str(captured))) <= Decimal(str(tolerance))
+
+
+@pytest.mark.parametrize(("capture_id", "formula", "captured", "tolerance"), TEN_DIGIT_CASES)
+def test_a_listed_export_must_round_from_the_independent_exact_value(
+    tmp_path: Path, capture_id: str, formula: str, captured: float, tolerance: float
+) -> None:
+    changed = float(Decimal(str(captured)) + Decimal(str(tolerance)) * 2)
+    with pytest.raises(bfc.CaptureRefusedError, match=capture_id):
+        _precision_export(tmp_path, capture_id, formula, changed)
+
+
+def test_a_listed_id_cannot_be_reassigned_to_a_different_expression(tmp_path: Path) -> None:
+    with pytest.raises(bfc.CaptureRefusedError, match="E-0122"):
+        _precision_export(tmp_path, "E-0122", "=SQRT(3)", 1.414213562)
+
+
+def test_a_listed_exact_expression_cannot_turn_into_a_text_result(tmp_path: Path) -> None:
+    with pytest.raises(bfc.CaptureRefusedError, match="E-0012"):
+        _precision_export(tmp_path, "E-0012", "=DIVIDE(1,3)", "0.3333333333", kind="str")
+
+
+def test_an_unlisted_provably_cut_expression_requires_explicit_review(tmp_path: Path) -> None:
+    with pytest.raises(bfc.CaptureRefusedError, match="E-9999"):
+        _precision_export(tmp_path, "E-9999", "=DIVIDE(1,3)", 0.3333333333)
+
+
+def test_an_unlisted_expression_with_more_precision_is_not_misclassified(tmp_path: Path) -> None:
+    suites = _precision_export(
+        tmp_path, "E-9999", "=DIVIDE(1,3)", 0.3333333333333333, full_precision=True
+    )
+    row = next(row for row in suites["formula/eval-math"]["cases"] if row["tags"][0] == "E-9999")
+    assert "tolerance" not in row
+
+
+def test_precision_is_not_guessed_from_the_number_of_printed_digits(tmp_path: Path) -> None:
+    suites = _precision_export(tmp_path, "E-9999", "=UNPROVEN(7)", 1.23456789)
+    row = next(row for row in suites["formula/eval-math"]["cases"] if row["tags"][0] == "E-9999")
+    assert row["tolerance"] == bfc.tolerance_at_15_digits(1.23456789)
+    note = " ".join(suites["formula/eval-math"]["manifest"]["notes"])
+    assert "10 significant digits" in note
+    assert "other expressions" in note
 
 
 def _with_e0002(kind: str, value: Any) -> list[tuple[str, int, str | None, str, str, Any]]:

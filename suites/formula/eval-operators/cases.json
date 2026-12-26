@@ -372,7 +372,7 @@
         }
       },
       "notes": "Percent binds tighter than ^: 2^0.5.",
-      "tolerance": 5e-15
+      "tolerance": 5e-10
     },
     {
       "id": "0008-e-multiply",
@@ -615,7 +615,7 @@
           "v": 0.3333333333
         }
       },
-      "tolerance": 5e-16
+      "tolerance": 5e-11
     },
     {
       "id": "0012-p",

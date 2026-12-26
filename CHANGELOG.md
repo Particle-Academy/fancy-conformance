@@ -16,6 +16,16 @@ promising otherwise until 1.0.
   arrived in. SPEC.md always said so and no row checked it. **What to do:** a server port that returns cells
   in arrival order sorts them.
 
+### Fixed
+
+- Formula captures E-0122, P-0007 and E-0012 keep their recorded values and
+  declare half a unit in the tenth significant digit, which is the precision
+  their export retained. The builder verifies these three with independent
+  Decimal arithmetic at precision 50 and refuses inconsistent captures or
+  provably truncated copies without an audited entry. Other rows are unchanged.
+  Consumers should update their fixture pin; formula implementations must not
+  round their answers to fit the truncated export.
+
 ## [0.70.0] - 2026-12-26
 
 ### Added

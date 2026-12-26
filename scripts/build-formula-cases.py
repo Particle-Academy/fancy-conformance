@@ -43,6 +43,7 @@ import shutil
 import sys
 import zipfile
 from dataclasses import dataclass
+from decimal import Decimal, localcontext
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
@@ -75,7 +76,31 @@ PROVENANCE_FIELDS = (
 # TYPE() codes, keyed by the kind of a scalar value.
 TYPE_CODE = {"number": 1, "string": 2, "bool": 4, "error": 16, "empty": 1}
 
-ERROR_VALUES = {"#N/A", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#NULL!", "#ERROR!"}
+ERROR_VALUES = {
+    "#N/A",
+    "#DIV/0!",
+    "#VALUE!",
+    "#REF!",
+    "#NAME?",
+    "#NUM!",
+    "#NULL!",
+    "#ERROR!",
+}
+
+# These audited captures retain 10 significant digits, even though K-0002
+# establishes a 15-digit default. Their captured values must never be replaced
+# with answers from an implementation under test.
+TEN_DIGIT_EXPORTS = {
+    "E-0122": {
+        "formula": "=SQRT(2)",
+        "reason": "The export kept 10 significant digits.",
+    },
+    "P-0007": {"formula": "=2^50%", "reason": "The export kept 10 significant digits."},
+    "E-0012": {
+        "formula": "=DIVIDE(1,3)",
+        "reason": "The export kept 10 significant digits.",
+    },
+}
 
 CELL_RE = re.compile(r"^([A-Z]{1,3})([0-9]+)$")
 
@@ -412,6 +437,59 @@ def tolerance_at_15_digits(v: float) -> float:
     return 0.5 * 10 ** (math.floor(math.log10(abs(v))) - 14)
 
 
+def _exact_precision_proof(formula: str) -> tuple[Decimal, Decimal, float] | None:
+    """Independent 50-digit arithmetic for three closed expression forms.
+
+    This is not a formula evaluator: no other expression is interpreted, and
+    no engine output or cached value is used to choose the expected answer.
+    2^(50/100) is sqrt(2), since the base is positive.
+    """
+    with localcontext() as context:
+        context.prec = 50
+        if formula in {"=SQRT(2)", "=2^50%"}:
+            exact = Decimal(2).sqrt()
+        elif formula == "=DIVIDE(1,3)":
+            exact = Decimal(1) / Decimal(3)
+        else:
+            return None
+        unit = Decimal(1).scaleb(exact.adjusted() - 9)
+        rounded_ten = exact.quantize(unit)
+        rounded_fifteen = exact.quantize(Decimal(1).scaleb(exact.adjusted() - 14))
+        return rounded_ten, rounded_fifteen, float(unit / 2)
+
+
+def audited_export_tolerance(case: dict[str, Any], value: dict[str, Any]) -> float | None:
+    """Validate listed precision exceptions and detect proven unlisted cuts."""
+    capture_id = case["id"]
+    listed = TEN_DIGIT_EXPORTS.get(capture_id)
+    formula = case["formula"]
+    if listed is not None and formula != listed["formula"]:
+        raise CaptureRefusedError(
+            f"{capture_id}: the audited formula changed; review its precision proof."
+        )
+    proof = _exact_precision_proof(formula)
+    numeric = value["t"] == "number" and math.isfinite(float(value["v"]))
+    if listed is not None and (proof is None or not numeric):
+        raise CaptureRefusedError(
+            f"{capture_id}: the audited numeric export has no independent precision proof."
+        )
+    if proof is None or not numeric:
+        return None
+    rounded_ten, rounded_fifteen, tolerance = proof
+    captured = Decimal(str(value["v"]))
+    if listed is not None:
+        if captured != rounded_ten:
+            raise CaptureRefusedError(
+                f"{capture_id}: the independent 50-digit value does not round to the captured value at 10 significant digits."
+            )
+        return tolerance
+    if captured == rounded_ten and captured != rounded_fifteen:
+        raise CaptureRefusedError(
+            f"{capture_id}: an unlisted export is provably cut to 10 significant digits; add an audited precision record first."
+        )
+    return None
+
+
 def check_literals_survived(
     workbook: Path, request: dict[str, Any], export: dict[str, dict[str, Cell]]
 ) -> None:
@@ -473,9 +551,15 @@ def build(
     k2 = values.get("K-0002", {}).get("v")
     full_precision = k2 == 0.30000000000000004
     note = (
-        "The export kept full double precision (canary K-0002 read 0.30000000000000004), so numbers compare exactly."
+        "The export kept full double precision (canary K-0002 read 0.30000000000000004), so other numbers compare exactly, except for the audited ten-digit captures below."
         if full_precision
-        else "The export kept 15 significant digits (canary K-0002 read 0.3), so every numeric row declares a tolerance of half a unit in the 15th digit."
+        else "The export kept 15 significant digits (canary K-0002 read 0.3), so nonzero numeric rows default to half a unit in the 15th digit, except for the audited ten-digit captures below."
+    )
+    precision_note = (
+        "E-0122, P-0007 and E-0012 retain 10 significant digits. Their values stay as captured; "
+        "the tolerance is half a unit in the 10th digit, verified independently with Decimal arithmetic at precision 50. "
+        "Unlisted truncation is checked only for the three audited expression forms; precision for other expressions "
+        "cannot be proven from cached values alone and is not inferred."
     )
 
     reference_note = (
@@ -502,7 +586,10 @@ def build(
         }
         if case.get("note"):
             row["notes"] = case["note"]
-        if not full_precision and value["t"] == "number" and value["v"] != 0:
+        audited_tolerance = audited_export_tolerance(case, value)
+        if audited_tolerance is not None:
+            row["tolerance"] = audited_tolerance
+        elif not full_precision and value["t"] == "number" and value["v"] != 0:
             row["tolerance"] = tolerance_at_15_digits(float(value["v"]))
         suites.setdefault(suite, {"cases": []})["cases"].append(row)
 
@@ -532,6 +619,7 @@ def build(
             },
             "notes": [
                 note,
+                precision_note,
                 "Generated by scripts/build-formula-cases.py; never edit a row by hand. Each row's first tag is its capture id; the rest are the SPEC.md hypotheses it decides.",
             ],
         }
@@ -550,7 +638,9 @@ def write(
         directory = out / suite.split("/", 1)[1]
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "manifest.json").write_text(
-            json.dumps(entry["manifest"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(entry["manifest"], indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
         table = {
             "$schema": "../../../schema/case-table.schema.json",
@@ -558,7 +648,7 @@ def write(
             "cases": entry["cases"],
         }
         (directory / "cases.json").write_text(
-            json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
         )
     raw = out / "captures" / version
     raw.mkdir(parents=True, exist_ok=True)
@@ -570,10 +660,16 @@ def write(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument(
-        "--capture", type=Path, required=True, help="the xlsx downloaded from Google Sheets"
+        "--capture",
+        type=Path,
+        required=True,
+        help="the xlsx downloaded from Google Sheets",
     )
     parser.add_argument(
-        "--request", type=Path, required=True, help="the request.json the workbook was built with"
+        "--request",
+        type=Path,
+        required=True,
+        help="the request.json the workbook was built with",
     )
     parser.add_argument(
         "--workbook",
@@ -582,10 +678,15 @@ def main(argv: list[str] | None = None) -> int:
         help="the xlsx that was UPLOADED (its sha256 must match request.json); every literal cell must survive",
     )
     parser.add_argument(
-        "--provenance", type=Path, required=True, help="provenance.json recorded at capture time"
+        "--provenance",
+        type=Path,
+        required=True,
+        help="provenance.json recorded at capture time",
     )
     parser.add_argument(
-        "--since", required=True, help="the fancy-conformance version these rows first ship in"
+        "--since",
+        required=True,
+        help="the fancy-conformance version these rows first ship in",
     )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
@@ -597,7 +698,14 @@ def main(argv: list[str] | None = None) -> int:
     except CaptureRefusedError as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 1
-    write(suites, args.out, args.capture, args.request, args.provenance, request["capture"])
+    write(
+        suites,
+        args.out,
+        args.capture,
+        args.request,
+        args.provenance,
+        request["capture"],
+    )
     for suite, entry in sorted(suites.items()):
         print(f"{suite:28} {len(entry['cases']):4} rows")
     return 0
