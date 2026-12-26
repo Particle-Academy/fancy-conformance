@@ -29,12 +29,12 @@
       {
         "language": "python",
         "package": "fancy-http-guard",
-        "symbol": "fancy_http_guard.sentences"
+        "symbol": "fancy_http_guard.normalise"
       }
     ]
   },
   "notes": [
-    "Python runs formatBytes, formatDuration and sanitise, which its guard uses to write sentences; every normalise row carries skip.python with the reason.",
+    "All three languages run every row. Python skipped the normalise rows until its package gained a normaliser.",
     "Two halves on purpose: the servers EMIT one strict shape, and the normaliser ACCEPTS every shape a real server sends, because the UI talks to servers nobody here wrote."
   ]
 }

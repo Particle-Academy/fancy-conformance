@@ -13,7 +13,7 @@ Implementations:
 |---|---|---|
 | `@particle-academy/fancy-http-errors` | node | `http/error-envelope` (all functions) |
 | `particle-academy/fancy-http-guard` | php | both suites |
-| `fancy-http-guard` (PyPI) | python | `http/request-guards`; `http/error-envelope` helpers only (it has no HTTP-client normaliser, so `normalise` rows carry `skip.python`) |
+| `fancy-http-guard` (PyPI) | python | `http/request-guards`; `http/error-envelope` |
 
 ## 1. The envelope (what a server EMITS)
 

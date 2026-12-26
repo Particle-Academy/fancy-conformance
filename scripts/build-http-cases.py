@@ -65,13 +65,6 @@ class Table:
         self.rows.append(row)
 
 
-NO_PY_NORMALISE = {
-    "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is "
-    "TypeScript and the server one is Laravel's. Listed so the language reads as "
-    "decided, not forgotten."
-}
-
-
 # --------------------------------------------------------------------------
 # http/error-envelope
 # --------------------------------------------------------------------------
@@ -218,7 +211,7 @@ def error_envelope() -> None:
         inp: dict[str, object] = {"status": status, "headers": headers, "body": body}
         if "now" in extra:
             inp["now"] = extra.pop("now")
-        t.add(slug, title, "normalise", inp, expected, skip=NO_PY_NORMALISE, **extra)
+        t.add(slug, title, "normalise", inp, expected, **extra)
 
     def out(
         status: int,
@@ -1112,13 +1105,13 @@ def error_envelope() -> None:
                     {
                         "language": "python",
                         "package": "fancy-http-guard",
-                        "symbol": "fancy_http_guard.sentences",
+                        "symbol": "fancy_http_guard.normalise",
                     },
                 ],
             },
             "notes": [
-                "Python runs formatBytes, formatDuration and sanitise, which its guard uses to "
-                "write sentences; every normalise row carries skip.python with the reason.",
+                "All three languages run every row. Python skipped the normalise rows until its "
+                "package gained a normaliser.",
                 "Two halves on purpose: the servers EMIT one strict shape, and the normaliser "
                 "ACCEPTS every shape a real server sends, because the UI talks to servers nobody "
                 "here wrote.",

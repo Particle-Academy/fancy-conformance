@@ -315,10 +315,7 @@
         "headers": {},
         "body": "{\"ok\":true}"
       },
-      "expected": null,
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      }
+      "expected": null
     },
     {
       "id": "0031-redirect-is-null",
@@ -332,10 +329,7 @@
         },
         "body": null
       },
-      "expected": null,
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      }
+      "expected": null
     },
     {
       "id": "0032-network",
@@ -354,9 +348,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -379,9 +370,6 @@
         "retryAfter": null,
         "requestId": "r-1"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "The client builds the sentence from the limit, so a translated UI never shows the server's English."
     },
     {
@@ -401,9 +389,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-2"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -426,9 +411,6 @@
         "retryAfter": null,
         "requestId": null
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "The proxy refused before the app ran: no envelope exists. The status is all there is."
     },
     {
@@ -448,9 +430,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -470,9 +449,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -492,9 +468,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-3"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -514,9 +487,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-4"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -538,9 +508,6 @@
         "fields": {},
         "retryAfter": 30,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -563,9 +530,6 @@
         "fields": {},
         "retryAfter": 45,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -587,9 +551,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "Without `now` a date cannot become seconds. Guessing from the machine clock would make the row depend on when it ran."
     },
@@ -613,9 +574,6 @@
         "fields": {},
         "retryAfter": 0,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -635,9 +593,6 @@
         "fields": {},
         "retryAfter": 90,
         "requestId": "r-5"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -659,9 +614,6 @@
         "fields": {},
         "retryAfter": 5,
         "requestId": "r-6"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -683,9 +635,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -707,9 +656,6 @@
         "fields": {},
         "retryAfter": 60,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "429 always uses the template, so the server's English never reaches a translated UI."
     },
@@ -735,9 +681,6 @@
         },
         "retryAfter": null,
         "requestId": "r-7"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -759,9 +702,6 @@
         },
         "retryAfter": null,
         "requestId": "r-8"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -781,9 +721,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-9"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "A NaN at the root has no field, so fields is empty, but the sentence still says what is wrong."
     },
@@ -807,9 +744,6 @@
         "retryAfter": null,
         "requestId": "r-10"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "The count is items, not distinct fields; the map keeps the first, matching Inertia's flat errors."
     },
     {
@@ -832,9 +766,6 @@
         },
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -856,9 +787,6 @@
         },
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -880,9 +808,6 @@
         },
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -905,9 +830,6 @@
         },
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -930,9 +852,6 @@
         "retryAfter": null,
         "requestId": "4f8c2a9e-1b7d-4c3e-9a5f-2d6b8e0c1a73"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "APP_DEBUG=true in production. A normaliser that shows a 4xx-style server message here prints a table name and a filesystem path to a user."
     },
     {
@@ -952,9 +871,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-11"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -974,9 +890,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -999,9 +912,6 @@
         "fields": {},
         "retryAfter": 120,
         "requestId": "r-12"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1023,9 +933,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1045,9 +952,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1067,9 +971,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1089,9 +990,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1111,9 +1009,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1133,9 +1028,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-13"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1155,9 +1047,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1177,9 +1066,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1199,9 +1085,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1224,9 +1107,6 @@
         "retryAfter": null,
         "requestId": "r-14"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "A request id is printed into a sentence and a support ticket; one with spaces or markup is refused at the door."
     },
     {
@@ -1246,9 +1126,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1270,9 +1147,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "h-1"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1293,9 +1167,6 @@
         "retryAfter": null,
         "requestId": null
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "Falls through to shape (e), so the code comes from the status rather than from a string nobody vetted."
     },
     {
@@ -1315,9 +1186,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1338,9 +1206,6 @@
         "retryAfter": null,
         "requestId": null
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "The cap is on UTF-8 bytes before parsing. This body is 65,544 bytes."
     },
     {
@@ -1360,9 +1225,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1383,9 +1245,6 @@
         "retryAfter": null,
         "requestId": null
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "PHP's json_decode depth and an iterative walk in TS must agree on where 64 ends."
     },
     {
@@ -1405,9 +1264,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "PHP's json_decode refuses it (JSON_ERROR_UTF16) and JSON.parse accepts it, so the TS port must refuse it explicitly or the two disagree."
     },
@@ -1430,9 +1286,6 @@
         },
         "retryAfter": null,
         "requestId": "r-15"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1452,9 +1305,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-16"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1474,9 +1324,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-17"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       }
     },
     {
@@ -1496,9 +1343,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": null
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "Field messages are server text too. A port that only guards the sentence still prints a connection string under a form field."
     },
@@ -1523,9 +1367,6 @@
         "retryAfter": null,
         "requestId": null
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "JSON.parse makes __proto__ an own key; assigning it into a plain object instead sets the prototype and the field silently disappears."
     },
     {
@@ -1545,9 +1386,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-20"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "customMessage says the message is the route's own. Row 0033 is the same body without it, and still rebuilds the sentence."
     },
@@ -1569,9 +1407,6 @@
         "retryAfter": null,
         "requestId": "r-21"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "Truthiness differs between languages (PHP's '0', JavaScript's 'false'), so the field is compared with true and nothing else."
     },
     {
@@ -1591,9 +1426,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-22"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "No Fancy server sends false; a client must still not read its presence as yes."
     },
@@ -1615,9 +1447,6 @@
         "retryAfter": null,
         "requestId": "r-23"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "The server may have been set to send up to 4000. The client keeps 300 by default."
     },
     {
@@ -1637,9 +1466,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-24"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "The upstream may not be a Fancy server, so the client cleans it again. Nothing is escaped or filled in: the sentence is text."
     },
@@ -1661,9 +1487,6 @@
         "retryAfter": null,
         "requestId": "r-25"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "An empty toast says less than the generated sentence."
     },
     {
@@ -1683,9 +1506,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-26"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "Same status, different refusal. Only body_too_large reads the field."
     },
@@ -1707,9 +1527,6 @@
         "retryAfter": 30,
         "requestId": "r-27"
       },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
-      },
       "notes": "A 429 always uses its template."
     },
     {
@@ -1729,9 +1546,6 @@
         "fields": {},
         "retryAfter": null,
         "requestId": "r-28"
-      },
-      "skip": {
-        "python": "fancy-http-guard (Python) has no HTTP-client normaliser; the UI normaliser is TypeScript and the server one is Laravel's. Listed so the language reads as decided, not forgotten."
       },
       "notes": "An upstream could set the field on a crash. The 5xx rule is checked first."
     }
