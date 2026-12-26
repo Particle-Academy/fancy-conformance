@@ -22,7 +22,7 @@
       },
       {
         "language": "node",
-        "package": "@particle-academy/holy-sheet-js",
+        "package": "@particle-academy/holy-sheet",
         "symbol": "Agent"
       },
       {

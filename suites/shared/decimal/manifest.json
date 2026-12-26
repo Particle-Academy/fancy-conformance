@@ -16,7 +16,7 @@
     "referenceNote": "PHP is the reference for all three because the pair's contract is 'same result either backend' and PHP is what shipped first. formatFloat is `rtrim(rtrim(number_format((float) $v, 14, '.', ''), '0'), '.')`; roundMoney is `(int) round($v)`.",
     "implementations": [
       { "language": "php", "package": "particle-academy/holy-sheet", "symbol": "formatFloat, numericStringToNumber" },
-      { "language": "node", "package": "@particle-academy/holy-sheet-js", "symbol": "formatFloat, numericStringToNumber" },
+      { "language": "node", "package": "@particle-academy/holy-sheet", "symbol": "formatFloat, numericStringToNumber" },
       { "language": "php", "package": "particle-academy/fancy-mlm-php", "symbol": "RewardComputation::amountAsInt" },
       { "language": "node", "package": "@particle-academy/fancy-mlm-js", "symbol": "amountAsInt" }
     ]

@@ -5153,7 +5153,7 @@ def legs(php: str, js: str, py: str, symbol: str) -> list[dict[str, str]]:
     return [impl("php", php, symbol), impl("node", js, symbol), impl("python", py, symbol)]
 
 
-HS = legs("particle-academy/holy-sheet", "@particle-academy/holy-sheet-js", "holy-sheet", "Agent")
+HS = legs("particle-academy/holy-sheet", "@particle-academy/holy-sheet", "holy-sheet", "Agent")
 LW = legs("particle-academy/last-word", "@particle-academy/last-word", "last-word", "Agent")
 DS = legs("particle-academy/dark-slide", "@particle-academy/dark-slide", "dark-slide", "Agent")
 FP = [impl("php", "particle-academy/fine-print", "FinePrint\\Agent")]

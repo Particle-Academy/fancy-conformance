@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-26
+
 ### Added
 
 - `mlm/compensation` (50 rows), `mlm/referral-attribution` (52) and
@@ -27,6 +29,8 @@ promising otherwise until 1.0.
   of skips expects 0 and needs a `normalise` implementation. Other languages: nothing.
 - `shared/money-minor-units` names its PHP (`particle-academy/laravel-catalog`)
   and Node (`@particle-academy/fancy-catalog`) implementations. No row changed.
+- The `exchange` and `shared/decimal` manifests name the Node package by its real
+  npm name, `@particle-academy/holy-sheet`. No row changed.
 
 ## [0.69.0] - 2026-12-25
 
