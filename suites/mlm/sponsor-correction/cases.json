@@ -1,0 +1,856 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "mlm/sponsor-correction",
+    "cases": [
+        {
+            "id": "0001-corrects-a-set-sponsor",
+            "title": "An authorized correction with a reason moves the member and writes one audit row",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "Support ticket 4411: signed up through the wrong link",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "b",
+                    "a": null,
+                    "b": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "Support ticket 4411: signed up through the wrong link",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0002-reason-is-trimmed",
+            "title": "The reason is stored trimmed",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "  fraud finding F-12\n",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "b",
+                    "a": null,
+                    "b": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "fraud finding F-12",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0003-empty-reason-refused",
+            "title": "No reason, no correction",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:reason"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0004-whitespace-reason-refused",
+            "title": "A reason of only trimmable whitespace is no reason",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": " \t\n\r ",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:reason"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0005-unicode-space-is-not-trimmed",
+            "title": "PHP trim() leaves U+3000 alone, so a JS twin using String.trim() would disagree here",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "　",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "b",
+                    "a": null,
+                    "b": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "　",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0006-reason-at-the-byte-limit",
+            "title": "1000 UTF-8 bytes (500 two-byte characters) is accepted",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "b",
+                    "a": null,
+                    "b": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0007-reason-over-the-byte-limit",
+            "title": "1001 bytes is refused, counted in bytes rather than characters",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééx",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:reason"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0008-empty-actor-refused",
+            "title": "Every correction names who made it",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": " "
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:actorId"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0009-actor-over-191-bytes",
+            "title": "An actor id wider than its column is refused",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:actorId"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0010-no-authorizer-denies",
+            "title": "With no authorizer configured, every correction is refused",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "absent",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "CorrectionUnauthorized"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0011-authorizer-says-no",
+            "title": "An authorizer returning false refuses",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "deny",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "CorrectionUnauthorized"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0012-truthy-is-not-true",
+            "title": "Only a strict true authorizes; 1 does not",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "truthy",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "CorrectionUnauthorized"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0013-validation-before-authorization",
+            "title": "A missing reason is reported even when no authorizer exists",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "absent",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:reason"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0014-authorization-before-existence",
+            "title": "An unauthorized caller is not told whether the member exists",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "deny",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "ghost",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "CorrectionUnauthorized"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0015-unknown-member",
+            "title": "A member that does not exist is refused",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "ghost",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "UnknownMember"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0016-unknown-target",
+            "title": "A target that does not exist is refused",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "ghost",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "UnknownMember"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0017-nothing-to-correct",
+            "title": "A member with no sponsor is assigned one through the normal path, not corrected",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": null,
+                    "a": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "a",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:memberId"
+                ],
+                "sponsors": {
+                    "m": null,
+                    "a": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0018-same-sponsor",
+            "title": "Correcting to the sponsor already set is refused rather than audited as a no-op",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "a",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "refused:toSponsorId"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0019-self-referral",
+            "title": "A correction cannot make a member their own sponsor",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "m",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "SelfReferral"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0020-cycle",
+            "title": "A correction cannot move a member under their own downline",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "a": null,
+                    "m": "a",
+                    "c": "m",
+                    "d": "c"
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "d",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "SponsorCycle"
+                ],
+                "sponsors": {
+                    "a": null,
+                    "m": "a",
+                    "c": "m",
+                    "d": "c"
+                },
+                "audit": []
+            }
+        },
+        {
+            "id": "0021-downline-moves-with-the-member",
+            "title": "Correcting a member moves them; their own downline still points at them",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "a": null,
+                    "b": null,
+                    "m": "a",
+                    "c": "m"
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected"
+                ],
+                "sponsors": {
+                    "a": null,
+                    "b": null,
+                    "m": "b",
+                    "c": "m"
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0022-corrected-and-corrected-back",
+            "title": "Two corrections are two audit rows, in order",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    },
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "a",
+                        "reason": "ticket 1 was itself wrong",
+                        "actorId": "admin-9"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected",
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "a",
+                    "a": null,
+                    "b": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    },
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "b",
+                        "toSponsorId": "a",
+                        "reason": "ticket 1 was itself wrong",
+                        "actorId": "admin-9"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0023-refused-step-between-two",
+            "title": "A refused step in the middle writes nothing and the next step still applies",
+            "since": "0.70.0",
+            "fn": "correctSponsor",
+            "input": {
+                "authorize": "allow",
+                "members": {
+                    "m": "a",
+                    "a": null,
+                    "b": null,
+                    "c": null
+                },
+                "steps": [
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    },
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "b",
+                        "reason": "ticket 2",
+                        "actorId": "admin-7"
+                    },
+                    {
+                        "memberId": "m",
+                        "toSponsorId": "c",
+                        "reason": "ticket 3",
+                        "actorId": "admin-7"
+                    }
+                ]
+            },
+            "expected": {
+                "outcomes": [
+                    "corrected",
+                    "refused:toSponsorId",
+                    "corrected"
+                ],
+                "sponsors": {
+                    "m": "c",
+                    "a": null,
+                    "b": null,
+                    "c": null
+                },
+                "audit": [
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "a",
+                        "toSponsorId": "b",
+                        "reason": "ticket 1",
+                        "actorId": "admin-7"
+                    },
+                    {
+                        "memberId": "m",
+                        "fromSponsorId": "b",
+                        "toSponsorId": "c",
+                        "reason": "ticket 3",
+                        "actorId": "admin-7"
+                    }
+                ]
+            }
+        }
+    ]
+}

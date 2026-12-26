@@ -1,0 +1,1915 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "mlm/compensation",
+    "cases": [
+        {
+            "id": "0001-two-levels",
+            "title": "Each level pays base x level factor x tier multiplier",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ],
+                    "tiers": {
+                        "gold": 1.5,
+                        "silver": 1.25,
+                        "default": 1
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s1",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "gold",
+                    "tierMultiplier": 1.5,
+                    "levelFactor": 0.5,
+                    "amount": 75
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s2",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "silver",
+                    "tierMultiplier": 1.25,
+                    "levelFactor": 0.25,
+                    "amount": 31.25
+                }
+            ]
+        },
+        {
+            "id": "0002-empty-plan",
+            "title": "An empty plan pays the direct sponsor the whole amount, once",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {},
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s1",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "gold",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ],
+            "notes": "Defaults: metric referral-bonus, levelFactors [1], unilevel, compression on."
+        },
+        {
+            "id": "0003-depth-stops",
+            "title": "Nobody past the last level factor earns",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.1,
+                        0.1,
+                        0.1
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "c"
+                    },
+                    {
+                        "id": "c",
+                        "sponsorId": "d"
+                    },
+                    {
+                        "id": "d",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.1,
+                    "amount": 10
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.1,
+                    "amount": 10
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "c",
+                    "level": 3,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.1,
+                    "amount": 10
+                }
+            ]
+        },
+        {
+            "id": "0004-top-of-the-tree",
+            "title": "More levels than uplines is not an error",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25,
+                        0.125,
+                        0.1
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                }
+            ]
+        },
+        {
+            "id": "0005-no-levels",
+            "title": "An empty levelFactors list pays nobody",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": []
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [],
+            "notes": "An empty list is a plan with no levels, not a missing setting that takes the default."
+        },
+        {
+            "id": "0006-unknown-tier",
+            "title": "A tier the plan does not name uses the default tier",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "default": 2,
+                        "gold": 3
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "bronze"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "bronze",
+                    "tierMultiplier": 2,
+                    "levelFactor": 1,
+                    "amount": 200
+                }
+            ]
+        },
+        {
+            "id": "0007-unknown-tier-no-default",
+            "title": "With no default tier either, the multiplier is 1",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "gold": 3
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "bronze"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "bronze",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ]
+        },
+        {
+            "id": "0008-named-default-tier",
+            "title": "defaultTier names the fallback",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "defaultTier": "member",
+                    "tiers": {
+                        "member": 1.1,
+                        "default": 9
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "bronze"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "bronze",
+                    "tierMultiplier": 1.1,
+                    "levelFactor": 1,
+                    "amount": 110.00000000000001
+                }
+            ]
+        },
+        {
+            "id": "0009-tier-is-case-sensitive",
+            "title": "Tier keys are matched exactly",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "gold": 3
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "Gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "Gold",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ]
+        },
+        {
+            "id": "0010-tier-object",
+            "title": "A tier may be an object with a multiplier and a label",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "gold": {
+                            "multiplier": 1.5,
+                            "label": "Gold"
+                        }
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "gold",
+                    "tierMultiplier": 1.5,
+                    "levelFactor": 1,
+                    "amount": 150
+                }
+            ]
+        },
+        {
+            "id": "0011-tier-object-no-multiplier",
+            "title": "A tier object with no multiplier is 1",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "gold": {
+                            "label": "Gold"
+                        },
+                        "default": 5
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "gold",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ],
+            "notes": "The tier exists, so the default tier must not answer for it."
+        },
+        {
+            "id": "0012-tier-zero",
+            "title": "A zero multiplier pays nothing and still uses up its level",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ],
+                    "tiers": {
+                        "none": 0,
+                        "default": 1
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "tier": "none"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ],
+            "notes": "Zero is a real multiplier. Falling through to the default tier because it is falsy pays 50 to the wrong member."
+        },
+        {
+            "id": "0013-numeric-tier-keys",
+            "title": "A tier key that looks like a number is still a key",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "7": 3,
+                        "default": 1
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null,
+                        "tier": "7"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "7",
+                    "tierMultiplier": 3,
+                    "levelFactor": 1,
+                    "amount": 300
+                }
+            ]
+        },
+        {
+            "id": "0014-tier-named-like-a-method",
+            "title": "A tier named like a built-in member of an object is just unknown",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "default": 2
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "tier": "constructor"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null,
+                        "tier": "toString"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "constructor",
+                    "tierMultiplier": 2,
+                    "levelFactor": 1,
+                    "amount": 200
+                }
+            ],
+            "notes": "A plain-object lookup in JavaScript finds the inherited member."
+        },
+        {
+            "id": "0015-factor-zero",
+            "title": "A zero level factor pays nothing and uses up its level",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0016-factor-negative",
+            "title": "A negative reward is never paid",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        -0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0017-compression",
+            "title": "An inactive upline is skipped and the next active one earns that level",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "active": false
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "c"
+                    },
+                    {
+                        "id": "c",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "c",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0018-compression-default",
+            "title": "Compression is on unless the plan turns it off",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5
+                    ],
+                    "compression": null
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "active": false
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                }
+            ]
+        },
+        {
+            "id": "0019-compression-off",
+            "title": "Without compression an inactive upline ends the climb",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25,
+                        0.125
+                    ],
+                    "compression": false
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "c",
+                        "active": false
+                    },
+                    {
+                        "id": "c",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                }
+            ]
+        },
+        {
+            "id": "0020-all-inactive",
+            "title": "Nobody active above: nobody is paid",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "active": false
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null,
+                        "active": false
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": []
+        },
+        {
+            "id": "0021-inactive-origin",
+            "title": "The member who acted need not be active",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a",
+                        "active": false
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                }
+            ]
+        },
+        {
+            "id": "0022-cycle",
+            "title": "A cycle ends the climb and the origin is never paid",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25,
+                        0.125,
+                        0.1
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "new"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0023-cycle-above",
+            "title": "A cycle that never reaches the origin pays each member once",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25,
+                        0.125,
+                        0.1
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "a"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0024-cycle-of-inactive",
+            "title": "A cycle of inactive members ends too",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "active": false
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": "a",
+                        "active": false
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [],
+            "notes": "Compression never uses up a level here, so only the visited set can stop the loop."
+        },
+        {
+            "id": "0025-own-sponsor",
+            "title": "A member recorded as their own sponsor pays nobody",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "new"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": []
+        },
+        {
+            "id": "0026-missing-upline",
+            "title": "A sponsor with no record ends the climb",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "ghost"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                }
+            ]
+        },
+        {
+            "id": "0027-unknown-origin",
+            "title": "An origin with no record pays nobody",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "ghost",
+                "baseAmount": 100
+            },
+            "expected": []
+        },
+        {
+            "id": "0028-zero-base",
+            "title": "A base of zero pays nobody",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 0
+            },
+            "expected": []
+        },
+        {
+            "id": "0029-negative-base",
+            "title": "A negative base pays nobody, even through a negative factor",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        -0.5
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s1"
+                    },
+                    {
+                        "id": "s1",
+                        "sponsorId": "s2",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "s2",
+                        "sponsorId": "s3",
+                        "tier": "silver"
+                    },
+                    {
+                        "id": "s3",
+                        "sponsorId": null,
+                        "tier": "gold"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": -100
+            },
+            "expected": []
+        },
+        {
+            "id": "0030-unilevel-ignores-placement",
+            "title": "Unilevel climbs the sponsor",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tree": "unilevel"
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s",
+                        "placementId": "p"
+                    },
+                    {
+                        "id": "s",
+                        "sponsorId": null
+                    },
+                    {
+                        "id": "p",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ]
+        },
+        {
+            "id": "0031-binary-climbs-placement",
+            "title": "Binary climbs the placement",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tree": "binary",
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s",
+                        "placementId": "p"
+                    },
+                    {
+                        "id": "s",
+                        "sponsorId": null
+                    },
+                    {
+                        "id": "p",
+                        "sponsorId": "s",
+                        "placementId": "q"
+                    },
+                    {
+                        "id": "q",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "p",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "q",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0032-binary-falls-back",
+            "title": "Binary uses the sponsor where a member has no placement",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tree": "binary",
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s",
+                        "placementId": null
+                    },
+                    {
+                        "id": "s",
+                        "sponsorId": "x",
+                        "placementId": "q"
+                    },
+                    {
+                        "id": "x",
+                        "sponsorId": null
+                    },
+                    {
+                        "id": "q",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "q",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ],
+            "notes": "The fallback is per member, not per tree."
+        },
+        {
+            "id": "0033-matrix-climbs-placement",
+            "title": "Matrix climbs the placement, and width does not change who is paid",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tree": "matrix",
+                    "width": 2,
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s",
+                        "placementId": "p"
+                    },
+                    {
+                        "id": "s",
+                        "sponsorId": null
+                    },
+                    {
+                        "id": "p",
+                        "sponsorId": "s",
+                        "placementId": "q"
+                    },
+                    {
+                        "id": "q",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "p",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "q",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0034-unknown-tree",
+            "title": "An unknown tree climbs like unilevel",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "tree": "stairstep"
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "s",
+                        "placementId": "p"
+                    },
+                    {
+                        "id": "s",
+                        "sponsorId": null
+                    },
+                    {
+                        "id": "p",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "s",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 1,
+                    "amount": 100
+                }
+            ]
+        },
+        {
+            "id": "0035-numeric-ids",
+            "title": "Ids are strings: 7 and 07 are two members",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "levelFactors": [
+                        0.5,
+                        0.25
+                    ]
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "7"
+                    },
+                    {
+                        "id": "7",
+                        "sponsorId": "07"
+                    },
+                    {
+                        "id": "07",
+                        "sponsorId": "7"
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 100
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "7",
+                    "level": 1,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.5,
+                    "amount": 50
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "07",
+                    "level": 2,
+                    "metric": "referral-bonus",
+                    "baseAmount": 100,
+                    "tier": "default",
+                    "tierMultiplier": 1,
+                    "levelFactor": 0.25,
+                    "amount": 25
+                }
+            ]
+        },
+        {
+            "id": "0036-multiplication-order",
+            "title": "base x factor first, then the multiplier, in doubles",
+            "since": "0.70.0",
+            "fn": "distribute",
+            "input": {
+                "plan": {
+                    "metric": "commission",
+                    "levelFactors": [
+                        0.07,
+                        0.03
+                    ],
+                    "tiers": {
+                        "gold": 1.1,
+                        "default": 1.3
+                    }
+                },
+                "members": [
+                    {
+                        "id": "new",
+                        "sponsorId": "a"
+                    },
+                    {
+                        "id": "a",
+                        "sponsorId": "b",
+                        "tier": "gold"
+                    },
+                    {
+                        "id": "b",
+                        "sponsorId": null
+                    }
+                ],
+                "originMemberId": "new",
+                "baseAmount": 12.34
+            },
+            "expected": [
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "a",
+                    "level": 1,
+                    "metric": "commission",
+                    "baseAmount": 12.34,
+                    "tier": "gold",
+                    "tierMultiplier": 1.1,
+                    "levelFactor": 0.07,
+                    "amount": 0.9501800000000002
+                },
+                {
+                    "originMemberId": "new",
+                    "recipientMemberId": "b",
+                    "level": 2,
+                    "metric": "commission",
+                    "baseAmount": 12.34,
+                    "tier": "default",
+                    "tierMultiplier": 1.3,
+                    "levelFactor": 0.03,
+                    "amount": 0.48125999999999997
+                }
+            ],
+            "notes": "Exact doubles. factor x multiplier first gives a different last bit, and a ledger that sums rewards sees it."
+        },
+        {
+            "id": "0037-int-fraction-down",
+            "title": "amountAsInt(2.4), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 2.4
+            },
+            "expected": 2
+        },
+        {
+            "id": "0038-int-half-up",
+            "title": "amountAsInt(2.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 2.5
+            },
+            "expected": 3,
+            "notes": "Half to even gives 2."
+        },
+        {
+            "id": "0039-int-half-odd",
+            "title": "amountAsInt(3.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 3.5
+            },
+            "expected": 4
+        },
+        {
+            "id": "0040-int-negative-half",
+            "title": "amountAsInt(-2.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": -2.5
+            },
+            "expected": -3,
+            "notes": "Rounding a half toward positive infinity (Math.round) gives a clawback one unit short of its credit."
+        },
+        {
+            "id": "0041-int-negative-half-below-one",
+            "title": "amountAsInt(-0.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": -0.5
+            },
+            "expected": -1,
+            "notes": "Rounding a half toward positive infinity (Math.round) gives a clawback one unit short of its credit."
+        },
+        {
+            "id": "0042-int-just-under-half",
+            "title": "amountAsInt(0.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 0.49999999999999994
+            },
+            "expected": 0,
+            "notes": "floor(x + 0.5) gives 1, because the addition itself rounds up."
+        },
+        {
+            "id": "0043-int-float-noise",
+            "title": "amountAsInt(1.5), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 1.4999999999999998
+            },
+            "expected": 1
+        },
+        {
+            "id": "0044-int-zero",
+            "title": "amountAsInt(0), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 0
+            },
+            "expected": 0
+        },
+        {
+            "id": "0045-int-large",
+            "title": "amountAsInt(4.5035996273705E+15), half away from zero",
+            "since": "0.70.0",
+            "fn": "amountAsInt",
+            "input": {
+                "amount": 4503599627370495.5
+            },
+            "expected": 4503599627370496
+        },
+        {
+            "id": "0046-plan-defaults",
+            "title": "Every setting has a default",
+            "since": "0.70.0",
+            "fn": "plan",
+            "input": {
+                "plan": {}
+            },
+            "expected": {
+                "metric": "referral-bonus",
+                "levelFactors": [
+                    1
+                ],
+                "tiers": {},
+                "compression": true,
+                "defaultTier": "default",
+                "tree": "unilevel",
+                "width": 0,
+                "frontlineCap": 0
+            }
+        },
+        {
+            "id": "0047-plan-full",
+            "title": "A full plan is kept as written",
+            "since": "0.70.0",
+            "fn": "plan",
+            "input": {
+                "plan": {
+                    "metric": "xp",
+                    "levelFactors": [
+                        0.1,
+                        0.05
+                    ],
+                    "tiers": {
+                        "gold": {
+                            "multiplier": 1.5,
+                            "label": "Gold"
+                        }
+                    },
+                    "compression": false,
+                    "defaultTier": "member",
+                    "tree": "matrix",
+                    "width": 4
+                }
+            },
+            "expected": {
+                "metric": "xp",
+                "levelFactors": [
+                    0.1,
+                    0.05
+                ],
+                "tiers": {
+                    "gold": {
+                        "multiplier": 1.5,
+                        "label": "Gold"
+                    }
+                },
+                "compression": false,
+                "defaultTier": "member",
+                "tree": "matrix",
+                "width": 4,
+                "frontlineCap": 4
+            }
+        },
+        {
+            "id": "0048-plan-scalar-tier",
+            "title": "A scalar tier becomes a multiplier with no label",
+            "since": "0.70.0",
+            "fn": "plan",
+            "input": {
+                "plan": {
+                    "tiers": {
+                        "gold": 1.5,
+                        "silver": {
+                            "multiplier": 1.25
+                        }
+                    },
+                    "tree": "binary",
+                    "width": 9
+                }
+            },
+            "expected": {
+                "metric": "referral-bonus",
+                "levelFactors": [
+                    1
+                ],
+                "tiers": {
+                    "gold": {
+                        "multiplier": 1.5,
+                        "label": null
+                    },
+                    "silver": {
+                        "multiplier": 1.25,
+                        "label": null
+                    }
+                },
+                "compression": true,
+                "defaultTier": "default",
+                "tree": "binary",
+                "width": 9,
+                "frontlineCap": 2
+            }
+        },
+        {
+            "id": "0049-plan-nulls",
+            "title": "A null setting takes its default",
+            "since": "0.70.0",
+            "fn": "plan",
+            "input": {
+                "plan": {
+                    "metric": null,
+                    "levelFactors": null,
+                    "compression": null,
+                    "defaultTier": null,
+                    "tree": null,
+                    "width": null
+                }
+            },
+            "expected": {
+                "metric": "referral-bonus",
+                "levelFactors": [
+                    1
+                ],
+                "tiers": {},
+                "compression": true,
+                "defaultTier": "default",
+                "tree": "unilevel",
+                "width": 0,
+                "frontlineCap": 0
+            }
+        },
+        {
+            "id": "0050-plan-matrix-width-zero",
+            "title": "A matrix with no width has a frontline of 3",
+            "since": "0.70.0",
+            "fn": "plan",
+            "input": {
+                "plan": {
+                    "tree": "matrix",
+                    "width": 0,
+                    "tiers": {
+                        "gold": 2
+                    }
+                }
+            },
+            "expected": {
+                "metric": "referral-bonus",
+                "levelFactors": [
+                    1
+                ],
+                "tiers": {
+                    "gold": {
+                        "multiplier": 2,
+                        "label": null
+                    }
+                },
+                "compression": true,
+                "defaultTier": "default",
+                "tree": "matrix",
+                "width": 0,
+                "frontlineCap": 3
+            }
+        }
+    ]
+}

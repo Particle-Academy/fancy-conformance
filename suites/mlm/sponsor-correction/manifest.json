@@ -1,0 +1,42 @@
+{
+    "$schema": "../../../schema/suite-manifest.schema.json",
+    "suite": "mlm/sponsor-correction",
+    "title": "Sponsor correction: the one audited way to change a sponsor that is already set",
+    "since": "0.70.0",
+    "caseFormat": "table",
+    "cases": "cases.json",
+    "contract": {
+        "summary": "correctSponsor's validation, authorization, refusals and audit rows, run in order against an in-memory store.",
+        "functions": {
+            "correctSponsor": "correctSponsor({authorize, members, steps}) -> {outcomes, sponsors, audit}. audit is every member's correction history, in the order members lists them."
+        },
+        "reference": "authored",
+        "referenceNote": "Authored with the feature in the PHP and Node packages (2026-11-04).",
+        "implementations": [
+            {
+                "language": "php",
+                "package": "particle-academy/fancy-mlm",
+                "symbol": "FancyMlm\\Attribution\\ReferralProgram::correctSponsor"
+            },
+            {
+                "language": "node",
+                "package": "@particle-academy/fancy-mlm",
+                "symbol": "ReferralProgram.correctSponsor"
+            },
+            {
+                "language": "python",
+                "package": "fancy-mlm",
+                "symbol": "fancy_mlm.attribution"
+            }
+        ]
+    },
+    "notes": [
+        "Moved here from the copies the PHP and Node packages carried. No input or golden changed; long strings are written out.",
+        "The Python port still runs these rows from its own copy of the file, with the same values, rather than from this suite.",
+        "correctSponsor is the ONE audited way to change a sponsor that is already set. Every row runs its steps in order against an in-memory store seeded with `members` (member id => sponsor id or null), and reports each step's outcome, every member's sponsor afterwards, and the audit rows written.",
+        "Outcome is `corrected`, `refused:<field>` for an InvalidInput, or the exception's class name. A refused step changes nothing and writes no audit row.",
+        "Check order, which both twins must keep: reason, then actorId, then authorization, then that both members exist, then that the member has a sponsor to correct, then that the target differs from it, then self-referral, then cycle. Authorization comes before existence so an unauthorized caller learns nothing about which members exist.",
+        "reason: PHP trim() semantics (space, tab, LF, CR, NUL, vertical tab only; Unicode whitespace is NOT trimmed), non-empty after trimming, at most 1000 UTF-8 bytes after trimming, stored trimmed. actorId: non-empty after trimming, at most 191 UTF-8 bytes, stored as given.",
+        "authorize: `absent` passes no authorizer (default deny), `allow` returns true, `deny` returns false, `truthy` returns the number 1. Only a strict true authorizes."
+    ]
+}

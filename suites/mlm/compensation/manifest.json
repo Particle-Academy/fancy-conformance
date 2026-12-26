@@ -1,0 +1,41 @@
+{
+    "$schema": "../../../schema/suite-manifest.schema.json",
+    "suite": "mlm/compensation",
+    "title": "Compensation plans: who earns a referral reward, how much, at which rank",
+    "since": "0.70.0",
+    "caseFormat": "table",
+    "cases": "cases.json",
+    "contract": {
+        "summary": "A plan's JSON and a member tree in, every reward out. A rank is a tier: a key on the member and a multiplier in the plan. Neither package computes when a member qualifies for a rank; that belongs to the host.",
+        "functions": {
+            "distribute": "distribute({plan, members, originMemberId, baseAmount}) -> [{originMemberId, recipientMemberId, level, metric, baseAmount, tier, tierMultiplier, levelFactor, amount}]. A member's tier defaults to default, active to true, placementId to null.",
+            "amountAsInt": "amountAsInt({amount}) -> the reward as an integer, half away from zero",
+            "plan": "plan({plan}) -> the plan as the package writes it back, plus frontlineCap for its tree"
+        },
+        "reference": "php",
+        "referenceNote": "Captured by scripts/build-mlm-cases.php running particle-academy/fancy-mlm 0.6.1. Inputs are authored in that script.",
+        "implementations": [
+            {
+                "language": "php",
+                "package": "particle-academy/fancy-mlm",
+                "symbol": "FancyMlm\\Referral\\ReferralEngine"
+            },
+            {
+                "language": "node",
+                "package": "@particle-academy/fancy-mlm",
+                "symbol": "ReferralEngine"
+            },
+            {
+                "language": "python",
+                "package": "fancy-mlm",
+                "symbol": "fancy_mlm.ReferralEngine"
+            }
+        ]
+    },
+    "notes": [
+        "tests/mlm-probe.ts is a small reading of these rules that passes every row, and tests/discrimination-mlm.test.ts pins the mistakes each row catches.",
+        "Known difference, not a row: a plan whose tree is none of unilevel, binary and matrix is written back as given by PHP and Python and as unilevel by Node. All three climb it like unilevel (0034).",
+        "Known difference, not a row: past 64 bits PHP and Python refuse amountAsInt and Node returns the float.",
+        "The Python port does not run this suite yet; it checks itself against its own capture of the PHP package."
+    ]
+}

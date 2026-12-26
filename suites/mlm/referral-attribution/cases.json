@@ -1,0 +1,1882 @@
+{
+    "$schema": "../../../schema/case-table.schema.json",
+    "suite": "mlm/referral-attribution",
+    "cases": [
+        {
+            "id": "0001-hmac-rfc4231-tc2",
+            "title": "Known-answer: RFC 4231 test case 2 proves this is HMAC-SHA256, not a bare digest",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "Jefe",
+                "sessionId": "what do ya want for nothing?"
+            },
+            "expected": {
+                "hash": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+            }
+        },
+        {
+            "id": "0002-hmac-key-a",
+            "title": "A session id under key A",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "app-secret-a",
+                "sessionId": "sess-123"
+            },
+            "expected": {
+                "hash": "e64241cfd553b7425274fd184d35e06b3454eede2b839279f621b31c1aac6da1"
+            }
+        },
+        {
+            "id": "0003-hmac-key-b",
+            "title": "The same session id under key B hashes differently, so a leaked table cannot be joined across apps",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "app-secret-b",
+                "sessionId": "sess-123"
+            },
+            "expected": {
+                "hash": "d8a180632e885a527788f37efb9a4731554d93038ee4fc72187932f6596df5d9"
+            },
+            "notes": "Unkeyed sha256('sess-123') is c8d9cf28...2fa4; an implementation returning that fails every hash row."
+        },
+        {
+            "id": "0004-hmac-utf8",
+            "title": "Non-ASCII session ids hash their UTF-8 bytes",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "app-secret-a",
+                "sessionId": "séance-☃"
+            },
+            "expected": {
+                "hash": "4e00f24406be3617972b360e31420af1fabf00753fbc03cd6ae7f49c03402ba9"
+            }
+        },
+        {
+            "id": "0005-hmac-empty-key-refused",
+            "title": "An empty key is refused: an unkeyed hash is reversible by dictionary",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "",
+                "sessionId": "sess-123"
+            },
+            "expected": {
+                "refused": "key"
+            }
+        },
+        {
+            "id": "0006-hmac-empty-session-refused",
+            "title": "An empty session id is refused",
+            "since": "0.70.0",
+            "fn": "hashSession",
+            "input": {
+                "key": "app-secret-a",
+                "sessionId": ""
+            },
+            "expected": {
+                "refused": "sessionId"
+            }
+        },
+        {
+            "id": "0101-scope-string",
+            "title": "A string scope is opaque and passes through",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": "region-7"
+            },
+            "expected": {
+                "key": "region-7"
+            }
+        },
+        {
+            "id": "0102-scope-tuple",
+            "title": "A tuple is RFC 3986-encoded per part and joined with a colon",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": [
+                    "team:alpha",
+                    "season 3"
+                ]
+            },
+            "expected": {
+                "key": "team%3Aalpha:season%203"
+            }
+        },
+        {
+            "id": "0103-scope-tuple-reserved",
+            "title": "Sub-delims are encoded the same way in both languages (encodeURIComponent leaves these alone)",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": [
+                    "!*'()~"
+                ]
+            },
+            "expected": {
+                "key": "%21%2A%27%28%29~"
+            }
+        },
+        {
+            "id": "0104-scope-tuple-utf8",
+            "title": "Non-ASCII parts encode their UTF-8 bytes",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": [
+                    "é"
+                ]
+            },
+            "expected": {
+                "key": "%C3%A9"
+            }
+        },
+        {
+            "id": "0105-scope-empty-refused",
+            "title": "An empty string scope is refused",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": ""
+            },
+            "expected": {
+                "refused": "scope"
+            }
+        },
+        {
+            "id": "0106-scope-empty-tuple-refused",
+            "title": "An empty tuple is refused",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": []
+            },
+            "expected": {
+                "refused": "scope"
+            }
+        },
+        {
+            "id": "0107-scope-empty-part-refused",
+            "title": "A tuple with an empty part is refused",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": [
+                    "a",
+                    ""
+                ]
+            },
+            "expected": {
+                "refused": "scope"
+            }
+        },
+        {
+            "id": "0108-scope-too-long-refused",
+            "title": "A key over 191 bytes is refused (the indexed column width)",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            },
+            "expected": {
+                "refused": "scope"
+            }
+        },
+        {
+            "id": "0109-scope-too-long-in-bytes",
+            "title": "The 191 limit counts UTF-8 bytes: 96 two-byte characters are 192 bytes",
+            "since": "0.70.0",
+            "fn": "scopeKey",
+            "input": {
+                "scope": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+            },
+            "expected": {
+                "refused": "scope"
+            },
+            "notes": "Counting characters accepts it, and the column then truncates or refuses the write."
+        },
+        {
+            "id": "0201-code-normalize",
+            "title": "Codes are case-insensitive and trimmed",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "  ABCDEFGH23456789 "
+            },
+            "expected": {
+                "code": "abcdefgh23456789"
+            }
+        },
+        {
+            "id": "0202-code-ambiguous-letters",
+            "title": "i, l, o and u are not in the alphabet",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "abcdefghijklmnop"
+            },
+            "expected": {
+                "code": null
+            }
+        },
+        {
+            "id": "0203-code-too-short",
+            "title": "Eleven characters is below the 12-character floor",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "abcdefgh234"
+            },
+            "expected": {
+                "code": null
+            }
+        },
+        {
+            "id": "0204-code-floor",
+            "title": "Twelve characters is accepted",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "abcdefgh2345"
+            },
+            "expected": {
+                "code": "abcdefgh2345"
+            }
+        },
+        {
+            "id": "0205-code-ceiling",
+            "title": "Sixty-four characters is accepted",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "0123456789abcdefghjkmnpqrstvwxyz0123456789abcdefghjkmnpqrstvwxyz"
+            },
+            "expected": {
+                "code": "0123456789abcdefghjkmnpqrstvwxyz0123456789abcdefghjkmnpqrstvwxyz"
+            }
+        },
+        {
+            "id": "0206-code-over-ceiling",
+            "title": "Sixty-five characters is refused",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "0123456789abcdefghjkmnpqrstvwxyz0123456789abcdefghjkmnpqrstvwxyz0"
+            },
+            "expected": {
+                "code": null
+            }
+        },
+        {
+            "id": "0207-code-url-junk",
+            "title": "Anything outside the alphabet, such as a path or query, is refused rather than stripped",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "abcdefgh2345/../x"
+            },
+            "expected": {
+                "code": null
+            }
+        },
+        {
+            "id": "0208-code-kelvin-sign",
+            "title": "Lowercasing is ASCII-only: KELVIN SIGN (U+212A) is not k",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "Kbcdefgh2345678"
+            },
+            "expected": {
+                "code": null
+            },
+            "notes": "JavaScript toLowerCase() maps U+212A to ASCII k, so a port using it accepts a code PHP strtolower() refuses."
+        },
+        {
+            "id": "0209-code-nbsp-not-trimmed",
+            "title": "Trimming is PHP trim(): a no-break space is not whitespace to strip",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": " abcdefgh23456789"
+            },
+            "expected": {
+                "code": null
+            },
+            "notes": "JavaScript trim() strips U+00A0; PHP trim() strips only space, tab, LF, CR, NUL and vertical tab."
+        },
+        {
+            "id": "0210-code-ascii-whitespace-trimmed",
+            "title": "Tab and newline are trimmed",
+            "since": "0.70.0",
+            "fn": "normalizeCode",
+            "input": {
+                "code": "\tabcdefgh23456789\n"
+            },
+            "expected": {
+                "code": "abcdefgh23456789"
+            }
+        },
+        {
+            "id": "0301-first-touch-single",
+            "title": "One scan in the window attributes its code's owner",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0302-first-touch-earliest",
+            "title": "First touch takes the oldest scan",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-01T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0303-last-touch-latest",
+            "title": "Last touch takes the newest scan",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "last_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-01T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o2",
+                "code": "bbbbbbbbbbbbbbbb",
+                "scanId": "2",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0304-outside-window",
+            "title": "A scan one second older than the window attributes nothing",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 86400
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T11:59:59Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "no_scan"
+            }
+        },
+        {
+            "id": "0305-window-edge-inclusive",
+            "title": "A scan exactly windowSeconds before signup is inside the window",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 86400
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0306-scan-after-signup",
+            "title": "A scan after the signup instant is ignored",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 86400
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-04T12:00:01Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "no_scan"
+            }
+        },
+        {
+            "id": "0307-revoked",
+            "title": "A revoked code attributes nothing",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "revoked",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "code_inactive"
+            }
+        },
+        {
+            "id": "0308-expired-at-signup",
+            "title": "A code expiring exactly at the signup instant has expired (expiry is exclusive)",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": "2026-11-04T12:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "code_inactive"
+            }
+        },
+        {
+            "id": "0309-not-yet-expired",
+            "title": "A code expiring one second after signup still attributes",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": "2026-11-04T12:00:01Z"
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0310-first-touch-falls-through",
+            "title": "When the first touch's code was revoked, the next eligible scan wins",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-01T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "revoked",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o2",
+                "code": "bbbbbbbbbbbbbbbb",
+                "scanId": "2",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0311-last-touch-falls-through",
+            "title": "When the last touch's code expired, the previous eligible scan wins",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "last_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-01T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": "2026-11-04T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0312-self-referral",
+            "title": "A member scanning their own code is refused",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "o1",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "self_referral"
+            }
+        },
+        {
+            "id": "0313-direct-cycle",
+            "title": "The code's owner is sponsored by the member: attributing would close a cycle",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "m",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {
+                    "o1": "m"
+                },
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "cycle"
+            }
+        },
+        {
+            "id": "0314-deep-cycle",
+            "title": "A cycle three levels up is still a cycle",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "m",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {
+                    "o1": "x1",
+                    "x1": "x2",
+                    "x2": "m"
+                },
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "cycle"
+            }
+        },
+        {
+            "id": "0315-unrelated-loop-terminates",
+            "title": "A pre-existing loop above the owner that never reaches the member terminates and attributes",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "m",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {
+                    "o1": "x1",
+                    "x1": "x2",
+                    "x2": "x1"
+                },
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0316-tie-first-touch",
+            "title": "Same-second scans: first touch keeps store order",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o1",
+                "code": "aaaaaaaaaaaaaaaa",
+                "scanId": "1",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0317-tie-last-touch",
+            "title": "Same-second scans: last touch takes the later-stored one",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "last_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": true,
+                "sponsorMemberId": "o2",
+                "code": "bbbbbbbbbbbbbbbb",
+                "scanId": "2",
+                "reason": "attributed"
+            }
+        },
+        {
+            "id": "0318-reason-follows-policy-order",
+            "title": "Nothing eligible: the reason is the first candidate's in policy order",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "last_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "o2",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": [
+                    {
+                        "scanId": "1",
+                        "scannedAt": "2026-11-01T12:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "codeMemberId": "o1",
+                        "scope": "x",
+                        "status": "revoked",
+                        "expiresAt": null
+                    },
+                    {
+                        "scanId": "2",
+                        "scannedAt": "2026-11-03T12:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "codeMemberId": "o2",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ]
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "self_referral"
+            }
+        },
+        {
+            "id": "0319-no-candidates",
+            "title": "No scans at all",
+            "since": "0.70.0",
+            "fn": "decide",
+            "input": {
+                "policy": {
+                    "model": "first_touch",
+                    "windowSeconds": 2592000
+                },
+                "memberId": "new",
+                "signupAt": "2026-11-04T12:00:00Z",
+                "sponsors": {},
+                "candidates": []
+            },
+            "expected": {
+                "attributed": false,
+                "sponsorMemberId": null,
+                "code": null,
+                "scanId": null,
+                "reason": "no_scan"
+            }
+        },
+        {
+            "id": "0401-dedupe-sequence",
+            "title": "Refreshes inside the dedupe window are not recorded; exactly dedupeSeconds later is a new scan",
+            "since": "0.70.0",
+            "fn": "scanSequence",
+            "input": {
+                "dedupeSeconds": 1800,
+                "codes": [
+                    {
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": null
+                    }
+                ],
+                "steps": [
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:10:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:29:59Z",
+                        "code": "AAAAAAAAAAAAAAAA",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:30:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:31:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "t"
+                    },
+                    {
+                        "at": "2026-11-04T10:45:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "s"
+                    }
+                ]
+            },
+            "expected": {
+                "results": [
+                    "recorded",
+                    "duplicate",
+                    "duplicate",
+                    "recorded",
+                    "recorded",
+                    "duplicate"
+                ]
+            }
+        },
+        {
+            "id": "0402-inactive-and-unknown",
+            "title": "Revoked, expired, unknown and malformed codes record nothing",
+            "since": "0.70.0",
+            "fn": "scanSequence",
+            "input": {
+                "dedupeSeconds": 1800,
+                "codes": [
+                    {
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "status": "revoked",
+                        "expiresAt": null
+                    },
+                    {
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": "2026-11-04T10:00:00Z"
+                    },
+                    {
+                        "code": "cccccccccccccccc",
+                        "memberId": "1",
+                        "scope": "x",
+                        "status": "active",
+                        "expiresAt": "2026-11-04T10:00:01Z"
+                    }
+                ],
+                "steps": [
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "cccccccccccccccc",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "dddddddddddddddd",
+                        "sessionId": "s"
+                    },
+                    {
+                        "at": "2026-11-04T10:00:00Z",
+                        "code": "not a code",
+                        "sessionId": "s"
+                    }
+                ]
+            },
+            "expected": {
+                "results": [
+                    "code_inactive",
+                    "code_inactive",
+                    "recorded",
+                    "unknown_code",
+                    "unknown_code"
+                ]
+            }
+        },
+        {
+            "id": "0501-stats-by-code",
+            "title": "Per code: scans, unique sessions, signups and conversion over [from, to)",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "code",
+                "from": "2026-11-01T00:00:00Z",
+                "to": "2026-11-05T00:00:00Z",
+                "filter": {},
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": [
+                    {
+                        "key": "aaaaaaaaaaaaaaaa",
+                        "scans": 3,
+                        "uniqueSessions": 2,
+                        "signups": 1,
+                        "conversionRate": 0.5
+                    },
+                    {
+                        "key": "bbbbbbbbbbbbbbbb",
+                        "scans": 2,
+                        "uniqueSessions": 2,
+                        "signups": 0,
+                        "conversionRate": 0
+                    },
+                    {
+                        "key": "cccccccccccccccc",
+                        "scans": 1,
+                        "uniqueSessions": 1,
+                        "signups": 1,
+                        "conversionRate": 1
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0502-stats-by-scope",
+            "title": "Per scope: unique sessions are counted across codes, not summed",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "scope",
+                "from": "2026-11-01T00:00:00Z",
+                "to": "2026-11-05T00:00:00Z",
+                "filter": {},
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": [
+                    {
+                        "key": "x",
+                        "scans": 4,
+                        "uniqueSessions": 3,
+                        "signups": 2,
+                        "conversionRate": 0.6666666666666666
+                    },
+                    {
+                        "key": "y",
+                        "scans": 2,
+                        "uniqueSessions": 2,
+                        "signups": 0,
+                        "conversionRate": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0503-stats-by-member",
+            "title": "Per member (the code owner / sponsor)",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "member",
+                "from": "2026-11-01T00:00:00Z",
+                "to": "2026-11-05T00:00:00Z",
+                "filter": {},
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": [
+                    {
+                        "key": "1",
+                        "scans": 5,
+                        "uniqueSessions": 4,
+                        "signups": 1,
+                        "conversionRate": 0.25
+                    },
+                    {
+                        "key": "2",
+                        "scans": 1,
+                        "uniqueSessions": 1,
+                        "signups": 1,
+                        "conversionRate": 1
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0504-stats-filtered",
+            "title": "A member's own codes",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "code",
+                "from": "2026-11-01T00:00:00Z",
+                "to": "2026-11-05T00:00:00Z",
+                "filter": {
+                    "member": "1"
+                },
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": [
+                    {
+                        "key": "aaaaaaaaaaaaaaaa",
+                        "scans": 3,
+                        "uniqueSessions": 2,
+                        "signups": 1,
+                        "conversionRate": 0.5
+                    },
+                    {
+                        "key": "bbbbbbbbbbbbbbbb",
+                        "scans": 2,
+                        "uniqueSessions": 2,
+                        "signups": 0,
+                        "conversionRate": 0
+                    }
+                ]
+            }
+        },
+        {
+            "id": "0505-stats-empty-range",
+            "title": "A range with nothing in it is no rows, not zero rows per key",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "code",
+                "from": "2026-12-01T00:00:00Z",
+                "to": "2026-12-02T00:00:00Z",
+                "filter": {},
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": []
+            }
+        },
+        {
+            "id": "0506-stats-conversion-over-one",
+            "title": "A signup in range from a scan before it can push conversion past 1",
+            "since": "0.70.0",
+            "fn": "stats",
+            "input": {
+                "groupBy": "code",
+                "from": "2026-10-21T00:00:00Z",
+                "to": "2026-10-22T00:00:00Z",
+                "filter": {},
+                "scans": [
+                    {
+                        "id": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-01T10:00:00Z"
+                    },
+                    {
+                        "id": "2",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h1",
+                        "scannedAt": "2026-11-02T10:00:00Z"
+                    },
+                    {
+                        "id": "3",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "memberId": "1",
+                        "scope": "x",
+                        "sessionHash": "h2",
+                        "scannedAt": "2026-11-02T11:00:00Z"
+                    },
+                    {
+                        "id": "4",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h3",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "5",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h4",
+                        "scannedAt": "2026-11-03T10:00:00Z"
+                    },
+                    {
+                        "id": "6",
+                        "code": "cccccccccccccccc",
+                        "memberId": "2",
+                        "scope": "x",
+                        "sessionHash": "h5",
+                        "scannedAt": "2026-10-20T10:00:00Z"
+                    },
+                    {
+                        "id": "7",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h6",
+                        "scannedAt": "2026-11-05T00:00:00Z"
+                    },
+                    {
+                        "id": "8",
+                        "code": "bbbbbbbbbbbbbbbb",
+                        "memberId": "1",
+                        "scope": "y",
+                        "sessionHash": "h7",
+                        "scannedAt": "2026-11-01T00:00:00Z"
+                    }
+                ],
+                "attributions": [
+                    {
+                        "memberId": "101",
+                        "sponsorMemberId": "1",
+                        "code": "aaaaaaaaaaaaaaaa",
+                        "scope": "x",
+                        "scanId": "1",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-02T12:00:00Z"
+                    },
+                    {
+                        "memberId": "102",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "5",
+                        "model": "first_touch",
+                        "attributedAt": "2026-11-04T00:00:00Z"
+                    },
+                    {
+                        "memberId": "103",
+                        "sponsorMemberId": "2",
+                        "code": "cccccccccccccccc",
+                        "scope": "x",
+                        "scanId": "6",
+                        "model": "first_touch",
+                        "attributedAt": "2026-10-21T00:00:00Z"
+                    }
+                ]
+            },
+            "expected": {
+                "rows": [
+                    {
+                        "key": "cccccccccccccccc",
+                        "scans": 0,
+                        "uniqueSessions": 0,
+                        "signups": 1,
+                        "conversionRate": 0
+                    }
+                ]
+            },
+            "notes": "Zero sessions in range is a rate of 0, never a division by zero."
+        }
+    ]
+}

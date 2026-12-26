@@ -1,0 +1,46 @@
+{
+    "$schema": "../../../schema/suite-manifest.schema.json",
+    "suite": "mlm/referral-attribution",
+    "title": "Referral attribution: keyed session hashes, scope keys, codes, who a signup belongs to, scan dedupe and stats",
+    "since": "0.70.0",
+    "caseFormat": "table",
+    "cases": "cases.json",
+    "contract": {
+        "summary": "Which member a signup is attributed to, and everything that decision reads. Each function is run on its own.",
+        "functions": {
+            "hashSession": "hashSession({key, sessionId}) -> {hash} | {refused: field}",
+            "scopeKey": "scopeKey({scope}) -> {key} | {refused: field}",
+            "normalizeCode": "normalizeCode({code}) -> {code: string | null}",
+            "decide": "decide({policy, memberId, signupAt, sponsors, candidates}) -> {attributed, sponsorMemberId, code, scanId, reason}",
+            "scanSequence": "scanSequence({dedupeSeconds, codes, steps}) -> {results}: each step recorded in order, reporting its status",
+            "stats": "stats({groupBy, from, to, filter, scans, attributions}) -> {rows}: over a store holding exactly those scans and attributions"
+        },
+        "reference": "authored",
+        "referenceNote": "Authored with the feature in the PHP and Node packages (2026-11-04). The HMAC known answer is RFC 4231 test case 2.",
+        "implementations": [
+            {
+                "language": "php",
+                "package": "particle-academy/fancy-mlm",
+                "symbol": "FancyMlm\\Attribution\\ReferralProgram"
+            },
+            {
+                "language": "node",
+                "package": "@particle-academy/fancy-mlm",
+                "symbol": "ReferralProgram"
+            },
+            {
+                "language": "python",
+                "package": "fancy-mlm",
+                "symbol": "fancy_mlm.attribution"
+            }
+        ]
+    },
+    "notes": [
+        "Moved here from the copies the PHP and Node packages carried. No input or golden changed; the stats data that sat beside the rows is now in each stats row's input, and 0109 is new.",
+        "The Python port still runs these rows from its own copy of the file, with the same values, rather than from this suite.",
+        "Times are RFC 3339 instants in UTC, second precision. Ranges are [from, to): from inclusive, to exclusive.",
+        "decide: the attribution window is INCLUSIVE at both ends (signupAt - windowSeconds <= scannedAt <= signupAt). A code must be usable AT SIGNUP: active and (no expiry or signupAt < expiresAt). Candidates are walked in policy order (first_touch = oldest first, last_touch = newest first; ties keep store order) and the first eligible one wins; when none is eligible the reason is the rejection of the FIRST candidate in policy order.",
+        "scanSequence: a scan is a duplicate when the same code + session hash has a RECORDED scan with scannedAt > at - dedupeSeconds. Exactly dedupeSeconds later is a new scan.",
+        "stats: conversionRate = signups / uniqueSessions, 0 when uniqueSessions is 0. It can exceed 1 when a signup in the range came from a scan before it. Rows sort by key, byte order."
+    ]
+}
