@@ -10,6 +10,12 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- `heuristics/heatmap` row 0008: cells come back sorted by row, then column, whatever order the samples
+  arrived in. SPEC.md always said so and no row checked it. **What to do:** a server port that returns cells
+  in arrival order sorts them.
+
 ## [0.70.0] - 2026-12-26
 
 ### Added

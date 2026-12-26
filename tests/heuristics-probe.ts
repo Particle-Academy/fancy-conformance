@@ -1,6 +1,6 @@
 /** Independent executable reading of suites/heuristics/SPEC.md, never a golden lookup. */
 type Dict = Record<string, any>;
-export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted" | "truncateEventId" | "normalizeEventId" | "utf16EventId" | "acceptInvalidEventId" | "keepEmptyEventId" | "unboundedEnvelope" | "keepPixelQuery" | "noPixelRoot" | "pixelLengthBeforeStrip" | "unboundedPixelPath" | "noPixelSkew" | "exclusivePixelSkew" | "ignoreConfiguredPixelSkew" | "applyPixelSkewToTrusted" | "doubleCountPointer" | "ignorePointerRetention" | "clampWindowOrder" | "inclusivePrune" | "dryRunWrites" | "skipOtherRetention" | "keepSecrets" | "noDecode" | "decodeOnce" | "noSecretWords" | "exactWords" | "noPlainWords" | "noRandom" | "replacePlaceholders" | "keepUserinfo" | "keepReferrerQuery";
+export type Mutation = "" | "literalWildcard" | "dropCredentials" | "noErrorCors" | "divideByTotal" | "ignoreViewport" | "storedOrder" | "columnFirst" | "arrayOrder" | "lateExit" | "overwriteContext" | "keepQuery" | "agentClick" | "noIdentity" | "nestedMeta" | "echoRejected" | "consentDefault" | "retryIdentity" | "ignoreMetaBounds" | "oneBasedErrors" | "unknownAccepted" | "truncateEventId" | "normalizeEventId" | "utf16EventId" | "acceptInvalidEventId" | "keepEmptyEventId" | "unboundedEnvelope" | "keepPixelQuery" | "noPixelRoot" | "pixelLengthBeforeStrip" | "unboundedPixelPath" | "noPixelSkew" | "exclusivePixelSkew" | "ignoreConfiguredPixelSkew" | "applyPixelSkewToTrusted" | "doubleCountPointer" | "ignorePointerRetention" | "clampWindowOrder" | "inclusivePrune" | "dryRunWrites" | "skipOtherRetention" | "keepSecrets" | "noDecode" | "decodeOnce" | "noSecretWords" | "exactWords" | "noPlainWords" | "noRandom" | "replacePlaceholders" | "keepUserinfo" | "keepReferrerQuery";
 
 const legacyNames: Dict = {pageview:"ui.view",click:"ui.activate",dwell:"engage.time",scroll:"engage.scroll",pointer:"pointer.sample"};
 const kinds: Dict = {"ui.view":"pageview","ui.activate":"click","engage.time":"dwell","engage.scroll":"scroll","pointer.sample":"pointer"};
@@ -123,7 +123,7 @@ function heatmap(i: Dict,m: Mutation): Dict {
   }
   const max=buckets.size?Math.max(...buckets.values()):0;
   return {site_key:i.site,path:i.path,grid_size:grid,sample_count:total,max,
-    cells:[...buckets].sort(([a],[b])=>a-b).map(([key,count])=>({x:key%grid,y:Math.floor(key/grid),count,weight:Math.round(count/(m==="divideByTotal"?total:max)*10000)/10000}))};
+    cells:[...buckets].sort(([a],[b])=>m==="storedOrder"?0:m==="columnFirst"?a%grid-b%grid||a-b:a-b).map(([key,count])=>({x:key%grid,y:Math.floor(key/grid),count,weight:Math.round(count/(m==="divideByTotal"?total:max)*10000)/10000}))};
 }
 
 function sessions(i: Dict,m: Mutation): Dict {

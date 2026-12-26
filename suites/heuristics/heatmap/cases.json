@@ -432,6 +432,79 @@
       "skip": {
         "node": "The JS package is a browser producer, not an ingestion/query server."
       }
+    },
+    {
+      "id": "0008-cells-sorted-by-row-then-column",
+      "title": "Cells are sorted by row then column, not by arrival",
+      "since": "0.71.0",
+      "input": {
+        "site": "site-a",
+        "path": "/map",
+        "grid": 10,
+        "events": [
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "click",
+            "x": 500,
+            "y": 500,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "click",
+            "x": 700,
+            "y": 100,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          },
+          {
+            "site_key": "site-a",
+            "path": "/map",
+            "kind": "click",
+            "x": 10,
+            "y": 100,
+            "vw": 1000,
+            "vh": 1000,
+            "ts": 1717000000000
+          }
+        ]
+      },
+      "expected": {
+        "site_key": "site-a",
+        "path": "/map",
+        "grid_size": 10,
+        "sample_count": 3,
+        "max": 1,
+        "cells": [
+          {
+            "x": 0,
+            "y": 1,
+            "count": 1,
+            "weight": 1
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "count": 1,
+            "weight": 1
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "count": 1,
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "The samples arrive in none of the orders a port could mistake for the contract: not (y,x), not (x,y).",
+      "skip": {
+        "node": "The JS package is a browser producer, not an ingestion/query server."
+      }
     }
   ]
 }
