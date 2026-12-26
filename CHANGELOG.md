@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-26
+
 ### Added
 
 - `heuristics/heatmap` row 0008: cells come back sorted by row, then column, whatever order the samples
