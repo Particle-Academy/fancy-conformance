@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-26
+
 ### Added
 
 - Five `flow/graph-runs` rows for object routing, a deterministic injected decision and subflows without an input mapping in output, stream and both modes. Expected outputs are captured from PHP; original rows are unchanged. The routing scripts check the new rows through the real PHP, Node and Python engines without model calls.
