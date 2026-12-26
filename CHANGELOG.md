@@ -10,6 +10,24 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- `mlm/compensation` (50 rows), `mlm/referral-attribution` (52) and
+  `mlm/sponsor-correction` (23): how a referral or network-marketing plan pays,
+  who gets credit for a signup, and who may move a member to another sponsor.
+  The last two were files copied between the PHP and Node packages. Exported from
+  PHP by `scripts/build-mlm-cases.php`, with a probe and mutants in
+  `tests/discrimination-mlm.test.ts`. **What to do:** a `fancy-mlm` port runs all
+  three and deletes its copies.
+
+### Changed
+
+- `http/error-envelope`: Python runs the 62 `normalise` rows it used to skip. No
+  expected value changed. **What to do:** a Python runner that asserts the number
+  of skips expects 0 and needs a `normalise` implementation. Other languages: nothing.
+- `shared/money-minor-units` names its PHP (`particle-academy/laravel-catalog`)
+  and Node (`@particle-academy/fancy-catalog`) implementations. No row changed.
+
 ## [0.69.0] - 2026-12-25
 
 ### Added

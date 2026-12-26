@@ -92,6 +92,9 @@ verbatim.
 | `sign/fields` | 11 | The fields an envelope carries (document nodes, final page, per-page marks, the organisation's setting) and the page each lands on, never the final page for a per-page mark |
 | `sign/otp` | 24 | One-time codes: the stored digest, purpose binding, expiry, consumption, replacement, locking, rate limits, the ceremony order, the closed error-code set, refusals as the kit-wide error envelope, and requests for changes |
 | `sign/stored-chain` | 3 | Event chains a RELEASED fancy-sign (v0.7.1) stored on SQLite, with their sealed records: the exact head hash and row count must still verify. Never regenerated |
+| `mlm/compensation` | 50 | What each upline member is paid: levels, tiers, compression past inactive members, cycles, which tree is climbed, and whole-unit rounding |
+| `mlm/referral-attribution` | 52 | Which scan gets credit for a signup: code normalisation, scope keys, session hashing, policies, deduplication and stats |
+| `mlm/sponsor-correction` | 23 | Moving a member to another sponsor: who may, which moves are refused, and the audit record left |
 | `heuristics/wire` | 28 | Public v1/v2 ingestion: taxonomy, exact bounded identities, replay, indexed rejection and path privacy |
 | `heuristics/cors` | 14 | Credentialed JSON beacons: reflected origins, preflight, error responses and cache variation |
 | `heuristics/heatmap` | 7 | Sparse viewport-normalized cells, filtering, edge clamping and count/max weights |
