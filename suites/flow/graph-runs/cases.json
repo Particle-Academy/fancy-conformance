@@ -3608,6 +3608,593 @@
         }
       },
       "notes": "The other half of flow/config-admission 0010-0012 (0.43.0). Admission now judges a key's blankness trimmed, exactly as the executor does, and refuses a whitespace-only key that carries a value. That must not reach a key that is merely PADDED: it is admitted (config-admission 0012), and at run time its value lands under the trimmed key -- here with a tab as well as spaces, and `age` keeping its NUMBER type. ASCII whitespace only, deliberately: the runtimes' trims agree on ASCII and differ at the edges of Unicode, which this row is not about."
+    },
+    {
+      "id": "0043-router-object-routes",
+      "title": "router object routes",
+      "since": "0.72.0",
+      "input": {
+        "schema": {
+          "version": 1,
+          "metadata": {
+            "name": "Routing contract"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "route",
+                "kind": "llm_router",
+                "config": {
+                  "routes": [
+                    {
+                      "port": "billing",
+                      "description": "Invoices"
+                    },
+                    {
+                      "port": "help",
+                      "description": "Support"
+                    }
+                  ],
+                  "prompt": "Classify the ticket"
+                }
+              }
+            ],
+            "edges": []
+          }
+        },
+        "initialInputs": {
+          "route": {
+            "in": {
+              "ticket": 7
+            },
+            "context": "priority"
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "outputs": {
+          "route": {
+            "__port": "billing",
+            "value": {
+              "route": "billing",
+              "reason": "",
+              "input": {
+                "in": {
+                  "ticket": 7
+                },
+                "context": "priority"
+              }
+            }
+          }
+        }
+      },
+      "notes": "Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope."
+    },
+    {
+      "id": "0044-router-host-decision",
+      "title": "router host decision",
+      "since": "0.72.0",
+      "input": {
+        "schema": {
+          "version": 1,
+          "metadata": {
+            "name": "Routing contract"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "route",
+                "kind": "llm_router",
+                "config": {
+                  "routes": [
+                    {
+                      "port": "billing",
+                      "description": "Invoices"
+                    },
+                    {
+                      "port": "help",
+                      "description": "Support"
+                    }
+                  ],
+                  "prompt": "Classify the ticket"
+                }
+              }
+            ],
+            "edges": []
+          }
+        },
+        "initialInputs": {
+          "route": {
+            "in": {
+              "ticket": 7
+            },
+            "context": "priority"
+          }
+        },
+        "routeChoice": {
+          "port": "help",
+          "reason": "A deterministic host decision"
+        }
+      },
+      "expected": {
+        "ok": true,
+        "outputs": {
+          "route": {
+            "__port": "help",
+            "value": {
+              "route": "help",
+              "reason": "A deterministic host decision",
+              "input": {
+                "in": {
+                  "ticket": 7
+                },
+                "context": "priority"
+              }
+            }
+          }
+        }
+      },
+      "notes": "Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope."
+    },
+    {
+      "id": "0045-subflow-unmapped-output",
+      "title": "subflow unmapped output",
+      "since": "0.72.0",
+      "input": {
+        "schema": {
+          "version": 1,
+          "metadata": {
+            "name": "Routing contract"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "start",
+                "kind": "manual_trigger"
+              },
+              {
+                "id": "reuse",
+                "kind": "subflow",
+                "config": {
+                  "workflow": "child",
+                  "mode": "output"
+                },
+                "outputs": [
+                  {
+                    "id": "stream"
+                  },
+                  {
+                    "id": "out"
+                  }
+                ]
+              },
+              {
+                "id": "done",
+                "kind": "output"
+              },
+              {
+                "id": "progress",
+                "kind": "output"
+              }
+            ],
+            "edges": [
+              {
+                "id": "one",
+                "source": "start",
+                "target": "reuse"
+              },
+              {
+                "id": "two",
+                "source": "reuse",
+                "sourceHandle": "out",
+                "target": "done",
+                "targetHandle": "in"
+              },
+              {
+                "id": "three",
+                "source": "reuse",
+                "sourceHandle": "stream",
+                "target": "progress",
+                "targetHandle": "in"
+              }
+            ]
+          }
+        },
+        "workflows": {
+          "child": {
+            "version": 1,
+            "metadata": {
+              "name": "Routing contract"
+            },
+            "graph": {
+              "nodes": [
+                {
+                  "id": "entry",
+                  "kind": "manual_trigger"
+                },
+                {
+                  "id": "work",
+                  "kind": "transform",
+                  "config": {
+                    "mode": "expression",
+                    "expression": "{{ in.in.payload.ref }}"
+                  }
+                }
+              ],
+              "edges": [
+                {
+                  "id": "child-edge",
+                  "source": "entry",
+                  "target": "work",
+                  "targetHandle": "in"
+                }
+              ]
+            }
+          }
+        },
+        "initialInputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "outputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          },
+          "reuse": {
+            "__port": "out",
+            "value": {
+              "entry": {
+                "in": {
+                  "payload": {
+                    "ref": "EX-7"
+                  }
+                },
+                "start": {
+                  "payload": {
+                    "ref": "EX-7"
+                  }
+                }
+              },
+              "work": "EX-7"
+            }
+          },
+          "done": {
+            "entry": {
+              "in": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              },
+              "start": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              }
+            },
+            "work": "EX-7"
+          }
+        }
+      },
+      "notes": "Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope."
+    },
+    {
+      "id": "0046-subflow-unmapped-stream",
+      "title": "subflow unmapped stream",
+      "since": "0.72.0",
+      "input": {
+        "schema": {
+          "version": 1,
+          "metadata": {
+            "name": "Routing contract"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "start",
+                "kind": "manual_trigger"
+              },
+              {
+                "id": "reuse",
+                "kind": "subflow",
+                "config": {
+                  "workflow": "child",
+                  "mode": "stream"
+                },
+                "outputs": [
+                  {
+                    "id": "stream"
+                  },
+                  {
+                    "id": "out"
+                  }
+                ]
+              },
+              {
+                "id": "done",
+                "kind": "output"
+              },
+              {
+                "id": "progress",
+                "kind": "output"
+              }
+            ],
+            "edges": [
+              {
+                "id": "one",
+                "source": "start",
+                "target": "reuse"
+              },
+              {
+                "id": "two",
+                "source": "reuse",
+                "sourceHandle": "out",
+                "target": "done",
+                "targetHandle": "in"
+              },
+              {
+                "id": "three",
+                "source": "reuse",
+                "sourceHandle": "stream",
+                "target": "progress",
+                "targetHandle": "in"
+              }
+            ]
+          }
+        },
+        "workflows": {
+          "child": {
+            "version": 1,
+            "metadata": {
+              "name": "Routing contract"
+            },
+            "graph": {
+              "nodes": [
+                {
+                  "id": "entry",
+                  "kind": "manual_trigger"
+                },
+                {
+                  "id": "work",
+                  "kind": "transform",
+                  "config": {
+                    "mode": "expression",
+                    "expression": "{{ in.in.payload.ref }}"
+                  }
+                }
+              ],
+              "edges": [
+                {
+                  "id": "child-edge",
+                  "source": "entry",
+                  "target": "work",
+                  "targetHandle": "in"
+                }
+              ]
+            }
+          }
+        },
+        "initialInputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "outputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          },
+          "reuse": {
+            "__port": "stream",
+            "value": {
+              "entry": {
+                "in": {
+                  "payload": {
+                    "ref": "EX-7"
+                  }
+                },
+                "start": {
+                  "payload": {
+                    "ref": "EX-7"
+                  }
+                }
+              },
+              "work": "EX-7"
+            }
+          },
+          "progress": {
+            "entry": {
+              "in": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              },
+              "start": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              }
+            },
+            "work": "EX-7"
+          }
+        }
+      },
+      "notes": "Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope."
+    },
+    {
+      "id": "0047-subflow-unmapped-both",
+      "title": "subflow unmapped both",
+      "since": "0.72.0",
+      "input": {
+        "schema": {
+          "version": 1,
+          "metadata": {
+            "name": "Routing contract"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "start",
+                "kind": "manual_trigger"
+              },
+              {
+                "id": "reuse",
+                "kind": "subflow",
+                "config": {
+                  "workflow": "child",
+                  "mode": "both"
+                },
+                "outputs": [
+                  {
+                    "id": "stream"
+                  },
+                  {
+                    "id": "out"
+                  }
+                ]
+              },
+              {
+                "id": "done",
+                "kind": "output"
+              },
+              {
+                "id": "progress",
+                "kind": "output"
+              }
+            ],
+            "edges": [
+              {
+                "id": "one",
+                "source": "start",
+                "target": "reuse"
+              },
+              {
+                "id": "two",
+                "source": "reuse",
+                "sourceHandle": "out",
+                "target": "done",
+                "targetHandle": "in"
+              },
+              {
+                "id": "three",
+                "source": "reuse",
+                "sourceHandle": "stream",
+                "target": "progress",
+                "targetHandle": "in"
+              }
+            ]
+          }
+        },
+        "workflows": {
+          "child": {
+            "version": 1,
+            "metadata": {
+              "name": "Routing contract"
+            },
+            "graph": {
+              "nodes": [
+                {
+                  "id": "entry",
+                  "kind": "manual_trigger"
+                },
+                {
+                  "id": "work",
+                  "kind": "transform",
+                  "config": {
+                    "mode": "expression",
+                    "expression": "{{ in.in.payload.ref }}"
+                  }
+                }
+              ],
+              "edges": [
+                {
+                  "id": "child-edge",
+                  "source": "entry",
+                  "target": "work",
+                  "targetHandle": "in"
+                }
+              ]
+            }
+          }
+        },
+        "initialInputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "outputs": {
+          "start": {
+            "payload": {
+              "ref": "EX-7"
+            }
+          },
+          "reuse": {
+            "entry": {
+              "in": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              },
+              "start": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              }
+            },
+            "work": "EX-7"
+          },
+          "done": {
+            "entry": {
+              "in": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              },
+              "start": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              }
+            },
+            "work": "EX-7"
+          },
+          "progress": {
+            "entry": {
+              "in": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              },
+              "start": {
+                "payload": {
+                  "ref": "EX-7"
+                }
+              }
+            },
+            "work": "EX-7"
+          }
+        }
+      },
+      "notes": "Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope."
     }
   ]
 }

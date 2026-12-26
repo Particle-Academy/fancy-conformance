@@ -6,7 +6,7 @@
   "caseFormat": "table",
   "cases": "cases.json",
   "contract": {
-    "function": "runGraph(schema: WorkflowSchema, initialInputs: object) -> { ok: true, outputs: object } | { ok: false, error: string }",
+    "function": "runGraph(schema: WorkflowSchema, initialInputs: object, workflows?: object, routeChoice?: {port: string, reason: string}) -> { ok: true, outputs: object } | { ok: false, error: string }",
     "summary": "Import a WorkflowSchema v1 document leniently against the built-in kind registry (including the structural kinds), run it through the engine with the built-in offline executors, and return the run's outputs. This is the end-to-end parity contract for the fancy-flow engine: Kahn topological order, the three port-activation conventions, branch routing, dead-edge handling at merge points, cycle detection, and the closed failure of an unregistered kind.",
     "reference": "php",
     "referenceNote": "The goldens were produced by running particle-academy/fancy-flow-php, where they lived as tests/Parity/fixtures/ before being promoted here. Two were CORRECTED rather than transliterated during the promotion; each says so in its own notes.",
@@ -18,6 +18,7 @@
     ]
   },
   "notes": [
+    "Rows 0043-0047 add deterministic host capabilities: workflows maps references to WorkflowSchema documents, and routeChoice optionally supplies a port and reason. Otherwise the offline router selects the first declared route with an empty reason. No model is called. The PHP runtime captured these expected outputs; scripts/flow-routing-README.md describes the four-runtime check. Subflow entry nodes inherit complete inputs when no mapping is supplied. Active edges with no target handle expose both in and the upstream node ID, without replacing a seeded key. Both subflow ports are explicit so this contract does not depend on kind fallback.",
     "These 23 cases spent their whole life as a COPY. They were fancy-flow-php's own test fixtures; fancy-flow-py duplicated the directory byte for byte and held the two together with a provenance test, and its fixtures/SOURCE.md said plainly that the real fix was to promote them here. A fourth runtime is what made a third copy indefensible.",
     "The reference implementation asserting these rows is the PHP twin. `@particle-academy/fancy-flow` — the runtime whose run-flow.ts is the behavioural source of truth for all of them — did NOT run them at any point while they were private fixtures, so the goldens describing its behaviour had zero implementations checking them on its own side. Wiring the Node runner is the remaining half of this promotion.",
     "The run is deliberately fully specified rather than left to the runner: LENIENT import, a LOCAL kind registry with the structural kinds registered, and the built-in offline executors. A runner that populates the SHARED kind registry instead gets different declared output ports for `for_each` and disagrees on a case nobody changed.",
