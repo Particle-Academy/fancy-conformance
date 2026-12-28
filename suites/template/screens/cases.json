@@ -6975,6 +6975,3679 @@
         }
       },
       "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0144-numeric-name-last-preflight",
+      "title": "Every component name is checked before any component rules",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "children": [
+              "literal"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "",
+                "encode": "text"
+              }
+            ],
+            "12": []
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0145-numeric-name-first-preflight",
+      "title": "Every component name is checked before any component rules",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "children": [
+              "literal"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "12": [],
+            "heading": [
+              {
+                "path": "",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0146-empty-name-last-preflight",
+      "title": "Every component name is checked before any component rules",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "children": [
+              "literal"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "",
+                "encode": "text"
+              }
+            ],
+            "": []
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0147-empty-name-first-preflight",
+      "title": "Every component name is checked before any component rules",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "children": [
+              "literal"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "": [],
+            "heading": [
+              {
+                "path": "",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0148-component-map-order-forward",
+      "title": "Component names are preflighted in either map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "b": [],
+            "12": [],
+            "a": []
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0149-rule-map-order-forward",
+      "title": "Unknown rule keys follow Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text",
+                "b": "B",
+                "12": "N",
+                "a": "A"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/12"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0150-node-map-order-forward",
+      "title": "Schema fields use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "b": "B",
+            "12": "N",
+            "a": "A"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "12": "N",
+          "type": "heading",
+          "b": "B",
+          "a": "A"
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0151-props-map-order-forward",
+      "title": "Props use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "b": "B",
+              "12": "N",
+              "a": "A"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "12": "N",
+            "b": "B",
+            "a": "A"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0152-nested-map-order-forward",
+      "title": "Nested props use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": {
+                "b": "B",
+                "12": "N",
+                "a": "A"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "record": {
+              "12": "N",
+              "b": "B",
+              "a": "A"
+            }
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0153-child-map-order-forward",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "type": "heading",
+                "props": {
+                  "b": "B",
+                  "12": "N",
+                  "a": "A"
+                }
+              }
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "b": "B",
+                "a": "A"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0154-value-map-order-forward",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "$value": {
+                  "type": "heading",
+                  "props": {
+                    "b": "B",
+                    "12": "N",
+                    "a": "A"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            1
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "b": "B",
+                "a": "A"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0155-spread-map-order-forward",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "$value": [
+                  {
+                    "type": "heading",
+                    "props": {
+                      "b": "B",
+                      "12": "N",
+                      "a": "A"
+                    }
+                  }
+                ],
+                "$spread": true
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            1
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "b": "B",
+                "a": "A"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0156-envelope-order-forward",
+      "title": "Envelope issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          },
+          "b": "B",
+          "12": "N",
+          "a": "A"
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/12"
+          },
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/b"
+          },
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/a"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0157-variable-map-order-forward",
+      "title": "Digit variable names are refused in either order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "b": {
+              "type": "string"
+            },
+            "12": {
+              "type": "string"
+            },
+            "a": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/12"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0158-property-map-order-forward",
+      "title": "Digit property declarations are refused in either order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string"
+                },
+                "12": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/row/properties/12"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0159-declaration-map-order-forward",
+      "title": "Declaration issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string",
+              "b": "B",
+              "12": "N",
+              "a": "A"
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/12"
+          },
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/b"
+          },
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/a"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0160-token-map-order-forward",
+      "title": "Forbidden field issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "b": "{{ name }}",
+              "12": "{{ name }}",
+              "a": "{{ name }}"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/12"
+          },
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/b"
+          },
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/a"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0161-bound-root-map-forward",
+      "title": "Extra bound data keys do not change named binding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "b": {
+              "type": "string"
+            },
+            "a": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ b }}",
+              "{{ a }}"
+            ]
+          }
+        },
+        "data": {
+          "b": "B",
+          "12": "N",
+          "a": "A"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0162-bound-nested-map-forward",
+      "title": "Nested extra keys do not change named binding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ row.b }}",
+              "{{ row.a }}"
+            ]
+          }
+        },
+        "data": {
+          "row": {
+            "b": "B",
+            "12": "N",
+            "a": "A"
+          }
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0163-default-example-map-forward",
+      "title": "Default and example maps retain named members",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "preview",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "string"
+                }
+              },
+              "default": {
+                "b": "B",
+                "12": "N",
+                "a": "A"
+              },
+              "example": {
+                "b": "B",
+                "12": "N",
+                "a": "A"
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ row.b }}",
+              "{{ row.a }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0164-bound-record-map-forward",
+      "title": "Loop bindings retain named object members",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "type": "heading",
+                "children": [
+                  "{{ r.b }}",
+                  "{{ r.a }}"
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "b": "B",
+              "12": "N",
+              "a": "A"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "B",
+                "A"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0165-options-root-map-forward",
+      "title": "Unused option keys do not change rendering",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          },
+          "b": "B",
+          "12": "N",
+          "a": "A"
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading"
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0166-data-depth-map-forward",
+      "title": "Data depth errors use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "b": {
+            "deep": {}
+          },
+          "12": {
+            "deep": {}
+          },
+          "a": {
+            "deep": {}
+          }
+        },
+        "options": {
+          "limits": {
+            "depth": 2
+          }
+        }
+      },
+      "expected": {
+        "errors": [
+          {
+            "path": "/12/deep",
+            "code": "DATA_TOO_DEEP"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0167-editor-depth-map-forward",
+      "title": "Editor depth errors use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          },
+          "editor": {
+            "b": {
+              "deep": {}
+            },
+            "12": {
+              "deep": {}
+            },
+            "a": {
+              "deep": {}
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "limits": {
+            "depth": 3
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_TOO_DEEP",
+            "path": "/editor/12/deep"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0168-component-map-order-reverse",
+      "title": "Component names are preflighted in either map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "a": [],
+            "12": [],
+            "b": []
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0169-rule-map-order-reverse",
+      "title": "Unknown rule keys follow Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text",
+                "a": "A",
+                "12": "N",
+                "b": "B"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/12"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0170-node-map-order-reverse",
+      "title": "Schema fields use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "a": "A",
+            "12": "N",
+            "b": "B"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "12": "N",
+          "type": "heading",
+          "a": "A",
+          "b": "B"
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0171-props-map-order-reverse",
+      "title": "Props use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "a": "A",
+              "12": "N",
+              "b": "B"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "12": "N",
+            "a": "A",
+            "b": "B"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0172-nested-map-order-reverse",
+      "title": "Nested props use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": {
+                "a": "A",
+                "12": "N",
+                "b": "B"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "record": {
+              "12": "N",
+              "a": "A",
+              "b": "B"
+            }
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0173-child-map-order-reverse",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "type": "heading",
+                "props": {
+                  "a": "A",
+                  "12": "N",
+                  "b": "B"
+                }
+              }
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "a": "A",
+                "b": "B"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0174-value-map-order-reverse",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "$value": {
+                  "type": "heading",
+                  "props": {
+                    "a": "A",
+                    "12": "N",
+                    "b": "B"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            1
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "a": "A",
+                "b": "B"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0175-spread-map-order-reverse",
+      "title": "Resolved children retain Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "$value": [
+                  {
+                    "type": "heading",
+                    "props": {
+                      "a": "A",
+                      "12": "N",
+                      "b": "B"
+                    }
+                  }
+                ],
+                "$spread": true
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            1
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "props": {
+                "12": "N",
+                "a": "A",
+                "b": "B"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0176-envelope-order-reverse",
+      "title": "Envelope issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          },
+          "a": "A",
+          "12": "N",
+          "b": "B"
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/12"
+          },
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/a"
+          },
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/b"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0177-variable-map-order-reverse",
+      "title": "Digit variable names are refused in either order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "a": {
+              "type": "string"
+            },
+            "12": {
+              "type": "string"
+            },
+            "b": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/12"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0178-property-map-order-reverse",
+      "title": "Digit property declarations are refused in either order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "string"
+                },
+                "12": {
+                  "type": "string"
+                },
+                "b": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/row/properties/12"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0179-declaration-map-order-reverse",
+      "title": "Declaration issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string",
+              "a": "A",
+              "12": "N",
+              "b": "B"
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/12"
+          },
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/a"
+          },
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/name/b"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0180-token-map-order-reverse",
+      "title": "Forbidden field issues use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "a": "{{ name }}",
+              "12": "{{ name }}",
+              "b": "{{ name }}"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/12"
+          },
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/a"
+          },
+          {
+            "code": "TOKEN_FORBIDDEN_FIELD",
+            "path": "/document/props/b"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0181-bound-root-map-reverse",
+      "title": "Extra bound data keys do not change named binding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "b": {
+              "type": "string"
+            },
+            "a": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ b }}",
+              "{{ a }}"
+            ]
+          }
+        },
+        "data": {
+          "a": "A",
+          "12": "N",
+          "b": "B"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0182-bound-nested-map-reverse",
+      "title": "Nested extra keys do not change named binding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ row.b }}",
+              "{{ row.a }}"
+            ]
+          }
+        },
+        "data": {
+          "row": {
+            "a": "A",
+            "12": "N",
+            "b": "B"
+          }
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0183-default-example-map-reverse",
+      "title": "Default and example maps retain named members",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "preview",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "string"
+                }
+              },
+              "default": {
+                "a": "A",
+                "12": "N",
+                "b": "B"
+              },
+              "example": {
+                "a": "A",
+                "12": "N",
+                "b": "B"
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ row.b }}",
+              "{{ row.a }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "B",
+            "A"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0184-bound-record-map-reverse",
+      "title": "Loop bindings retain named object members",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "b": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "container",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "r",
+                "type": "heading",
+                "children": [
+                  "{{ r.b }}",
+                  "{{ r.a }}"
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "a": "A",
+              "12": "N",
+              "b": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "container",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "B",
+                "A"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0185-options-root-map-reverse",
+      "title": "Unused option keys do not change rendering",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          },
+          "a": "A",
+          "12": "N",
+          "b": "B"
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading"
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0186-data-depth-map-reverse",
+      "title": "Data depth errors use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "a": {
+            "deep": {}
+          },
+          "12": {
+            "deep": {}
+          },
+          "b": {
+            "deep": {}
+          }
+        },
+        "options": {
+          "limits": {
+            "depth": 2
+          }
+        }
+      },
+      "expected": {
+        "errors": [
+          {
+            "path": "/12/deep",
+            "code": "DATA_TOO_DEEP"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0187-editor-depth-map-reverse",
+      "title": "Editor depth errors use Screens map order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          },
+          "editor": {
+            "a": {
+              "deep": {}
+            },
+            "12": {
+              "deep": {}
+            },
+            "b": {
+              "deep": {}
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "limits": {
+            "depth": 3
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_TOO_DEEP",
+            "path": "/editor/12/deep"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0188-numeric-key-boundaries",
+      "title": "Only canonical array indexes sort numerically",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "b": "B",
+              "4294967294": "last-index",
+              "0": "zero",
+              "10": "ten",
+              "9": "nine",
+              "01": "leading",
+              "-1": "negative",
+              "4294967295": "outside",
+              "1.5": "fraction",
+              "a": "A"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "0": "zero",
+            "9": "nine",
+            "10": "ten",
+            "4294967294": "last-index",
+            "b": "B",
+            "01": "leading",
+            "-1": "negative",
+            "4294967295": "outside",
+            "1.5": "fraction",
+            "a": "A"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0189-numeric-object-root",
+      "title": "Contiguous object keys cannot silently become a list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "0": "zero",
+            "1": "one"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_OBJECT_KEYS",
+        "path": "/document"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0190-numeric-object-inspect-root",
+      "title": "Inspect reports the object-kind refusal",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "0": "zero",
+            "1": "one"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_OBJECT_KEYS",
+            "path": "/document"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0191-numeric-object-props",
+      "title": "Contiguous object keys cannot silently become a list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "0": "zero",
+              "1": "one"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_OBJECT_KEYS",
+        "path": "/document/props"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0192-numeric-object-inspect-props",
+      "title": "Inspect reports the object-kind refusal",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "0": "zero",
+              "1": "one"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_OBJECT_KEYS",
+            "path": "/document/props"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0193-numeric-object-nested",
+      "title": "Contiguous object keys cannot silently become a list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": {
+                "1": "one",
+                "0": "zero"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_OBJECT_KEYS",
+        "path": "/document/props/record"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0194-numeric-object-inspect-nested",
+      "title": "Inspect reports the object-kind refusal",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": {
+                "1": "one",
+                "0": "zero"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_OBJECT_KEYS",
+            "path": "/document/props/record"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0195-bound-numeric-object",
+      "title": "A bound numeric object is not written as a list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": {
+            "0": "zero",
+            "1": "one"
+          }
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_OBJECT_KEYS",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0196-empty-object-props",
+      "title": "Empty JSON kinds are preserved",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {}
+          }
+        },
+        "data": {
+          "unused": "present"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {}
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0197-empty-object-nested",
+      "title": "Empty JSON kinds are preserved",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": {}
+            }
+          }
+        },
+        "data": {
+          "unused": "present"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "record": {}
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0198-bound-empty-object",
+      "title": "Bound empty values keep their declared kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "item": {}
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": []
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0199-bound-empty-wrong-object",
+      "title": "An empty value of the other kind is refused",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "item": []
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": [
+          {
+            "path": "/item",
+            "code": "DATA_TYPE"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0200-empty-object-default",
+      "title": "Defaults and examples preserve the input kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {},
+              "default": {}
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ item | join }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "FILTER_INPUT",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0201-empty-object-default-wrong-kind",
+      "title": "A default or example must have the declared JSON kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {},
+              "default": []
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/item/default"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0202-empty-object-example",
+      "title": "Defaults and examples preserve the input kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "preview",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {},
+              "example": {}
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ item | join }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "FILTER_INPUT",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0203-empty-object-example-wrong-kind",
+      "title": "A default or example must have the declared JSON kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {},
+              "example": []
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/item/example"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0204-empty-list-props",
+      "title": "Empty JSON kinds are preserved",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": []
+          }
+        },
+        "data": {
+          "unused": "present"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": []
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0205-empty-list-nested",
+      "title": "Empty JSON kinds are preserved",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": []
+            }
+          }
+        },
+        "data": {
+          "unused": "present"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "record": []
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0206-bound-empty-list",
+      "title": "Bound empty values keep their declared kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "item": []
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": []
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0207-bound-empty-wrong-list",
+      "title": "An empty value of the other kind is refused",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "item": {}
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": [
+          {
+            "path": "/item",
+            "code": "DATA_TYPE"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0208-empty-list-default",
+      "title": "Defaults and examples preserve the input kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ item | join }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            ""
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0209-empty-list-default-wrong-kind",
+      "title": "A default or example must have the declared JSON kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": {}
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/item/default"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0210-empty-list-example",
+      "title": "Defaults and examples preserve the input kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "preview",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": []
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ item | join }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            ""
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0211-empty-list-example-wrong-kind",
+      "title": "A default or example must have the declared JSON kind",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "example": {}
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/item/example"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0212-bound-root-empty-object",
+      "title": "An empty bound root is an object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": []
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0213-bound-root-empty-list",
+      "title": "A list cannot stand in for the bound root object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": [],
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": [
+          {
+            "path": "",
+            "code": "DATA_TYPE"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0214-empty-root-object",
+      "title": "An empty schema root remains an object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {}
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {}
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0215-literal-numeric-list",
+      "title": "An actual list retains its list identity",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading",
+            "props": {
+              "record": [
+                "zero",
+                "one"
+              ]
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "props": {
+            "record": [
+              "zero",
+              "one"
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0216-unwritten-numeric-object",
+      "title": "Unused bound objects are not output objects",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {
+          "item": {
+            "0": "zero",
+            "1": "one"
+          }
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading"
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
     }
   ]
 }

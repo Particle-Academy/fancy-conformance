@@ -66,7 +66,10 @@ def add(
     envelope=None,
     tags=(),
 ):
-    given = {"template": envelope or template(document, variables), "data": data or {}}
+    given = {
+        "template": envelope or template(document, variables),
+        "data": data if data is not None else {},
+    }
     if options is not None:
         given["options"] = options
     elif fields is not None:
@@ -969,6 +972,353 @@ add(
     {"type": "table", "props": {"rows": [[-0.0]]}},
     ok({"type": "table", "props": {"rows": [[0]]}}),
     fields=VALUE,
+)
+
+for name, slug in [("12", "numeric"), ("", "empty")]:
+    for first in (False, True):
+        entries = [("heading", [{"path": "", "encode": "text"}]), (name, [])]
+        if first:
+            entries.reverse()
+        add(
+            f"{slug}-name-{'first' if first else 'last'}-preflight",
+            "Every component name is checked before any component rules",
+            {"type": "heading", "children": ["literal"]},
+            error("OPTION_FIELDS", "/screenFields"),
+            fields=dict(entries),
+        )
+
+for suffix, given_map, output_map, error_keys in [
+    ("forward", {"b": "B", "12": "N", "a": "A"}, {"12": "N", "b": "B", "a": "A"}, ["12", "b", "a"]),
+    ("reverse", {"a": "A", "12": "N", "b": "B"}, {"12": "N", "a": "A", "b": "B"}, ["12", "a", "b"]),
+]:
+    tail = {key: value for key, value in given_map.items() if key != "12"}
+    add(
+        "component-map-order-" + suffix,
+        "Component names are preflighted in either map order",
+        {"type": "heading"},
+        error("OPTION_FIELDS", "/screenFields"),
+        fields={key: [] for key in given_map},
+    )
+    add(
+        "rule-map-order-" + suffix,
+        "Unknown rule keys follow Screens map order",
+        {"type": "heading"},
+        error("OPTION_FIELDS", "/screenFields/heading/0/12"),
+        fields={"heading": [{"path": "children.*", "encode": "text", **given_map}]},
+    )
+    add(
+        "node-map-order-" + suffix,
+        "Schema fields use Screens map order",
+        {"type": "heading", **given_map},
+        ok({"12": "N", "type": "heading", **tail}),
+    )
+    add(
+        "props-map-order-" + suffix,
+        "Props use Screens map order",
+        {"type": "heading", "props": given_map},
+        ok({"type": "heading", "props": output_map}),
+    )
+    add(
+        "nested-map-order-" + suffix,
+        "Nested props use Screens map order",
+        {"type": "heading", "props": {"record": given_map}},
+        ok({"type": "heading", "props": {"record": output_map}}),
+    )
+    for directive in ("child", "value", "spread"):
+        child = {"type": "heading", "props": given_map}
+        variables = {}
+        data = {}
+        if directive != "child":
+            child = {
+                "$each": "rows",
+                "$as": "r",
+                "$value": child if directive == "value" else [child],
+            }
+            if directive == "spread":
+                child["$spread"] = True
+            variables = {"rows": {"type": "array", "items": {"type": "number"}}}
+            data = {"rows": [1]}
+        add(
+            directive + "-map-order-" + suffix,
+            "Resolved children retain Screens map order",
+            {"type": "container", "children": [child]},
+            ok({"type": "container", "children": [{"type": "heading", "props": output_map}]}),
+            variables=variables,
+            data=data,
+        )
+    envelope = {**template({"type": "heading"}), **given_map}
+    add(
+        "envelope-order-" + suffix,
+        "Envelope issues use Screens map order",
+        None,
+        {"issues": [{"code": "TEMPLATE_SHAPE", "path": "/" + key} for key in error_keys]},
+        envelope=envelope,
+        fn="inspect",
+    )
+    add(
+        "variable-map-order-" + suffix,
+        "Digit variable names are refused in either order",
+        {"type": "heading"},
+        {"issues": [{"code": "DECL_INVALID", "path": "/variables/12"}]},
+        variables={key: {"type": "string"} for key in given_map},
+        fn="inspect",
+    )
+    add(
+        "property-map-order-" + suffix,
+        "Digit property declarations are refused in either order",
+        {"type": "heading"},
+        {"issues": [{"code": "DECL_INVALID", "path": "/variables/row/properties/12"}]},
+        variables={
+            "row": {"type": "object", "properties": {key: {"type": "string"} for key in given_map}}
+        },
+        fn="inspect",
+    )
+    add(
+        "declaration-map-order-" + suffix,
+        "Declaration issues use Screens map order",
+        {"type": "heading"},
+        {
+            "issues": [
+                {"code": "DECL_INVALID", "path": "/variables/name/" + key} for key in error_keys
+            ]
+        },
+        variables={"name": {"type": "string", **given_map}},
+        fn="inspect",
+    )
+    add(
+        "token-map-order-" + suffix,
+        "Forbidden field issues use Screens map order",
+        {"type": "heading", "props": dict.fromkeys(given_map, "{{ name }}")},
+        {
+            "issues": [
+                {"code": "TOKEN_FORBIDDEN_FIELD", "path": "/document/props/" + key}
+                for key in error_keys
+            ]
+        },
+        variables=NAME,
+        fn="inspect",
+    )
+    add(
+        "bound-root-map-" + suffix,
+        "Extra bound data keys do not change named binding",
+        {"type": "heading", "children": ["{{ b }}", "{{ a }}"]},
+        ok({"type": "heading", "children": ["B", "A"]}),
+        variables={key: {"type": "string"} for key in ("b", "a")},
+        data=given_map,
+    )
+    row_decl = {"type": "object", "properties": {key: {"type": "string"} for key in ("b", "a")}}
+    add(
+        "bound-nested-map-" + suffix,
+        "Nested extra keys do not change named binding",
+        {"type": "heading", "children": ["{{ row.b }}", "{{ row.a }}"]},
+        ok({"type": "heading", "children": ["B", "A"]}),
+        variables={"row": row_decl},
+        data={"row": given_map},
+    )
+    add(
+        "default-example-map-" + suffix,
+        "Default and example maps retain named members",
+        {"type": "heading", "children": ["{{ row.b }}", "{{ row.a }}"]},
+        ok({"type": "heading", "children": ["B", "A"]}),
+        variables={"row": {**row_decl, "default": given_map, "example": given_map}},
+        fn="preview",
+    )
+    add(
+        "bound-record-map-" + suffix,
+        "Loop bindings retain named object members",
+        {
+            "type": "container",
+            "children": [
+                {
+                    "$each": "rows",
+                    "$as": "r",
+                    "type": "heading",
+                    "children": ["{{ r.b }}", "{{ r.a }}"],
+                }
+            ],
+        },
+        ok({"type": "container", "children": [{"type": "heading", "children": ["B", "A"]}]}),
+        variables={"rows": {"type": "array", "items": row_decl}},
+        data={"rows": [given_map]},
+    )
+    add(
+        "options-root-map-" + suffix,
+        "Unused option keys do not change rendering",
+        {"type": "heading"},
+        ok({"type": "heading"}),
+        options={"screenFields": TEXT, **given_map},
+    )
+    add(
+        "data-depth-map-" + suffix,
+        "Data depth errors use Screens map order",
+        {"type": "heading"},
+        {"errors": [{"path": "/12/deep", "code": "DATA_TOO_DEEP"}]},
+        data={key: {"deep": {}} for key in given_map},
+        options={"limits": {"depth": 2}},
+        fn="validateData",
+    )
+    envelope = {**template({"type": "heading"}), "editor": {key: {"deep": {}} for key in given_map}}
+    add(
+        "editor-depth-map-" + suffix,
+        "Editor depth errors use Screens map order",
+        None,
+        {"issues": [{"code": "TEMPLATE_TOO_DEEP", "path": "/editor/12/deep"}]},
+        envelope=envelope,
+        options={"limits": {"depth": 3}},
+        fn="inspect",
+    )
+
+add(
+    "numeric-key-boundaries",
+    "Only canonical array indexes sort numerically",
+    {
+        "type": "heading",
+        "props": {
+            "b": "B",
+            "4294967294": "last-index",
+            "0": "zero",
+            "10": "ten",
+            "9": "nine",
+            "01": "leading",
+            "-1": "negative",
+            "4294967295": "outside",
+            "1.5": "fraction",
+            "a": "A",
+        },
+    },
+    ok(
+        {
+            "type": "heading",
+            "props": {
+                "0": "zero",
+                "9": "nine",
+                "10": "ten",
+                "4294967294": "last-index",
+                "b": "B",
+                "01": "leading",
+                "-1": "negative",
+                "4294967295": "outside",
+                "1.5": "fraction",
+                "a": "A",
+            },
+        }
+    ),
+)
+for location, document, pointer_path in [
+    ("root", {"0": "zero", "1": "one"}, "/document"),
+    ("props", {"type": "heading", "props": {"0": "zero", "1": "one"}}, "/document/props"),
+    (
+        "nested",
+        {"type": "heading", "props": {"record": {"1": "one", "0": "zero"}}},
+        "/document/props/record",
+    ),
+]:
+    add(
+        "numeric-object-" + location,
+        "Contiguous object keys cannot silently become a list",
+        document,
+        error("TEMPLATE_OBJECT_KEYS", pointer_path),
+    )
+    add(
+        "numeric-object-inspect-" + location,
+        "Inspect reports the object-kind refusal",
+        document,
+        {"issues": [{"code": "TEMPLATE_OBJECT_KEYS", "path": pointer_path}]},
+        fn="inspect",
+    )
+value_case(
+    "bound-numeric-object",
+    "A bound numeric object is not written as a list",
+    {"type": "object", "properties": {}},
+    {"item": {"0": "zero", "1": "one"}},
+    error("TEMPLATE_OBJECT_KEYS", "/document/props/rows/0/0"),
+)
+for name, value in [("object", {}), ("list", [])]:
+    for nested in (False, True):
+        props = {"record": value} if nested else value
+        add(
+            f"empty-{name}-{'nested' if nested else 'props'}",
+            "Empty JSON kinds are preserved",
+            {"type": "heading", "props": props},
+            ok({"type": "heading", "props": props}),
+            data={"unused": "present"},
+        )
+    declaration = (
+        {"type": "object", "properties": {}}
+        if name == "object"
+        else {"type": "array", "items": {"type": "string"}}
+    )
+    add(
+        "bound-empty-" + name,
+        "Bound empty values keep their declared kind",
+        {"type": "heading"},
+        {"errors": []},
+        variables={"item": declaration},
+        data={"item": value},
+        fn="validateData",
+    )
+    other = [] if name == "object" else {}
+    add(
+        "bound-empty-wrong-" + name,
+        "An empty value of the other kind is refused",
+        {"type": "heading"},
+        {"errors": [{"path": "/item", "code": "DATA_TYPE"}]},
+        variables={"item": declaration},
+        data={"item": other},
+        fn="validateData",
+    )
+    joined = (
+        ok({"type": "heading", "children": [""]})
+        if name == "list"
+        else error("FILTER_INPUT", "/document/children/0")
+    )
+    for source in ("default", "example"):
+        add(
+            f"empty-{name}-{source}",
+            "Defaults and examples preserve the input kind",
+            {"type": "heading", "children": ["{{ item | join }}"]},
+            joined,
+            variables={"item": {**declaration, source: value}},
+            fn="preview" if source == "example" else "render",
+        )
+        add(
+            f"empty-{name}-{source}-wrong-kind",
+            "A default or example must have the declared JSON kind",
+            {"type": "heading"},
+            {"issues": [{"code": "DECL_INVALID", "path": "/variables/item/" + source}]},
+            variables={"item": {**declaration, source: other}},
+            fn="inspect",
+        )
+add(
+    "bound-root-empty-object",
+    "An empty bound root is an object",
+    {"type": "heading"},
+    {"errors": []},
+    data={},
+    fn="validateData",
+)
+add(
+    "bound-root-empty-list",
+    "A list cannot stand in for the bound root object",
+    {"type": "heading"},
+    {"errors": [{"path": "", "code": "DATA_TYPE"}]},
+    data=[],
+    fn="validateData",
+)
+add("empty-root-object", "An empty schema root remains an object", {}, ok({}))
+add(
+    "literal-numeric-list",
+    "An actual list retains its list identity",
+    {"type": "heading", "props": {"record": ["zero", "one"]}},
+    ok({"type": "heading", "props": {"record": ["zero", "one"]}}),
+)
+add(
+    "unwritten-numeric-object",
+    "Unused bound objects are not output objects",
+    {"type": "heading"},
+    ok({"type": "heading"}),
+    variables={"item": {"type": "object", "properties": {}}},
+    data={"item": {"0": "zero", "1": "one"}},
 )
 
 for row in CASES:
