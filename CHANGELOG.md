@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-28
+
 ### Added
 
 - Eight `shared/money-minor-units` rows for UGX, ISK, HUF and TWD, from the special
