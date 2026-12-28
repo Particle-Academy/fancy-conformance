@@ -1,0 +1,20 @@
+[
+  "0001-summary-accepted",
+  "0002-summary-plain",
+  "0003-acceptedblocks-beside-text",
+  "0004-readblocks-beside-text",
+  "0005-acceptedblocks-alone",
+  "0006-readblocks-alone",
+  "0007-acceptedblocks-paragraph-mark",
+  "0008-readblocks-paragraph-mark",
+  "0009-acceptedblocks-nested-containers",
+  "0010-readblocks-nested-containers",
+  "0011-acceptedblocks-move-source",
+  "0012-readblocks-move-source",
+  "0013-reader-nested-deletion",
+  "0014-reader-hidden-bookmark",
+  "0015-reader-header",
+  "0016-reader-footnote",
+  "0017-reader-text-box",
+  "0018-reader-deleted-drawing"
+]

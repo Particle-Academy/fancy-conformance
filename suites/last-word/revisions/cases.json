@@ -1,0 +1,844 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "last-word/revisions",
+  "cases": [
+    {
+      "id": "0001-summary-accepted",
+      "title": "Blocks and words describe one accepted view",
+      "since": "0.73.0",
+      "fn": "summary",
+      "input": {
+        "doc": {
+          "title": "Changes",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "one "
+                }
+              ],
+              "revision": {
+                "delete": {
+                  "id": "r1",
+                  "author": "A"
+                }
+              }
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "two"
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 1,
+              "runs": [
+                {
+                  "text": "three"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "blocks": 2,
+        "types": [
+          [
+            "paragraph",
+            1
+          ],
+          [
+            "heading",
+            1
+          ]
+        ],
+        "words": 4,
+        "pending": {
+          "total": 1,
+          "insertions": 0,
+          "deletions": 1,
+          "moves": 0,
+          "formatChanges": 0
+        }
+      },
+      "notes": "Deleting the first paragraph mark joins one and two; the title supplies the fourth word. The pending change still has its own line."
+    },
+    {
+      "id": "0002-summary-plain",
+      "title": "A plain document keeps all blocks",
+      "since": "0.73.0",
+      "fn": "summary",
+      "input": {
+        "doc": {
+          "title": "Changes",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "one "
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "two"
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 1,
+              "runs": [
+                {
+                  "text": "three"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "blocks": 3,
+        "types": [
+          [
+            "paragraph",
+            2
+          ],
+          [
+            "heading",
+            1
+          ]
+        ],
+        "words": 4,
+        "pending": null
+      },
+      "notes": "Control: no revision means no join and no pending-change line."
+    },
+    {
+      "id": "0003-acceptedblocks-beside-text",
+      "title": "deletion beside live text through acceptedBlocks",
+      "since": "0.73.0",
+      "fn": "acceptedBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "before "
+                },
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                },
+                {
+                  "text": " after"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "before "
+            },
+            {
+              "text": "",
+              "bookmark": "anchor"
+            },
+            {
+              "text": " after"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0004-readblocks-beside-text",
+      "title": "deletion beside live text through readBlocks",
+      "since": "0.73.0",
+      "fn": "readBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "before "
+                },
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                },
+                {
+                  "text": " after"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "before "
+            },
+            {
+              "text": "",
+              "bookmark": "anchor"
+            },
+            {
+              "text": " after"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0005-acceptedblocks-alone",
+      "title": "deletion alone through acceptedBlocks",
+      "since": "0.73.0",
+      "fn": "acceptedBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "",
+              "bookmark": "anchor"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0006-readblocks-alone",
+      "title": "deletion alone through readBlocks",
+      "since": "0.73.0",
+      "fn": "readBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "",
+              "bookmark": "anchor"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0007-acceptedblocks-paragraph-mark",
+      "title": "deleted paragraph mark joins its bookmark through acceptedBlocks",
+      "since": "0.73.0",
+      "fn": "acceptedBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                }
+              ],
+              "revision": {
+                "delete": {
+                  "id": "r2",
+                  "author": "A"
+                }
+              }
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "after"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "",
+              "bookmark": "anchor"
+            },
+            {
+              "text": "after"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0008-readblocks-paragraph-mark",
+      "title": "deleted paragraph mark joins its bookmark through readBlocks",
+      "since": "0.73.0",
+      "fn": "readBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "delete": {
+                      "id": "r1",
+                      "author": "A"
+                    }
+                  }
+                }
+              ],
+              "revision": {
+                "delete": {
+                  "id": "r2",
+                  "author": "A"
+                }
+              }
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "after"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "",
+              "bookmark": "anchor"
+            },
+            {
+              "text": "after"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0009-acceptedblocks-nested-containers",
+      "title": "nested quote table list deletion through acceptedBlocks",
+      "since": "0.73.0",
+      "fn": "acceptedBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "quote",
+              "blocks": [
+                {
+                  "type": "table",
+                  "rows": [
+                    {
+                      "cells": [
+                        {
+                          "blocks": [
+                            {
+                              "type": "list",
+                              "items": [
+                                {
+                                  "runs": [
+                                    {
+                                      "text": "gone",
+                                      "bookmark": "anchor",
+                                      "bold": true,
+                                      "revision": {
+                                        "delete": {
+                                          "id": "r1",
+                                          "author": "A"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "quote",
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "blocks": [
+                        {
+                          "type": "list",
+                          "items": [
+                            {
+                              "runs": [
+                                {
+                                  "text": "",
+                                  "bookmark": "anchor"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0010-readblocks-nested-containers",
+      "title": "nested quote table list deletion through readBlocks",
+      "since": "0.73.0",
+      "fn": "readBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "quote",
+              "blocks": [
+                {
+                  "type": "table",
+                  "rows": [
+                    {
+                      "cells": [
+                        {
+                          "blocks": [
+                            {
+                              "type": "list",
+                              "items": [
+                                {
+                                  "runs": [
+                                    {
+                                      "text": "gone",
+                                      "bookmark": "anchor",
+                                      "bold": true,
+                                      "revision": {
+                                        "delete": {
+                                          "id": "r1",
+                                          "author": "A"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "quote",
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "blocks": [
+                        {
+                          "type": "list",
+                          "items": [
+                            {
+                              "runs": [
+                                {
+                                  "text": "",
+                                  "bookmark": "anchor"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0011-acceptedblocks-move-source",
+      "title": "moved source retains its point through acceptedBlocks",
+      "since": "0.73.0",
+      "fn": "acceptedBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "before "
+                },
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "moveFrom": {
+                      "id": "r1",
+                      "author": "A",
+                      "name": "m1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "revision": {
+                    "moveTo": {
+                      "id": "r2",
+                      "author": "A",
+                      "name": "m1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "before "
+            },
+            {
+              "text": "",
+              "bookmark": "anchor"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "gone"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0012-readblocks-move-source",
+      "title": "moved source retains its point through readBlocks",
+      "since": "0.73.0",
+      "fn": "readBlocks",
+      "input": {
+        "doc": {
+          "blocks": [
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "before "
+                },
+                {
+                  "text": "gone",
+                  "bookmark": "anchor",
+                  "bold": true,
+                  "revision": {
+                    "moveFrom": {
+                      "id": "r1",
+                      "author": "A",
+                      "name": "m1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "runs": [
+                {
+                  "text": "gone",
+                  "revision": {
+                    "moveTo": {
+                      "id": "r2",
+                      "author": "A",
+                      "name": "m1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": [
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "before "
+            },
+            {
+              "text": "",
+              "bookmark": "anchor"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "runs": [
+            {
+              "text": "gone"
+            }
+          ]
+        }
+      ],
+      "notes": "The removed text becomes exactly one empty point at its original position. Other run attributes are gone; surviving text and nesting stay intact."
+    },
+    {
+      "id": "0013-reader-nested-deletion",
+      "title": "nested deletions preserve marker order",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0013-nested-deletion.docx",
+          "sha256": "fa509ba5c2e538767a0559c31bdf5a89c74d26f6ffcae875a5e37420317320a0"
+        }
+      },
+      "expected": {
+        "bookmarks": [
+          {
+            "text": "",
+            "bookmark": "anchor"
+          }
+        ],
+        "text": "before after"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    },
+    {
+      "id": "0014-reader-hidden-bookmark",
+      "title": "hidden bookmark cannot close a user range",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0014-hidden-bookmark.docx",
+          "sha256": "3b35e019359dcc7aa1488cc9e4fe40e4240959f83f9a263ea6d9f7cde0a49587"
+        }
+      },
+      "expected": {
+        "bookmarks": [
+          {
+            "text": "beforeafter",
+            "bookmark": "anchor"
+          }
+        ],
+        "text": "beforeafter"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    },
+    {
+      "id": "0015-reader-header",
+      "title": "header bookmarks remain excluded",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0015-header.docx",
+          "sha256": "061f754b5effda6c7f15bf4562abb2ef0fba2bfbcfe08c506892df091ba8bf2c"
+        }
+      },
+      "expected": {
+        "bookmarks": [],
+        "text": "bodyvisible"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    },
+    {
+      "id": "0016-reader-footnote",
+      "title": "footnote bookmarks remain excluded",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0016-footnote.docx",
+          "sha256": "5dfb01cb78eb3edef02f6a06a2090a05801954e235af38c8fbafc507409a8884"
+        }
+      },
+      "expected": {
+        "bookmarks": [],
+        "text": "bodyvisible"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    },
+    {
+      "id": "0017-reader-text-box",
+      "title": "text box bookmarks remain excluded",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0017-text-box.docx",
+          "sha256": "a61de45651be720092dcf19dcc9d6cf84afd2873f5040e406be445abb0168065"
+        }
+      },
+      "expected": {
+        "bookmarks": [],
+        "text": "visible"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    },
+    {
+      "id": "0018-reader-deleted-drawing",
+      "title": "deleted run does not leak nested text box bookmarks",
+      "since": "0.73.0",
+      "fn": "readMarkers",
+      "input": {
+        "file": {
+          "file": "fixtures/0018-deleted-drawing.docx",
+          "sha256": "a6020742d7496c187f1e14ec52dfe817c73499f53fee749007932c4fce1f2d71"
+        }
+      },
+      "expected": {
+        "bookmarks": [],
+        "text": "visible"
+      },
+      "notes": "Observe every text-bearing object and complete bookmarked run in the parsed document, including bands, notes and shapes. Visible region text proves that the region was read; no removed text is present."
+    }
+  ]
+}

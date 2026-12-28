@@ -10,6 +10,17 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Eighteen authored `last-word/revisions` rows for semantic accepted-summary
+  counts, exact bookmark points after deletion/move acceptance, and default
+  reads of nested deletions, hidden bookmarks, bands, footnotes and text boxes.
+  Expected answers are hand-written from the contract. Repository adapters and
+  CI run the real PHP, JavaScript and Python engines; the two old port commits
+  must fail exactly the twelve bug rows while retaining six passing controls.
+  **What to do:** add the suite to each LastWord consumer's conformance gate
+  when moving to the fixture release that includes it. No runtime change here.
+
 ## [0.72.0] - 2026-12-26
 
 ### Added

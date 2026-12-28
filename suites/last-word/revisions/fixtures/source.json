@@ -1,0 +1,38 @@
+[
+  {
+    "name": "0013-nested-deletion.docx",
+    "body": "<w:p><w:r><w:t>before </w:t></w:r><w:del w:id=\"11\" w:author=\"A\"><w:smartTag><w:del w:id=\"11\" w:author=\"A\"><w:bookmarkStart w:id=\"1\" w:name=\"anchor\"/><w:r><w:delText>gone</w:delText></w:r><w:bookmarkEnd w:id=\"1\"/></w:del></w:smartTag><w:r><w:delText>also gone</w:delText></w:r></w:del><w:r><w:t>after</w:t></w:r></w:p>",
+    "parts": {}
+  },
+  {
+    "name": "0014-hidden-bookmark.docx",
+    "body": "<w:p><w:bookmarkStart w:id=\"1\" w:name=\"anchor\"/><w:r><w:t>before</w:t></w:r><w:del w:id=\"11\" w:author=\"A\"><w:bookmarkStart w:id=\"2\" w:name=\"_GoBack\"/><w:r><w:delText>gone</w:delText></w:r><w:bookmarkEnd w:id=\"2\"/></w:del><w:r><w:t>after</w:t></w:r><w:bookmarkEnd w:id=\"1\"/></w:p>",
+    "parts": {}
+  },
+  {
+    "name": "0015-header.docx",
+    "body": "<w:p><w:r><w:t>body</w:t></w:r></w:p><w:sectPr><w:headerReference w:type=\"default\" r:id=\"part1\"/></w:sectPr>",
+    "parts": {
+      "word/_rels/document.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"part1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/header\" Target=\"header1.xml\"/></Relationships>",
+      "word/header1.xml": "<w:hdr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:p><w:del w:id=\"11\" w:author=\"A\"><w:bookmarkStart w:id=\"1\" w:name=\"outside_body\"/><w:r><w:delText>gone</w:delText></w:r><w:bookmarkEnd w:id=\"1\"/></w:del><w:r><w:t>visible</w:t></w:r></w:p></w:hdr>"
+    }
+  },
+  {
+    "name": "0016-footnote.docx",
+    "body": "<w:p><w:r><w:t>body</w:t></w:r><w:r><w:footnoteReference w:id=\"1\"/></w:r></w:p>",
+    "parts": {
+      "word/_rels/document.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"part1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" Target=\"footnotes.xml\"/></Relationships>",
+      "word/footnotes.xml": "<w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:footnote w:id=\"1\"><w:p><w:del w:id=\"11\" w:author=\"A\"><w:bookmarkStart w:id=\"1\" w:name=\"outside_body\"/><w:r><w:delText>gone</w:delText></w:r><w:bookmarkEnd w:id=\"1\"/></w:del><w:r><w:t>visible</w:t></w:r></w:p></w:footnote></w:footnotes>"
+    }
+  },
+  {
+    "name": "0017-text-box.docx",
+    "body": "<w:p><w:r><w:pict><v:rect xmlns:v=\"urn:schemas-microsoft-com:vml\" style=\"width:100pt;height:40pt\"><v:textbox><w:txbxContent><w:p><w:del w:id=\"11\" w:author=\"A\"><w:bookmarkStart w:id=\"1\" w:name=\"outside_body\"/><w:r><w:delText>gone</w:delText></w:r><w:bookmarkEnd w:id=\"1\"/></w:del><w:r><w:t>visible</w:t></w:r></w:p></w:txbxContent></v:textbox></v:rect></w:pict></w:r></w:p>",
+    "parts": {}
+  },
+  {
+    "name": "0018-deleted-drawing.docx",
+    "body": "<w:p><w:del w:id=\"11\" w:author=\"A\"><w:r><w:pict><v:rect xmlns:v=\"urn:schemas-microsoft-com:vml\" style=\"width:100pt;height:40pt\"><v:textbox><w:txbxContent><w:p><w:bookmarkStart w:id=\"2\" w:name=\"leaked\"/><w:r><w:t>gone</w:t></w:r><w:bookmarkEnd w:id=\"2\"/></w:p></w:txbxContent></v:textbox></v:rect></w:pict></w:r></w:del><w:r><w:t>visible</w:t></w:r></w:p>",
+    "parts": {}
+  }
+]

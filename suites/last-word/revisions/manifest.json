@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "last-word/revisions",
+  "title": "Accepted document summaries and bookmarks retained at removed text",
+  "since": "0.73.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Blocks and words describe the accepted view, while pending changes remain separate. Accepting deleted or moved-away text retains its bookmark at the original position as an empty point. Hidden and non-body bookmarks remain excluded.",
+    "reference": "authored",
+    "referenceNote": "Fancy Dev Kit maintainers hand-wrote the expected values from the approved 2026-12-28 LastWord revision contract and PHP 0.23.1 documented fixes. No expected answer is captured or generated from an implementation. The DOCX inputs are deterministic ZIPs of the authored XML in fixtures/source.json.",
+    "functions": {
+      "summary": "Call describe(input.doc), then extract blocks (integer), types (ordered [type,count] pairs), words (integer), and pending (null when its line is absent, otherwise {total,insertions,deletions,moves,formatChanges}). Recognize PHP/Python Block types and JS Kinds; never recompute counts from the input model.",
+      "acceptedBlocks": "Accept every tracked change through the runtime's revision API and return the exact resulting body block list, filtering only PHP's null placeholders for joined blocks.",
+      "readBlocks": "Write input.doc with the runtime, read those bytes with default options, and return the exact body block list. No preservation option or repair is applied.",
+      "readMarkers": "Read the referenced DOCX with default options. Visit an object before its children, arrays in their existing order, and object keys in sorted order (model keys here are ASCII), including bands, notes and shapes. For each object with a string text, append that text; for each object with a string bookmark, retain the complete object in bookmarks. Also append string left/center/right values of a page band, which is the public one-line band representation. Return {bookmarks,text}, concatenating text without added separators. Do not restrict the bookmark search to the body: the exclusion cases must catch a leaked non-body bookmark."
+    },
+    "implementations": [
+      {"language":"php","package":"particle-academy/last-word","symbol":"LastWord\\Agent and LastWord\\Schema\\Revisions"},
+      {"language":"node","package":"@particle-academy/last-word","symbol":"Agent and Revisions"},
+      {"language":"python","package":"fancy-last-word","symbol":"last_word and last_word.schema.revisions"}
+    ]
+  },
+  "notes": [
+    "There are 18 required rows, with no skips. The adapter inventory is pinned separately so deleting a row fails before any verdict.",
+    "The suite uses real engines, not a duplicate Word parser. Its CI runs all rows on pinned PHP/JS/Python source, and requires the old JS a7b60cf and Python 52b2271 to fail the exact 12 bug rows. No synthetic probe claims to implement the full document engine.",
+    "Summary labels outside the semantic fields remain each runtime's public API. Raw DOCX observations deliberately ignore unrelated geometry and packaging metadata, while retaining complete bookmarked runs and visible text from every region."
+  ]
+}

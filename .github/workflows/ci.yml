@@ -205,6 +205,62 @@ jobs:
         working-directory: rust
         run: cargo test
 
+  last-word-revisions:
+    needs: allowlist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          extensions: mbstring, zip, dom
+        env:
+          update: true
+      - name: Floor PHP at the PHP2Shell-patched release (CVE-2026-109618/109619)
+        run: php -r '$v=$argv[1]??PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION.".".PHP_RELEASE_VERSION; $f=["8.5"=>"8.5.12","8.4"=>"8.4.27","8.3"=>"8.3.36","8.2"=>"8.2.35"][implode(".",array_slice(explode(".",$v),0,2))]??(version_compare($v,"8.6",">=")?"8.6":"8.2.35"); if(version_compare($v,$f,"<")){echo "::error::PHP $v is below the PHP2Shell floor $f".PHP_EOL;exit(1);} echo "PHP $v >= PHP2Shell floor $f".PHP_EOL;'
+      - uses: actions/checkout@v7
+        with:
+          repository: Particle-Academy/last-word
+          ref: a449f9ade8f5227283b63bca3caab1508b24b109
+          path: .last-word/php
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Particle-Academy/last-word-js
+          ref: c0c7866fc4a0cf7132f49a810e8c44138971c709
+          path: .last-word/node
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Particle-Academy/last-word-py
+          ref: 9b44ad95d65c2f2e7b056c1c0963a9706e735a76
+          path: .last-word/python
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Particle-Academy/last-word-js
+          ref: a7b60cf020df5f994e793332d45f0f1b088b1107
+          path: .last-word/node-old
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Particle-Academy/last-word-py
+          ref: 52b2271ef78068c7ccc3158bc38ba9ebd70e7666
+          path: .last-word/python-old
+          persist-credentials: false
+      - name: Install the existing conformance tooling
+        # Like the existing Node job: this fixture repository does not track a lockfile.
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+      - name: Current engines pass and old ports fail the exact bug rows
+        run: node scripts/check-last-word-revisions.mjs .last-word/php .last-word/node .last-word/python .last-word/node-old .last-word/python-old
+
   cross-language:
     runs-on: ubuntu-latest
     needs: [node, php, python, rust]
