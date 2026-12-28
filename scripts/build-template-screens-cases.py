@@ -123,7 +123,7 @@ value_case("default-zero", "A present real zero is still a number", {"type": "nu
            ok({"type": "table", "props": {"rows": [[0]]}}), token='{{ item | default:"-" }}')
 value_case("null-not-missing", "Null is a data error even with a default", {"type": "number"}, {"item": None},
            error("DATA_TYPE", "/item"), token='{{ item | default:"-" }}')
-for value, slug in [(9007199254740992, "unsafe-positive"), (-9007199254740992, "unsafe-negative")]:
+for value, slug in [(9007199254740992.0, "unsafe-positive"), (-9007199254740992.0, "unsafe-negative")]:
     value_case(slug, "An unsafe numeric value must be sent as a string", {"type": "number"}, {"item": value},
                error("VALUE_UNSAFE_NUMBER", "/document/props/rows/0/0"))
 value_case("large-string", "A large integer string stays exactly a string", {"type": "string"},
@@ -133,7 +133,7 @@ for value, declaration, slug in [([1], {"type": "array", "items": {"type": "numb
     value_case(f"value-refuses-{slug}", f"Value cannot inject a {slug}", declaration, {"item": value},
                error("TEMPLATE_NOT_SCALAR", "/document/props/rows/0/0"))
 add("unsafe-literal-number", "The new encoding also refuses an unsafe literal number",
-    {"type": "table", "props": {"rows": [[9007199254740992]]}},
+    {"type": "table", "props": {"rows": [[9007199254740992.0]]}},
     error("VALUE_UNSAFE_NUMBER", "/document/props/rows/0/0"), fields=VALUE)
 
 add("category-axis", "Categories stay strings and a real zero differs from a missing value",
@@ -268,6 +268,88 @@ add("iteration-bound", "A screen splice shares the existing iteration counter",
 add("output-bound", "A listed value cannot bypass the output-byte limit", HEADING,
     error("RENDER_TOO_LARGE", ""), variables=NAME, data={"name": "abcdef"},
     options={"screenFields": TEXT, "limits": {"outputBytes": 1}}, tags=("bounds",))
+
+# Review additions append ids; the first published draft's 112 ids never move.
+for component in ("0", "12"):
+    add("numeric-component-"+component, "All-digit component names refuse identically in every language",
+        HEADING, error("OPTION_FIELDS", "/screenFields"), fields={component: []})
+for component in ("constructor", "toString", "__proto__"):
+    add("own-keys-"+component.lower().replace("_", ""), "An unlisted prototype-looking type has no list",
+        {"type": component, "children": ["{{ name }}"]}, error("TOKEN_FORBIDDEN_FIELD", "/document/children/0"),
+        variables=NAME, fields={})
+add("listed-constructor", "An explicitly listed constructor component is an ordinary component",
+    {"type": "constructor", "children": ["{{ name }}"]}, ok({"type": "constructor", "children": ["Ada"]}),
+    variables=NAME, data={"name": "Ada"}, fields={"constructor": TEXT["heading"]})
+legacy=template({"blocks": [{"type": "paragraph", "runs": [{"text": "{{ name }}"}]}]},NAME)
+legacy["writer"]="last-word"
+add("other-writer-ignores-options", "Other writers ignore even malformed screenFields", {},
+    ok({"blocks": [{"type": "paragraph", "runs": [{"text": "Ada"}]}]}), data={"name": "Ada"},
+    options={"screenFields": "bad"}, envelope=legacy)
+for rules,slug in [([],"list"),({},"object")]:
+    add("empty-rules-"+slug, "An empty rule container authorizes no fields", HEADING,
+        error("TOKEN_FORBIDDEN_FIELD", "/document/children/0"), variables=NAME, fields={"heading":rules})
+for document,slug in [({"children":["{{ name }}"]},"missing"),({"type":7,"children":["{{ name }}"]},"number")]:
+    add("node-type-"+slug, "A node without a string type has no list", document,
+        error("TOKEN_FORBIDDEN_FIELD", "/document/children/0"), variables=NAME)
+for encodings,expected,slug in [(["text","value"],"7","text-first"),(["value","text"],7,"value-first")]:
+    add("first-match-"+slug, "Field list order chooses the first matching encoding",
+        {"type":"table","props":{"rows":[["{{ item }}"]]}},ok({"type":"table","props":{"rows":[[expected]]}}),
+        variables={"item":{"type":"number"}},data={"item":7},
+        fields={"table":[{"path":"props.rows.*.*","encode":encoding} for encoding in encodings]})
+add("id-data-column", "A data column id is not a schema node id",
+    {"type":"table","props":{"rows":[{"id":"{{ row.id }}"}]}},ok({"type":"table","props":{"rows":[{"id":7}]}}),
+    variables={"row":{"type":"object","properties":{"id":{"type":"integer"}}}},data={"row":{"id":7}},fields=VALUE)
+add("series-type-data", "A listed chart series type is props data",
+    {"type":"echart","props":{"option":{"series":[{"type":"{{ kind }}","data":[1]}]}}},
+    ok({"type":"echart","props":{"option":{"series":[{"type":"bar","data":[1]}]}}}),
+    variables={"kind":{"type":"string"}},data={"kind":"bar"},
+    fields={"echart":[{"path":"props.option.series.*.type","encode":"value"}]})
+add("repeated-props-id", "A repeated props object can keep its literal data id",
+    {"type":"table","props":{"rows":[{"$each":"names","id":"literal","value":"{{ item }}"}]}},
+    ok({"type":"table","props":{"rows":[{"id":"literal","value":"A"},{"id":"literal","value":"B"}]}}),
+    variables=STRINGS,data={"names":["A","B"]},fields=VALUE)
+for fields,slug in [(None,"no-map"),(TEXT,"unlisted-component")]:
+    add("unsafe-"+slug, "An unsafe field is still specifically unsafe without any field permission",
+        {"type":"other","props":{"href":"{{ name }}"}},error("TOKEN_UNSAFE_FIELD","/document/props/href"),
+        variables=NAME,fields=fields)
+add("inspect-ordered-issues", "Inspect orders forbidden, unsafe and duplicate-id issues by the document",
+    {"type":"panel","props":{"unknown":"{{ name }}","href":"{{ name }}"},"children":[
+        {"$each":"names","type":"heading","id":"same"}]},
+    {"issues":[{"code":"TOKEN_FORBIDDEN_FIELD","path":"/document/props/unknown"},
+               {"code":"TOKEN_UNSAFE_FIELD","path":"/document/props/href"},
+               {"code":"DIRECTIVE_DUPLICATE_ID","path":"/document/children/0/id"}]},
+    variables=NAME|STRINGS,fields=None,fn="inspect")
+for operation in ("inspect","validateData","preview"):
+    add("bad-options-"+operation.lower(), "Every API reads invalid host lists before proceeding",
+        {"type":"heading"},error("OPTION_FIELDS","/screenFields/heading/0/path"),fn=operation,
+        fields={"heading":[{"path":"props.href","encode":"text"}]})
+add("option-list-order", "The first bad rule in list order is reported", {"type":"heading"},
+    error("OPTION_FIELDS","/screenFields/heading/0/path"),
+    fields={"heading":[{"path":"props.href","encode":"text"},{"path":"props.value","encode":"html"}]})
+add("option-map-order", "The app's map order is preserved instead of sorting its component names", {"type":"heading"},
+    error("OPTION_FIELDS","/screenFields/z/0/encode"),
+    fields={"z":[{"path":"props.value","encode":"html"}],"a":[{"path":"","encode":"text"}]})
+value_case("float-one", "An integral float remains a JSON number", {"type":"number"}, {"item":1.0},
+           ok({"type":"table","props":{"rows":[[1.0]]}}))
+value_case("large-exponent", "A huge finite float is an unsafe numeric value", {"type":"number"}, {"item":1e300},
+           error("VALUE_UNSAFE_NUMBER","/document/props/rows/0/0"))
+add("large-literal-exponent", "A huge literal float is refused in a value field",
+    {"type":"table","props":{"rows":[[1e300]]}},error("VALUE_UNSAFE_NUMBER","/document/props/rows/0/0"),fields=VALUE)
+value_case("value-whitespace", "Whitespace around a token is preserved as surrounding text", {"type":"number"}, {"item":7},
+           ok({"type":"table","props":{"rows":[[" 7 "]]}}),token=" {{ item }} ")
+add("component-named-link", "Refused keys do not forbid a component type called link",
+    {"type":"panel","children":[{"type":"link","children":["{{ name }}"]}]},
+    ok({"type":"panel","children":[{"type":"link","children":["Ada"]}]}),
+    variables=NAME,data={"name":"Ada"},fields={"link":[{"path":"children.*","encode":"text"}]})
+
+value_case("negative-zero-data", "The value encoding canonicalizes negative zero from data", {"type":"number"}, {"item":-0.0},
+           ok({"type":"table","props":{"rows":[[0]]}}))
+add("negative-zero-literal", "A literal negative zero in a value-listed field is positive zero",
+    {"type":"table","props":{"rows":[[-0.0]]}},ok({"type":"table","props":{"rows":[[0]]}}),fields=VALUE)
+
+for row in CASES:
+    if row['id'].endswith(('unsafe-positive','unsafe-negative','unsafe-literal-number')):
+        row['notes'] += ' The exact 2^53 input is intentionally a .0 double literal: the global fixture guard refuses unsafe integer lexemes. Do not rewrite it as an integer. Native PHP/Python controls also exercise their real integer type.'
 
 suite=ROOT/"suites/template/screens"
 suite.mkdir(parents=True,exist_ok=True)

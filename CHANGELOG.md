@@ -12,7 +12,7 @@ promising otherwise until 1.0.
 
 ### Added
 
-- 112 authored `template/screens` rows for app-owned field lists, node scoping,
+- 143 authored `template/screens` rows for app-owned field lists, node scoping,
   typed chart values, unsafe paths and repeated schema ids. Expected values
   come from fancy-template's approved contract, before its three implementations.
 
