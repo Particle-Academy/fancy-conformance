@@ -1321,6 +1321,47 @@ add(
     data={"item": {"0": "zero", "1": "one"}},
 )
 
+for member in ("document", "variables", "editor"):
+    envelope = template({"type": "heading"})
+    envelope[member] = []
+    add(
+        "list-is-not-" + member,
+        "An empty list cannot stand in for an envelope object",
+        None,
+        {"issues": [{"code": "TEMPLATE_SHAPE", "path": "/" + member}]},
+        envelope=envelope,
+        fn="inspect",
+    )
+add(
+    "list-is-not-properties",
+    "Declaration properties require an object",
+    {"type": "heading"},
+    {"issues": [{"code": "DECL_INVALID", "path": "/variables/row/properties"}]},
+    variables={"row": {"type": "object", "properties": []}},
+    fn="inspect",
+)
+add(
+    "list-is-not-rule",
+    "An empty rule list is not a rule object",
+    {"type": "heading"},
+    error("OPTION_FIELDS", "/screenFields/heading/0"),
+    fields={"heading": [[]]},
+)
+add(
+    "empty-rule-object",
+    "An empty rule object is missing its path",
+    {"type": "heading"},
+    error("OPTION_FIELDS", "/screenFields/heading/0/path"),
+    fields={"heading": [{}]},
+)
+add(
+    "object-is-not-rule-list",
+    "A numeric object cannot stand in for the rule list",
+    {"type": "heading"},
+    error("OPTION_FIELDS", "/screenFields/heading"),
+    fields={"heading": {"0": {"path": "children.*", "encode": "text"}}},
+)
+
 for row in CASES:
     if row["id"].endswith(("unsafe-positive", "unsafe-negative", "unsafe-literal-number")):
         row["notes"] += (

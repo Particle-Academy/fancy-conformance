@@ -10648,6 +10648,275 @@
         }
       },
       "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0217-list-is-not-document",
+      "title": "An empty list cannot stand in for an envelope object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": []
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/document"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0218-list-is-not-variables",
+      "title": "An empty list cannot stand in for an envelope object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": [],
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/variables"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0219-list-is-not-editor",
+      "title": "An empty list cannot stand in for an envelope object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          },
+          "editor": []
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "TEMPLATE_SHAPE",
+            "path": "/editor"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0220-list-is-not-properties",
+      "title": "Declaration properties require an object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "row": {
+              "type": "object",
+              "properties": []
+            }
+          },
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": [
+          {
+            "code": "DECL_INVALID",
+            "path": "/variables/row/properties"
+          }
+        ]
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0221-list-is-not-rule",
+      "title": "An empty rule list is not a rule object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              []
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0222-empty-rule-object",
+      "title": "An empty rule object is missing its path",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {}
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0223-object-is-not-rule-list",
+      "title": "A numeric object cannot stand in for the rule list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": {
+              "0": {
+                "path": "children.*",
+                "encode": "text"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
     }
   ]
 }
