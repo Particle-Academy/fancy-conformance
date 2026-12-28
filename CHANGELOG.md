@@ -10,6 +10,15 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Eight `shared/money-minor-units` rows for UGX, ISK, HUF and TWD, from the special
+  cases on Stripe's currency page: 5 UGX is `500`, not `5`. They use two functions
+  the suite did not have, `currencyExponent` and `toMinorUnitsFor`. The 26 earlier rows
+  are unchanged. **What to do:** if you run this suite, map both functions when you
+  move to this version. A package that treats UGX as zero-decimal fails rows 0027
+  and 0031.
+
 ## [0.73.0] - 2026-12-28
 
 ### Added

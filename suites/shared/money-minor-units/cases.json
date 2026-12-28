@@ -404,6 +404,138 @@
       },
       "expected": 15000000000000,
       "notes": "1.5e13 -- an ordinary invoice in a currency with no minor unit (IDR, VND). Well within a double, and a reminder that 'the numbers are small' is a USD assumption."
+    },
+    {
+      "id": "0027-exponent-ugx",
+      "title": "currencyExponent of UGX is 2",
+      "since": "0.74.0",
+      "tags": [
+        "currencyExponent",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "currencyExponent",
+      "input": {
+        "currency": "UGX"
+      },
+      "expected": 2,
+      "notes": "Stripe's page also lists UGX as zero-decimal, and ISO 4217 gives it 0. Its special case says the API takes two decimals that are always 00, so 0 charges a hundredth of the price. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0028-exponent-isk",
+      "title": "currencyExponent of ISK is 2",
+      "since": "0.74.0",
+      "tags": [
+        "currencyExponent",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "currencyExponent",
+      "input": {
+        "currency": "ISK"
+      },
+      "expected": 2,
+      "notes": "ISO 4217 gives ISK 0. Stripe takes its amounts with two decimals that are always 00. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0029-exponent-huf",
+      "title": "currencyExponent of HUF is 2",
+      "since": "0.74.0",
+      "tags": [
+        "currencyExponent",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "currencyExponent",
+      "input": {
+        "currency": "HUF"
+      },
+      "expected": 2,
+      "notes": "Charged with two decimals. Stripe treats HUF as zero-decimal only for payouts. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0030-exponent-twd",
+      "title": "currencyExponent of TWD is 2",
+      "since": "0.74.0",
+      "tags": [
+        "currencyExponent",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "currencyExponent",
+      "input": {
+        "currency": "TWD"
+      },
+      "expected": 2,
+      "notes": "Charged with two decimals. Stripe treats TWD as zero-decimal only for payouts. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0031-to-minor-for-ugx",
+      "title": "toMinorUnitsFor of '5' UGX is 500",
+      "since": "0.74.0",
+      "tags": [
+        "toMinorUnitsFor",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "toMinorUnitsFor",
+      "input": {
+        "amount": "5",
+        "currency": "UGX"
+      },
+      "expected": 500,
+      "notes": "Stripe's own example. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0032-to-minor-for-isk",
+      "title": "toMinorUnitsFor of '5' ISK is 500",
+      "since": "0.74.0",
+      "tags": [
+        "toMinorUnitsFor",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "toMinorUnitsFor",
+      "input": {
+        "amount": "5",
+        "currency": "ISK"
+      },
+      "expected": 500,
+      "notes": "Stripe's own example. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0033-to-minor-for-huf",
+      "title": "toMinorUnitsFor of '10.45' HUF is 1045",
+      "since": "0.74.0",
+      "tags": [
+        "toMinorUnitsFor",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "toMinorUnitsFor",
+      "input": {
+        "amount": "10.45",
+        "currency": "HUF"
+      },
+      "expected": 1045,
+      "notes": "Stripe's own example. https://docs.stripe.com/currencies#special-cases"
+    },
+    {
+      "id": "0034-to-minor-for-twd",
+      "title": "toMinorUnitsFor of '800.45' TWD is 80045",
+      "since": "0.74.0",
+      "tags": [
+        "toMinorUnitsFor",
+        "exponent",
+        "stripe"
+      ],
+      "fn": "toMinorUnitsFor",
+      "input": {
+        "amount": "800.45",
+        "currency": "TWD"
+      },
+      "expected": 80045,
+      "notes": "Stripe's own example. https://docs.stripe.com/currencies#special-cases"
     }
   ]
 }

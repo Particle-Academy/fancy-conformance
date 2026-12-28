@@ -50,11 +50,12 @@ def add(
     expected: Any,
     tags: list[str],
     notes: str | None = None,
+    since: str = "0.4.0",
 ) -> None:
     row: dict[str, Any] = {
         "id": case_id,
         "title": title,
-        "since": "0.4.0",
+        "since": since,
         "tags": tags,
         "fn": fn,
         "input": inp,
@@ -313,6 +314,64 @@ add(
     "1.5e13 -- an ordinary invoice in a currency with no minor unit (IDR, VND). Well within a "
     "double, and a reminder that 'the numbers are small' is a USD assumption.",
 )
+
+# -- Currencies Stripe treats specially ------------------------------------
+#
+# Authored from https://docs.stripe.com/currencies#special-cases, not computed:
+# the reference implementation had UGX wrong, so its answer was the bug.
+
+SPECIAL = "https://docs.stripe.com/currencies#special-cases"
+
+for number, currency, reason in (
+    (
+        "0027",
+        "UGX",
+        "Stripe's page also lists UGX as zero-decimal, and ISO 4217 gives it 0. Its special case "
+        "says the API takes two decimals that are always 00, so 0 charges a hundredth of the price.",
+    ),
+    (
+        "0028",
+        "ISK",
+        "ISO 4217 gives ISK 0. Stripe takes its amounts with two decimals that are always 00.",
+    ),
+    (
+        "0029",
+        "HUF",
+        "Charged with two decimals. Stripe treats HUF as zero-decimal only for payouts.",
+    ),
+    (
+        "0030",
+        "TWD",
+        "Charged with two decimals. Stripe treats TWD as zero-decimal only for payouts.",
+    ),
+):
+    add(
+        f"{number}-exponent-{currency.lower()}",
+        f"currencyExponent of {currency} is 2",
+        "currencyExponent",
+        {"currency": currency},
+        2,
+        ["currencyExponent", "exponent", "stripe"],
+        f"{reason} {SPECIAL}",
+        since="0.74.0",
+    )
+
+for number, currency, amount, minor in (
+    ("0031", "UGX", "5", 500),
+    ("0032", "ISK", "5", 500),
+    ("0033", "HUF", "10.45", 1045),
+    ("0034", "TWD", "800.45", 80045),
+):
+    add(
+        f"{number}-to-minor-for-{currency.lower()}",
+        f"toMinorUnitsFor of '{amount}' {currency} is {minor}",
+        "toMinorUnitsFor",
+        {"amount": amount, "currency": currency},
+        minor,
+        ["toMinorUnitsFor", "exponent", "stripe"],
+        f"Stripe's own example. {SPECIAL}",
+        since="0.74.0",
+    )
 
 
 def main() -> None:
