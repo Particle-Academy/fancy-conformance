@@ -327,7 +327,8 @@ for number, currency, reason in (
         "0027",
         "UGX",
         "Stripe's page also lists UGX as zero-decimal, and ISO 4217 gives it 0. Its special case "
-        "says the API takes two decimals that are always 00, so 0 charges a hundredth of the price.",
+        "says the API takes two decimals that are always 00, so 0 charges a hundredth of "
+        "the price.",
     ),
     (
         "0028",
