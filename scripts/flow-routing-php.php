@@ -22,15 +22,19 @@ use ParticleAcademy\Conformance\Conformance;
 function graphRun(array $input): array
 {
     $registry = Builtin::register(new NodeKindRegistry, withStructural: true);
-    $resolver = new class($input['workflows'] ?? [], $registry) implements WorkflowResolver {
+    $resolver = new class($input['workflows'] ?? [], $registry) implements WorkflowResolver
+    {
         public function __construct(private array $workflows, private NodeKindRegistry $registry) {}
+
         public function resolve(string $ref, ?int $version = null): ?FlowGraph
         {
             return isset($this->workflows[$ref]) ? Workflow::import($this->workflows[$ref], lenient: true, registry: $this->registry)->graph : null;
         }
     };
-    $client = new class($input['routeChoice'] ?? null) implements LlmClient {
+    $client = new class($input['routeChoice'] ?? null) implements LlmClient
+    {
         public function __construct(private ?array $choice) {}
+
         public function chooseRoute(LlmRouteRequest $request): LlmRouteChoice
         {
             return new LlmRouteChoice($this->choice['port'] ?? $request->routes[0]->port, $this->choice['reason'] ?? '');
@@ -41,6 +45,7 @@ function graphRun(array $input): array
     try {
         $graph = Workflow::import($input['schema'], lenient: true, registry: $registry)->graph;
         $result = (new FlowRunner)->run($graph, Builtin::executors(), options: new RunOptions(initialInputs: $input['initialInputs'] ?? []));
+
         return $result->ok ? ['ok' => true, 'outputs' => $result->outputs] : ['ok' => false, 'error' => $result->error];
     } finally {
         Capabilities::setWorkflowResolver(null);
@@ -66,7 +71,9 @@ if (in_array('--capture', $argv, true)) {
     foreach (['0043-router-object-routes' => null, '0044-router-host-decision' => ['port' => 'help', 'reason' => 'A deterministic host decision']] as $id => $choice) {
         $input = ['schema' => document([['id' => 'route', 'kind' => 'llm_router', 'config' => ['routes' => $routes, 'prompt' => 'Classify the ticket']]], []),
             'initialInputs' => ['route' => ['in' => ['ticket' => 7], 'context' => 'priority']]];
-        if ($choice !== null) { $input['routeChoice'] = $choice; }
+        if ($choice !== null) {
+            $input['routeChoice'] = $choice;
+        }
         $inputs[$id] = $input;
     }
     foreach (['output', 'stream', 'both'] as $index => $mode) {
@@ -84,22 +91,29 @@ if (in_array('--capture', $argv, true)) {
             'input' => $input, 'expected' => graphRun($input), 'notes' => 'Captured from the PHP engine. Host callbacks are deterministic; no model is called. Preserve every input alias and the authored output-mode envelope.'];
     }
     $position = strrpos($original, "\n  ]");
-    if ($position === false) { throw new RuntimeException('Unexpected table formatting.'); }
+    if ($position === false) {
+        throw new RuntimeException('Unexpected table formatting.');
+    }
     $serialized = array_map(static function (array $row): string {
         $json = json_encode($row, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        $json = preg_replace_callback('/^ +/m', static fn(array $m): string => str_repeat(' ', intdiv(strlen($m[0]), 2)), $json);
+        $json = preg_replace_callback('/^ +/m', static fn (array $m): string => str_repeat(' ', intdiv(strlen($m[0]), 2)), $json);
+
         return '    '.str_replace("\n", "\n    ", $json);
     }, $added);
     file_put_contents($file, substr($original, 0, $position).",\n".implode(",\n", $serialized).substr($original, $position));
 }
-$rows = array_values(array_filter(Conformance::cases('flow/graph-runs', $root), static fn(array $row): bool => preg_match('/^004[3-7]-/', $row['id']) === 1));
-if (count($rows) !== 5) { throw new RuntimeException('All five routing rows are required.'); }
+$rows = array_values(array_filter(Conformance::cases('flow/graph-runs', $root), static fn (array $row): bool => preg_match('/^004[3-7]-/', $row['id']) === 1));
+if (count($rows) !== 5) {
+    throw new RuntimeException('All five routing rows are required.');
+}
 $results = [];
 foreach ($rows as $row) {
     $actual = graphRun($row['input']);
     $pass = Conformance::equals($actual, $row['expected']);
     $results[] = ['id' => $row['id'], 'pass' => $pass];
-    if (!$pass) { fwrite(STDERR, json_encode(['id' => $row['id'], 'actual' => $actual], JSON_THROW_ON_ERROR)."\n"); }
+    if (! $pass) {
+        fwrite(STDERR, json_encode(['id' => $row['id'], 'actual' => $actual], JSON_THROW_ON_ERROR)."\n");
+    }
 }
 echo json_encode(['language' => 'php', 'fixture_version' => Conformance::version(), 'rows' => $results], JSON_THROW_ON_ERROR)."\n";
-exit(count(array_filter($results, static fn(array $row): bool => !$row['pass'])) === 0 ? 0 : 1);
+exit(count(array_filter($results, static fn (array $row): bool => ! $row['pass'])) === 0 ? 0 : 1);

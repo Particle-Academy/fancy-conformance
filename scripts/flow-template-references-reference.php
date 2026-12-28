@@ -11,7 +11,6 @@ declare(strict_types=1);
  * Called by `build-flow-template-references-cases.py`, which owns the file: PHP's
  * json_decode turns `{}` into `[]`, so PHP computes and Python writes.
  */
-
 $root = rtrim($argv[1] ?? '', '/\\');
 if ($root === '' || ! is_file($root.'/vendor/autoload.php')) {
     fwrite(STDERR, "usage: php flow-template-references-reference.php <fancy-flow-php checkout with vendor/>\n");

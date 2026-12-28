@@ -21,6 +21,12 @@ promising otherwise until 1.0.
   **What to do:** add the suite to each LastWord consumer's conformance gate
   when moving to the fixture release that includes it. No runtime change here.
 
+### Changed
+
+- Formatted four PHP reference/capture scripts with Pint. Their executable
+  token streams and reference outputs are unchanged; stored signing captures
+  are not regenerated. No consumer action is needed.
+
 ## [0.72.0] - 2026-12-26
 
 ### Added

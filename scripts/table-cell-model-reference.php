@@ -17,7 +17,6 @@ declare(strict_types=1);
  * runner (`dark-slide-py/tests/conformance/test_table_cell_model.py`): every
  * fractional quantity becomes the integer unit the writer emits, then a string.
  */
-
 $src = rtrim($argv[1] ?? '', '/\\');
 if ($src === '' || ! is_file($src.'/Table/TableResolver.php')) {
     fwrite(STDERR, "usage: php table-cell-model-reference.php <dark-slide/src>\n");

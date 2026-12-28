@@ -38,6 +38,7 @@ declare(strict_types=1);
  * connection, and reads the table back with plain PDO.
  */
 
+use Composer\InstalledVersions;
 use FancySign\Chain\EventChain;
 use FancySign\Data\CanonicalDocument;
 use FancySign\Seal\Ed25519;
@@ -318,7 +319,7 @@ foreach ([['0002', $plain], ['0003', $big]] as [$n, $capture]) {
 
 $versions = [];
 foreach (['particle-academy/fine-print', 'laravel/framework'] as $p) {
-    $versions[$p] = Composer\InstalledVersions::getPrettyVersion($p);
+    $versions[$p] = InstalledVersions::getPrettyVersion($p);
 }
 $provenance = $ref('provenance.json', ascii([
     'package' => 'particle-academy/fancy-sign', 'release' => RELEASE, 'commit' => COMMIT, 'captured_on' => gmdate('Y-m-d'),
