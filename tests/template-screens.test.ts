@@ -7,7 +7,7 @@ test("screens is an authored suite for all three template runtimes", () => {
   const suite = loadSuite("template/screens");
   assert.equal(suite.manifest.contract.reference, "authored");
   assert.deepEqual(suite.manifest.contract.implementations.map((leg) => leg.language).sort(), ["node", "php", "python"]);
-  assert.equal(suite.cases.length, 223);
+  assert.equal(suite.cases.length, 249);
 });
 
 test("screens has a complete unique ordered inventory and never skips", () => {

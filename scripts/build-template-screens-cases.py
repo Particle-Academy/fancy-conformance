@@ -1259,10 +1259,14 @@ for name, value in [("object", {}), ("list", [])]:
     )
     other = [] if name == "object" else {}
     add(
-        "bound-empty-wrong-" + name,
-        "An empty value of the other kind is refused",
+        "bound-empty-object-alias" if name == "object" else "bound-empty-wrong-list",
+        "An empty list is read as an object where an object is declared"
+        if name == "object"
+        else "An empty object is not a list",
         {"type": "heading"},
-        {"errors": [{"path": "/item", "code": "DATA_TYPE"}]},
+        {"errors": []}
+        if name == "object"
+        else {"errors": [{"path": "/item", "code": "DATA_TYPE"}]},
         variables={"item": declaration},
         data={"item": other},
         fn="validateData",
@@ -1282,10 +1286,16 @@ for name, value in [("object", {}), ("list", [])]:
             fn="preview" if source == "example" else "render",
         )
         add(
-            f"empty-{name}-{source}-wrong-kind",
-            "A default or example must have the declared JSON kind",
+            f"empty-object-{source}-alias"
+            if name == "object"
+            else f"empty-list-{source}-wrong-kind",
+            "An empty-list default or example is read as an object"
+            if name == "object"
+            else "An object cannot be a list default or example",
             {"type": "heading"},
-            {"issues": [{"code": "DECL_INVALID", "path": "/variables/item/" + source}]},
+            {"issues": []}
+            if name == "object"
+            else {"issues": [{"code": "DECL_INVALID", "path": "/variables/item/" + source}]},
             variables={"item": {**declaration, source: other}},
             fn="inspect",
         )
@@ -1299,9 +1309,9 @@ add(
 )
 add(
     "bound-root-empty-list",
-    "A list cannot stand in for the bound root object",
+    "An empty bound root list is read as an object",
     {"type": "heading"},
-    {"errors": [{"path": "", "code": "DATA_TYPE"}]},
+    {"errors": []},
     data=[],
     fn="validateData",
 )
@@ -1325,18 +1335,22 @@ for member in ("document", "variables", "editor"):
     envelope = template({"type": "heading"})
     envelope[member] = []
     add(
-        "list-is-not-" + member,
-        "An empty list cannot stand in for an envelope object",
+        "empty-variables-map" if member == "variables" else "list-is-not-" + member,
+        "An empty variables list is read as a map"
+        if member == "variables"
+        else "Literal envelope object kinds remain strict",
         None,
-        {"issues": [{"code": "TEMPLATE_SHAPE", "path": "/" + member}]},
+        {"issues": []}
+        if member == "variables"
+        else {"issues": [{"code": "TEMPLATE_SHAPE", "path": "/" + member}]},
         envelope=envelope,
         fn="inspect",
     )
 add(
-    "list-is-not-properties",
-    "Declaration properties require an object",
+    "empty-properties-map",
+    "An empty properties list is read as a map",
     {"type": "heading"},
-    {"issues": [{"code": "DECL_INVALID", "path": "/variables/row/properties"}]},
+    {"issues": []},
     variables={"row": {"type": "object", "properties": []}},
     fn="inspect",
 )
@@ -1360,6 +1374,212 @@ add(
     {"type": "heading"},
     error("OPTION_FIELDS", "/screenFields/heading"),
     fields={"heading": {"0": {"path": "children.*", "encode": "text"}}},
+)
+
+object_decl = {"type": "object", "properties": {}}
+heading_literal = {"type": "heading", "children": ["literal"]}
+heading_join = {"type": "heading", "children": ["{{ item | join }}"]}
+join_refusal = error("FILTER_INPUT", "/document/children/0")
+add(
+    "root-empty-alias-render",
+    "PHP-style no-data arguments render in every language",
+    heading_literal,
+    ok(heading_literal),
+    data=[],
+    envelope={
+        "fancyTemplate": 1,
+        "writer": "fancy-screens",
+        "variables": [],
+        "document": heading_literal,
+    },
+)
+add(
+    "root-empty-alias-preview",
+    "Preview accepts an empty variables list as a map",
+    heading_literal,
+    ok(heading_literal),
+    envelope={
+        "fancyTemplate": 1,
+        "writer": "fancy-screens",
+        "variables": [],
+        "document": heading_literal,
+    },
+    fn="preview",
+)
+add(
+    "root-nonempty-list",
+    "A nonempty bound list is still refused",
+    heading_literal,
+    {"errors": [{"path": "", "code": "DATA_TYPE"}]},
+    data=[1],
+    fn="validateData",
+)
+add(
+    "variable-nonempty-list",
+    "A nonempty list is not an object variable",
+    heading_literal,
+    {"errors": [{"path": "/item", "code": "DATA_TYPE"}]},
+    variables={"item": object_decl},
+    data={"item": [1]},
+    fn="validateData",
+)
+add(
+    "bound-object-alias-keeps-kind",
+    "An object alias is not later treated as a list",
+    heading_join,
+    join_refusal,
+    variables={"item": object_decl},
+    data={"item": []},
+)
+for source in ("default", "example"):
+    add(
+        "object-" + source + "-alias-keeps-kind",
+        "Object aliases retain their kind through defaults and examples",
+        heading_join,
+        join_refusal,
+        variables={"item": {**object_decl, source: []}},
+        fn="preview" if source == "example" else "render",
+    )
+    add(
+        "object-" + source + "-nonempty-list",
+        "Nonempty lists are not object defaults or examples",
+        heading_literal,
+        {"issues": [{"code": "DECL_INVALID", "path": "/variables/item/" + source}]},
+        variables={"item": {**object_decl, source: [1]}},
+        fn="inspect",
+    )
+outer_decl = {"type": "object", "properties": {"child": object_decl}}
+child_join = {"type": "heading", "children": ["{{ outer.child | join }}"]}
+add(
+    "property-empty-alias-keeps-kind",
+    "An empty object property alias stays an object",
+    child_join,
+    join_refusal,
+    variables={"outer": outer_decl},
+    data={"outer": {"child": []}},
+)
+add(
+    "property-nonempty-list",
+    "A nonempty list cannot be an object property",
+    heading_literal,
+    {"errors": [{"path": "/outer/child", "code": "DATA_TYPE"}]},
+    variables={"outer": outer_decl},
+    data={"outer": {"child": [1]}},
+    fn="validateData",
+)
+for source in ("default", "example"):
+    add(
+        "nested-" + source + "-alias-keeps-kind",
+        "An alias nested in an object default or example stays an object",
+        child_join,
+        join_refusal,
+        variables={"outer": {**outer_decl, source: {"child": []}}},
+        fn="preview" if source == "example" else "render",
+    )
+    child_with_default = {**object_decl, source: []}
+    add(
+        "property-" + source + "-alias",
+        "Object property defaults and examples accept empty lists",
+        heading_literal,
+        {"issues": []},
+        variables={"outer": {"type": "object", "properties": {"child": child_with_default}}},
+        fn="inspect",
+    )
+    add(
+        "property-" + source + "-nonempty-list",
+        "Object property defaults and examples refuse nonempty lists",
+        heading_literal,
+        {
+            "issues": [
+                {"code": "DECL_INVALID", "path": "/variables/outer/properties/child/" + source}
+            ]
+        },
+        variables={
+            "outer": {"type": "object", "properties": {"child": {**object_decl, source: [1]}}}
+        },
+        fn="inspect",
+    )
+filled_child = {"type": "object", "properties": {"name": {"type": "string", "default": "ready"}}}
+add(
+    "property-alias-applies-defaults",
+    "Default application preserves the alias as an object",
+    {"type": "heading", "children": ["{{ outer.child.name }}"]},
+    ok({"type": "heading", "children": ["ready"]}),
+    variables={"outer": {"type": "object", "properties": {"child": filled_child}}},
+    data={"outer": {"child": []}},
+)
+add(
+    "variables-nonempty-list",
+    "Nonempty variables lists remain invalid",
+    None,
+    {"issues": [{"code": "TEMPLATE_SHAPE", "path": "/variables"}]},
+    envelope={
+        "fancyTemplate": 1,
+        "writer": "fancy-screens",
+        "variables": [1],
+        "document": heading_literal,
+    },
+    fn="inspect",
+)
+add(
+    "properties-nonempty-list",
+    "Nonempty properties lists remain invalid",
+    heading_literal,
+    {"issues": [{"code": "DECL_INVALID", "path": "/variables/item/properties"}]},
+    variables={"item": {"type": "object", "properties": [1]}},
+    fn="inspect",
+)
+
+array_decl = {"type": "array", "items": object_decl}
+array_join = {
+    "type": "heading",
+    "children": [{"$each": "items", "$as": "item", "$value": "{{ item | join }}"}],
+}
+array_join_refusal = error("FILTER_INPUT", "/document/children/0/$value")
+add(
+    "array-item-object-alias-keeps-kind",
+    "Object-declared array items are read as objects",
+    array_join,
+    array_join_refusal,
+    variables={"items": array_decl},
+    data={"items": [[]]},
+)
+add(
+    "array-item-nonempty-list",
+    "Nonempty lists remain invalid object-declared array items",
+    heading_literal,
+    {"errors": [{"path": "/items/0", "code": "DATA_TYPE"}]},
+    variables={"items": array_decl},
+    data={"items": [[1]]},
+    fn="validateData",
+)
+for source in ("default", "example"):
+    add(
+        "array-item-" + source + "-object-alias",
+        "Object aliases in array defaults and examples keep object kind",
+        array_join,
+        array_join_refusal,
+        variables={"items": {**array_decl, source: [[]]}},
+        fn="preview" if source == "example" else "render",
+    )
+add(
+    "array-item-empty-properties-map",
+    "Object item declarations accept an empty properties map alias",
+    heading_literal,
+    {"issues": []},
+    variables={"items": {"type": "array", "items": {"type": "object", "properties": []}}},
+    fn="inspect",
+)
+add(
+    "array-item-object-alias-default",
+    "Object array items keep their kind while their defaults are filled",
+    {
+        "type": "heading",
+        "children": [{"$each": "items", "$as": "item", "$value": "{{ item.name }}"}],
+    },
+    ok({"type": "heading", "children": ["ready"]}),
+    variables={"items": {"type": "array", "items": filled_child}},
+    data={"items": [[]]},
 )
 
 for row in CASES:

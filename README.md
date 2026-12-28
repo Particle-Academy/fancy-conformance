@@ -68,7 +68,7 @@ verbatim.
 
 | Suite | Cases | Pins |
 |---|---|---|
-| `template/screens` | 223 | App-owned schema field rules, typed chart values, unsafe paths and repeated node ids |
+| `template/screens` | 249 | App-owned schema field rules, typed chart values, unsafe paths and repeated node ids |
 | `last-word/revisions` | 18 | Accepted summary counts, exact deletion/move bookmark points and default-reader region exclusions |
 | `shared/satisfies-range` | 17 | Minimal semver range matching, including **two rows that deliberately disagree with standard semver** |
 | `shared/decimal` | 18 | Float formatting, numeric-string coercion, and money rounding |
