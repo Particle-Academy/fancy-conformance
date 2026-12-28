@@ -9,14 +9,13 @@ skips or model calls.
 From a source checkout with this repository's existing dev tools installed:
 
 ```sh
-node --import tsx scripts/last-word-revisions-node.mjs /path/to/last-word-js 0.72.0
-php scripts/last-word-revisions-php.php /path/to/last-word 0.72.0
-python scripts/last-word-revisions-python.py /path/to/last-word-py 0.72.0
+node --import tsx scripts/last-word-revisions-node.mjs /path/to/last-word-js 0.73.0
+php scripts/last-word-revisions-php.php /path/to/last-word 0.73.0
+python scripts/last-word-revisions-python.py /path/to/last-word-py 0.73.0
 ```
 
 Use the fixture version pinned by the consumer, not an unpinned checkout. These
-development commands use the collection's current `0.72.0` version; the new
-rows are unreleased and declare `since: 0.73.0`. No version file is bumped here.
+commands use `0.73.0`, the first version that contains these rows.
 
 The JavaScript source runs through the existing `tsx` dev tool. These packages
 have no runtime dependencies, so the adapters need no consumer npm/Composer/pip
