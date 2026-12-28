@@ -48,6 +48,11 @@ it"; the subprocess CLI contract for suites that emit documents is in
 
 ## Traps
 
+- `template/screens` expects the app's `screenFields` in call options, never
+  inside the stored envelope. Its authored answers cover PHP, Node and Python;
+  each consumer must run and inventory every row, with no skips. Its writer
+  returns a plain fancy-screens schema tree, not rendered UI.
+
 - **The four rules for a consuming repo** (README): run the suite on every push
   and PR; a missing toolchain is a FAILURE, not a skip; print the summary every
   time, skips included; print and assert the pinned suite version.

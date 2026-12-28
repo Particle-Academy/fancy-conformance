@@ -1,0 +1,5485 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "template/screens",
+  "cases": [
+    {
+      "id": "0001-heading-text",
+      "title": "Listed child text is filled",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "Ada"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "Ada"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0002-hostile-text",
+      "title": "Text preserves hostile values as text",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "<script>bad()</script> {{ ignored }} & \"x\""
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "<script>bad()</script> {{ ignored }} & \"x\""
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0003-inspect-listed",
+      "title": "Inspect accepts a listed field without data",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "inspect",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "issues": []
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0004-validate-present",
+      "title": "validateData accepts declared values with the writer selected",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "validateData",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "Ada"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "errors": []
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0005-preview-example",
+      "title": "Preview uses the same host field list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "preview",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string",
+              "example": "Example"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "Example"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0006-missing-list",
+      "title": "No host list refuses tokens",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {}
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0007-empty-map",
+      "title": "An empty host map authorizes nothing",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {}
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0008-empty-list-map",
+      "title": "An empty list is the same empty map in every language",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0009-unlisted-component",
+      "title": "A different component cannot borrow a heading list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "other",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0010-unlisted-field",
+      "title": "A listed component cannot fill a different field",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "title": "{{ name }}"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/props/title"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0011-literal-unlisted",
+      "title": "Token-free unknown components are copied",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "other",
+            "id": "stable",
+            "props": {
+              "n": 1
+            }
+          }
+        },
+        "data": {}
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "other",
+          "id": "stable",
+          "props": {
+            "n": 1
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0012-envelope-list-refused",
+      "title": "A stored template cannot authorize itself",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          },
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        },
+        "data": {}
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_SHAPE",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0013-node-type-forbidden",
+      "title": "A listed node type still cannot take a token",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "{{ name }}"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "type",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/type"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0014-node-id-forbidden",
+      "title": "A listed node id still cannot take a token",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "id": "{{ name }}"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "id",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0015-key-forbidden",
+      "title": "A token in a key is never a field substitution",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "{{ name }}": "literal"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_IN_KEY",
+        "path": "/document/props/{{ name }}"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0016-nested-own-type",
+      "title": "A nested node cannot borrow a parent's broad wildcard",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "type": "other",
+                "props": {
+                  "value": "{{ name }}"
+                }
+              }
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "panel": [
+              {
+                "path": "children.*.props.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0/props/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0017-nested-listed",
+      "title": "A nested heading uses its own list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "type": "heading",
+                "children": [
+                  "{{ name }}"
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "name": "Ada"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "panel",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "Ada"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0018-component-case-sensitive",
+      "title": "Component lists match case-sensitively",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "Heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0019-path-case-sensitive",
+      "title": "Ordinary field paths match case-sensitively",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "Children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0020-zero",
+      "title": "A whole value token preserves zero",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 0
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0021-number",
+      "title": "A whole value token preserves number",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 12.5
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                12.5
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0022-false",
+      "title": "A whole value token preserves false",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "boolean"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": false
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                false
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0023-true",
+      "title": "A whole value token preserves true",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "boolean"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": true
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                true
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0024-decimal-string",
+      "title": "A whole value token preserves decimal-string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": "1062.4900"
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                "1062.4900"
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0025-safe-integer",
+      "title": "A whole value token preserves safe-integer",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "integer"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 9007199254740991
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                9007199254740991
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0026-value-surrounded",
+      "title": "Surrounding text makes a value token a string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "n={{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 12
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                "n=12"
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0027-value-after-filter",
+      "title": "The filtered result determines the kept type",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item | number:2 }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 12
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                "12.00"
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0028-default-missing",
+      "title": "An absent measurement becomes a dash, not zero",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item | default:\"-\" }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                "-"
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0029-default-zero",
+      "title": "A present real zero is still a number",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item | default:\"-\" }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 0
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0030-null-not-missing",
+      "title": "Null is a data error even with a default",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item | default:\"-\" }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": null
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DATA_TYPE",
+        "path": "/item"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0031-unsafe-positive",
+      "title": "An unsafe numeric value must be sent as a string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": 9007199254740992
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "VALUE_UNSAFE_NUMBER",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0032-unsafe-negative",
+      "title": "An unsafe numeric value must be sent as a string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": -9007199254740992
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "VALUE_UNSAFE_NUMBER",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0033-large-string",
+      "title": "A large integer string stays exactly a string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": "9007199254740992"
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "rows": [
+              [
+                "9007199254740992"
+              ]
+            ]
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0034-value-refuses-list",
+      "title": "Value cannot inject a list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": [
+            1
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_NOT_SCALAR",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0035-value-refuses-object",
+      "title": "Value cannot inject a object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "value"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "item": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  "{{ item }}"
+                ]
+              ]
+            }
+          }
+        },
+        "data": {
+          "item": {
+            "n": 1
+          }
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_NOT_SCALAR",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0036-unsafe-literal-number",
+      "title": "The new encoding also refuses an unsafe literal number",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "table",
+            "props": {
+              "rows": [
+                [
+                  9007199254740992
+                ]
+              ]
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.rows.*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "VALUE_UNSAFE_NUMBER",
+        "path": "/document/props/rows/0/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0037-category-axis",
+      "title": "Categories stay strings and a real zero differs from a missing value",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "label": {
+              "type": "string"
+            },
+            "zero": {
+              "type": "number"
+            },
+            "missing": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "echart",
+            "props": {
+              "option": {
+                "xAxis": {
+                  "data": [
+                    "{{ label }}"
+                  ]
+                },
+                "series": [
+                  {
+                    "type": "bar",
+                    "data": [
+                      "{{ zero | default:\"-\" }}",
+                      "{{ missing | default:\"-\" }}"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "data": {
+          "label": "001",
+          "zero": 0
+        },
+        "options": {
+          "screenFields": {
+            "echart": [
+              {
+                "path": "props.option.xAxis.data.*",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*.value",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*.name",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "echart",
+          "props": {
+            "option": {
+              "xAxis": {
+                "data": [
+                  "001"
+                ]
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "data": [
+                    0,
+                    "-"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0038-pie-data-objects",
+      "title": "Pie fields are matched inside props, not mistaken for schema nodes",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          },
+          "document": {
+            "type": "echart",
+            "props": {
+              "option": {
+                "series": [
+                  {
+                    "type": "pie",
+                    "data": [
+                      {
+                        "name": "{{ name }}",
+                        "value": "{{ amount }}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "data": {
+          "name": "<not markup>",
+          "amount": 4.5
+        },
+        "options": {
+          "screenFields": {
+            "echart": [
+              {
+                "path": "props.option.xAxis.data.*",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*.value",
+                "encode": "value"
+              },
+              {
+                "path": "props.option.series.*.data.*.name",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "echart",
+          "props": {
+            "option": {
+              "series": [
+                {
+                  "type": "pie",
+                  "data": [
+                    {
+                      "name": "<not markup>",
+                      "value": 4.5
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0039-chart-unsafe-wildcard",
+      "title": "Unsafe names are checked inside ECharts props data at every depth",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "echart",
+            "props": {
+              "option": {
+                "series": [
+                  {
+                    "type": "pie",
+                    "tooltip": {
+                      "FoRmAtTeR": "{{ name }}"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "echart": [
+              {
+                "path": "props.option.series.*.tooltip.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/option/series/0/tooltip/FoRmAtTeR"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0040-chart-unsafe-option",
+      "title": "An axis field rule cannot explicitly name a refused nested key",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "echart"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "echart": [
+              {
+                "path": "props.option.xAxis.axisLabel.FoRmAtTeR",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/echart/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0041-markdown-escape",
+      "title": "Markdown escapes filled punctuation, preserving the author's markup",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "markdown",
+            "props": {
+              "value": "**Hello** {{ name }}"
+            }
+          }
+        },
+        "data": {
+          "name": "<b>*x*[a](b)"
+        },
+        "options": {
+          "screenFields": {
+            "markdown": [
+              {
+                "path": "props.value",
+                "encode": "markdown"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "markdown",
+          "props": {
+            "value": "**Hello** \\<b\\>\\*x\\*\\[a\\]\\(b\\)"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0042-markdown-children",
+      "title": "A markdown component may explicitly list child text",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "markdown",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "*hello*"
+        },
+        "options": {
+          "screenFields": {
+            "markdown": [
+              {
+                "path": "children.*",
+                "encode": "markdown"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "markdown",
+          "children": [
+            "\\*hello\\*"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0043-unsafe-formatter",
+      "title": "Every refused name is case-insensitive: formatter",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "FORMATTER": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/FORMATTER/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0044-option-unsafe-formatter",
+      "title": "Options cannot explicitly list formatter",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.FORMATTER.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0045-unsafe-valueformatter",
+      "title": "Every refused name is case-insensitive: valueFormatter",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "VALUEfORMATTER": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/VALUEfORMATTER/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0046-option-unsafe-valueformatter",
+      "title": "Options cannot explicitly list valueFormatter",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.VALUEfORMATTER.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0047-unsafe-link",
+      "title": "Every refused name is case-insensitive: link",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "LINK": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/LINK/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0048-option-unsafe-link",
+      "title": "Options cannot explicitly list link",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.LINK.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0049-unsafe-sublink",
+      "title": "Every refused name is case-insensitive: sublink",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "SUBLINK": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/SUBLINK/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0050-option-unsafe-sublink",
+      "title": "Options cannot explicitly list sublink",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.SUBLINK.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0051-unsafe-href",
+      "title": "Every refused name is case-insensitive: href",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "HREF": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/HREF/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0052-option-unsafe-href",
+      "title": "Options cannot explicitly list href",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.HREF.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0053-unsafe-xlinkhref",
+      "title": "Every refused name is case-insensitive: xlinkHref",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "XLINKhREF": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/XLINKhREF/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0054-option-unsafe-xlinkhref",
+      "title": "Options cannot explicitly list xlinkHref",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.XLINKhREF.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0055-unsafe-xlink-href",
+      "title": "Every refused name is case-insensitive: xlink:href",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "XLINK:HREF": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/XLINK:HREF/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0056-option-unsafe-xlink-href",
+      "title": "Options cannot explicitly list xlink:href",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.XLINK:HREF.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0057-unsafe-src",
+      "title": "Every refused name is case-insensitive: src",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "SRC": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/SRC/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0058-option-unsafe-src",
+      "title": "Options cannot explicitly list src",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.SRC.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0059-unsafe-srcset",
+      "title": "Every refused name is case-insensitive: srcSet",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "SRCsET": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/SRCsET/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0060-option-unsafe-srcset",
+      "title": "Options cannot explicitly list srcSet",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.SRCsET.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0061-unsafe-srcdoc",
+      "title": "Every refused name is case-insensitive: srcDoc",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "SRCdOC": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/SRCdOC/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0062-option-unsafe-srcdoc",
+      "title": "Options cannot explicitly list srcDoc",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.SRCdOC.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0063-unsafe-action",
+      "title": "Every refused name is case-insensitive: action",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "ACTION": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/ACTION/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0064-option-unsafe-action",
+      "title": "Options cannot explicitly list action",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.ACTION.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0065-unsafe-formaction",
+      "title": "Every refused name is case-insensitive: formAction",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "FORMaCTION": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/FORMaCTION/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0066-option-unsafe-formaction",
+      "title": "Options cannot explicitly list formAction",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.FORMaCTION.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0067-unsafe-poster",
+      "title": "Every refused name is case-insensitive: poster",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "POSTER": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/POSTER/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0068-option-unsafe-poster",
+      "title": "Options cannot explicitly list poster",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.POSTER.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0069-unsafe-html",
+      "title": "Every refused name is case-insensitive: html",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "HTML": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/HTML/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0070-option-unsafe-html",
+      "title": "Options cannot explicitly list html",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.HTML.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0071-unsafe-innerhtml",
+      "title": "Every refused name is case-insensitive: innerHTML",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "INNERhtml": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/INNERhtml/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0072-option-unsafe-innerhtml",
+      "title": "Options cannot explicitly list innerHTML",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.INNERhtml.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0073-unsafe-dangerouslysetinnerhtml",
+      "title": "Every refused name is case-insensitive: dangerouslySetInnerHTML",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "DANGEROUSLYsETiNNERhtml": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/DANGEROUSLYsETiNNERhtml/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0074-option-unsafe-dangerouslysetinnerhtml",
+      "title": "Options cannot explicitly list dangerouslySetInnerHTML",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.DANGEROUSLYsETiNNERhtml.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0075-unsafe-style",
+      "title": "Every refused name is case-insensitive: style",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "STYLE": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/STYLE/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0076-option-unsafe-style",
+      "title": "Options cannot explicitly list style",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.STYLE.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0077-unsafe-extracsstext",
+      "title": "Every refused name is case-insensitive: extraCssText",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "EXTRAcSStEXT": {
+                "value": "{{ name }}"
+              }
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/EXTRAcSStEXT/value"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0078-option-unsafe-extracsstext",
+      "title": "Options cannot explicitly list extraCssText",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.EXTRAcSStEXT.value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0079-event-onclick",
+      "title": "A wildcard cannot authorize an event handler",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "onClick": "{{ name }}"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/onClick"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0080-event-onload",
+      "title": "A wildcard cannot authorize an event handler",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "unsafe"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "props": {
+              "onLoad": "{{ name }}"
+            }
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/props/onLoad"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0081-option-event",
+      "title": "Explicit event fields are invalid options",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.onClick",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0082-ordinary-online_orders",
+      "title": "An ordinary listed column stays usable: online_orders",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "online_orders": "{{ name }}"
+            }
+          }
+        },
+        "data": {
+          "name": "example.com"
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.online_orders",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "online_orders": "example.com"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0083-ordinary-onset",
+      "title": "An ordinary listed column stays usable: onset",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "onset": "{{ name }}"
+            }
+          }
+        },
+        "data": {
+          "name": "example.com"
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.onset",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "onset": "example.com"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0084-ordinary-url",
+      "title": "An ordinary listed column stays usable: url",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "table",
+            "props": {
+              "url": "{{ name }}"
+            }
+          }
+        },
+        "data": {
+          "name": "example.com"
+        },
+        "options": {
+          "screenFields": {
+            "table": [
+              {
+                "path": "props.url",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "table",
+          "props": {
+            "url": "example.com"
+          }
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0085-option-map-string",
+      "title": "Invalid field options refuse before rendering: map-string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": "bad"
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0086-option-map-list",
+      "title": "Invalid field options refuse before rendering: map-list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": [
+            "bad"
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0087-option-rules-object",
+      "title": "Invalid field options refuse before rendering: rules-object",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": {
+              "path": "children.*",
+              "encode": "text"
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0088-option-rule-string",
+      "title": "Invalid field options refuse before rendering: rule-string",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              "bad"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0089-option-missing-path",
+      "title": "Invalid field options refuse before rendering: missing-path",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0090-option-empty-path",
+      "title": "Invalid field options refuse before rendering: empty-path",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0091-option-empty-segment",
+      "title": "Invalid field options refuse before rendering: empty-segment",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props..value",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0092-option-recursive-wildcard",
+      "title": "Invalid field options refuse before rendering: recursive-wildcard",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.**",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/path"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0093-option-encoding",
+      "title": "Invalid field options refuse before rendering: encoding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.value",
+                "encode": "html"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/encode"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0094-option-missing-encoding",
+      "title": "Invalid field options refuse before rendering: missing-encoding",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/encode"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0095-option-extra-rule-key",
+      "title": "Invalid field options refuse before rendering: extra-rule-key",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.value",
+                "encode": "text",
+                "extra": true
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/extra"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0096-option-children-value",
+      "title": "Invalid field options refuse before rendering: children-value",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/encode"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0097-option-wildcard-children-value",
+      "title": "Invalid field options refuse before rendering: wildcard-children-value",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "options"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {},
+          "document": {
+            "type": "heading"
+          }
+        },
+        "data": {},
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "*.*",
+                "encode": "value"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "OPTION_FIELDS",
+        "path": "/screenFields/heading/0/encode"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0098-each-node",
+      "title": "Repeated nodes without literal ids keep order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "type": "heading",
+                "children": [
+                  "{{ row.name }}"
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "name": "A"
+            },
+            {
+              "name": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "panel",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "A"
+              ]
+            },
+            {
+              "type": "heading",
+              "children": [
+                "B"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0099-each-id",
+      "title": "A repeated node's literal id is refused",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "type": "heading",
+                "children": [
+                  "{{ row.name }}"
+                ],
+                "id": "same"
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "name": "A"
+            },
+            {
+              "name": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DIRECTIVE_DUPLICATE_ID",
+        "path": "/document/children/0/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0100-each-descendant-id",
+      "title": "A descendant's literal id repeats too",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "type": "panel",
+                "children": [
+                  {
+                    "type": "heading",
+                    "id": "same",
+                    "children": [
+                      "{{ row.name }}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "name": "A"
+            },
+            {
+              "name": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DIRECTIVE_DUPLICATE_ID",
+        "path": "/document/children/0/children/0/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0101-each-empty-still-id",
+      "title": "An empty loop cannot make a duplicate-id template safe",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "type": "heading",
+                "children": [
+                  "{{ row.name }}"
+                ],
+                "id": "same"
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": []
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DIRECTIVE_DUPLICATE_ID",
+        "path": "/document/children/0/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0102-value-splice-node",
+      "title": "A node inside $value uses its own component list",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "$value": {
+                  "type": "heading",
+                  "children": [
+                    "{{ row.name }}"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "name": "A"
+            },
+            {
+              "name": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "panel",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "A"
+              ]
+            },
+            {
+              "type": "heading",
+              "children": [
+                "B"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0103-value-splice-id",
+      "title": "A literal id in a repeated $value node is refused",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "rows",
+                "$as": "row",
+                "$value": {
+                  "type": "heading",
+                  "id": "same"
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "rows": [
+            {
+              "name": "A"
+            },
+            {
+              "name": "B"
+            }
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DIRECTIVE_DUPLICATE_ID",
+        "path": "/document/children/0/$value/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0104-value-splice-strings",
+      "title": "A child-text splice matches the real children path",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              {
+                "$each": "names",
+                "$value": "{{ item }}"
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A",
+            "B"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "heading",
+          "children": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0105-spread-group",
+      "title": "A spread emits sibling schema nodes flat and in order",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "names",
+                "$spread": true,
+                "$value": [
+                  {
+                    "type": "heading",
+                    "children": [
+                      "{{ item }}"
+                    ]
+                  },
+                  {
+                    "type": "heading",
+                    "children": [
+                      "end"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A",
+            "B"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "document": {
+          "type": "panel",
+          "children": [
+            {
+              "type": "heading",
+              "children": [
+                "A"
+              ]
+            },
+            {
+              "type": "heading",
+              "children": [
+                "end"
+              ]
+            },
+            {
+              "type": "heading",
+              "children": [
+                "B"
+              ]
+            },
+            {
+              "type": "heading",
+              "children": [
+                "end"
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0106-spread-id",
+      "title": "A literal id in a spread group is refused",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "names",
+                "$spread": true,
+                "$value": [
+                  {
+                    "type": "heading",
+                    "children": [
+                      "{{ item }}"
+                    ],
+                    "id": "same"
+                  },
+                  {
+                    "type": "heading",
+                    "children": [
+                      "end"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "DIRECTIVE_DUPLICATE_ID",
+        "path": "/document/children/0/$value/0/id"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0107-unsafe-in-value",
+      "title": "Directive wrappers do not hide unsafe fields",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "names",
+                "$value": {
+                  "type": "heading",
+                  "props": {
+                    "href": "{{ item }}"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/children/0/$value/props/href"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0108-unsafe-in-spread",
+      "title": "Directive wrappers do not hide unsafe fields",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "names",
+                "$value": [
+                  {
+                    "type": "heading",
+                    "props": {
+                      "href": "{{ item }}"
+                    }
+                  }
+                ],
+                "$spread": true
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "props.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_UNSAFE_FIELD",
+        "path": "/document/children/0/$value/0/props/href"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0109-spread-unlisted",
+      "title": "Spreading a node does not authorize its unknown type",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "panel",
+            "children": [
+              {
+                "$each": "names",
+                "$spread": true,
+                "$value": [
+                  {
+                    "type": "other",
+                    "children": [
+                      "{{ item }}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TOKEN_FORBIDDEN_FIELD",
+        "path": "/document/children/0/$value/0/children/0"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0110-token-bound",
+      "title": "The screens field list does not bypass the token bound",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "bounds"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "A"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          },
+          "limits": {
+            "tokens": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "TEMPLATE_TOO_MANY_TOKENS",
+        "path": ""
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0111-iteration-bound",
+      "title": "A screen splice shares the existing iteration counter",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "bounds"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              {
+                "$each": "names",
+                "$value": "{{ item }}"
+              }
+            ]
+          }
+        },
+        "data": {
+          "names": [
+            "A",
+            "B"
+          ]
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          },
+          "limits": {
+            "iterations": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "RENDER_TOO_MANY_ITERATIONS",
+        "path": "/document/children/0/$each"
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    },
+    {
+      "id": "0112-output-bound",
+      "title": "A listed value cannot bypass the output-byte limit",
+      "since": "0.73.0",
+      "tags": [
+        "template",
+        "screens",
+        "bounds"
+      ],
+      "fn": "render",
+      "input": {
+        "template": {
+          "fancyTemplate": 1,
+          "writer": "fancy-screens",
+          "variables": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "document": {
+            "type": "heading",
+            "children": [
+              "{{ name }}"
+            ]
+          }
+        },
+        "data": {
+          "name": "abcdef"
+        },
+        "options": {
+          "screenFields": {
+            "heading": [
+              {
+                "path": "children.*",
+                "encode": "text"
+              }
+            ]
+          },
+          "limits": {
+            "outputBytes": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "code": "RENDER_TOO_LARGE",
+        "path": ""
+      },
+      "notes": "Authored from fancy-template SPEC.md section 9.1; no runtime output used."
+    }
+  ]
+}

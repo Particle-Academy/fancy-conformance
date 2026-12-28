@@ -137,6 +137,12 @@ out — an unset or wrong value still fails the run.
 
 ## Adding a suite
 
+`template/screens` is authored from fancy-template SPEC.md section 9.1 and the
+approved screens-writer contract. Its generator contains the expected values;
+never replace them with an implementation's output. The three consuming legs
+inventory the exact ids. Guard sabotages live in fancy-template, so no copy of
+the template engine belongs in this fixture repository.
+
 1. `suites/<capability>/manifest.json` — declare the contract, the reference
    language, and every known implementation.
 2. `cases.json` — rows. Give each one a `notes` if it exists to catch something

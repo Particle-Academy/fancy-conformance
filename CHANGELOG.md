@@ -12,6 +12,10 @@ promising otherwise until 1.0.
 
 ### Added
 
+- 112 authored `template/screens` rows for app-owned field lists, node scoping,
+  typed chart values, unsafe paths and repeated schema ids. Expected values
+  come from fancy-template's approved contract, before its three implementations.
+
 - Eighteen authored `last-word/revisions` rows for semantic accepted-summary
   counts, exact bookmark points after deletion/move acceptance, and default
   reads of nested deletions, hidden bookmarks, bands, footnotes and text boxes.
