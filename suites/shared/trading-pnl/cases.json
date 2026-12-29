@@ -359,6 +359,269 @@
         "qty": "-10"
       },
       "notes": "Sign convention: a short position is a NEGATIVE quantity and profits as the mark falls."
+    },
+    {
+      "id": "0012-average-uneven-close-all",
+      "title": "average: buy 1000@10.00, buy 2000@10.01, sell 3000@10.01",
+      "since": "0.75.0",
+      "tags": [
+        "costBasis",
+        "average",
+        "rounding",
+        "hazard"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "average",
+        "contractType": "linear",
+        "multiplier": "1",
+        "moneyExp": 2,
+        "mark": "10.01",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "1000",
+            "price": "10.00",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "2000",
+            "price": "10.01",
+            "at": 2
+          },
+          {
+            "side": "sell",
+            "qty": "3000",
+            "price": "10.01",
+            "at": 3
+          }
+        ]
+      },
+      "expected": {
+        "realised": "10.00",
+        "unrealised": "0.00",
+        "qty": "0"
+      },
+      "notes": "Cost 10,000 + 20,020 = 30,020; proceeds 30,030; profit 10. The average is 10.00666..., which two decimals cannot hold: rounding it to 10.01 before multiplying by the position reports 0.00. Keep the exact cost, round only the result."
+    },
+    {
+      "id": "0013-fifo-uneven-close-all-control",
+      "title": "fifo, same fills: a position closed in full realises the same profit under every basis",
+      "since": "0.75.0",
+      "tags": [
+        "costBasis",
+        "fifo",
+        "control"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "fifo",
+        "contractType": "linear",
+        "multiplier": "1",
+        "moneyExp": 2,
+        "mark": "10.01",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "1000",
+            "price": "10.00",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "2000",
+            "price": "10.01",
+            "at": 2
+          },
+          {
+            "side": "sell",
+            "qty": "3000",
+            "price": "10.01",
+            "at": 3
+          }
+        ]
+      },
+      "expected": {
+        "realised": "10.00",
+        "unrealised": "0.00",
+        "qty": "0"
+      },
+      "notes": "CONTROL for 0012. The bases disagree about WHEN profit is realised, never about the total once the position is flat."
+    },
+    {
+      "id": "0014-average-uneven-unrealised",
+      "title": "average: buy 1000@10.00, buy 2000@10.01, mark 10.01",
+      "since": "0.75.0",
+      "tags": [
+        "costBasis",
+        "average",
+        "rounding",
+        "hazard"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "average",
+        "contractType": "linear",
+        "multiplier": "1",
+        "moneyExp": 2,
+        "mark": "10.01",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "1000",
+            "price": "10.00",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "2000",
+            "price": "10.01",
+            "at": 2
+          }
+        ]
+      },
+      "expected": {
+        "realised": "0.00",
+        "unrealised": "10.00",
+        "qty": "3000"
+      },
+      "notes": "The open half of 0012: 3,000 x 10.01 - 30,020 = 10. A rounded average reports 0.00."
+    },
+    {
+      "id": "0015-average-uneven-partial",
+      "title": "average: buy 1000@10.00, buy 2000@10.01, sell 1500@10.01, mark 10.01",
+      "since": "0.75.0",
+      "tags": [
+        "costBasis",
+        "average",
+        "rounding",
+        "hazard"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "average",
+        "contractType": "linear",
+        "multiplier": "1",
+        "moneyExp": 2,
+        "mark": "10.01",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "1000",
+            "price": "10.00",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "2000",
+            "price": "10.01",
+            "at": 2
+          },
+          {
+            "side": "sell",
+            "qty": "1500",
+            "price": "10.01",
+            "at": 3
+          }
+        ]
+      },
+      "expected": {
+        "realised": "5.00",
+        "unrealised": "5.00",
+        "qty": "1500"
+      },
+      "notes": "Selling half relieves half the cost: 15,010 against 15,015 is 5 realised, and the same is left open. The remaining half must keep its exact cost too."
+    },
+    {
+      "id": "0016-average-uneven-flip",
+      "title": "average: buy 1000@10.00, buy 2000@10.01, sell 4000@10.01 closes 3000 and opens a short of 1000",
+      "since": "0.75.0",
+      "tags": [
+        "flip",
+        "average",
+        "rounding",
+        "hazard"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "average",
+        "contractType": "linear",
+        "multiplier": "1",
+        "moneyExp": 2,
+        "mark": "10.01",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "1000",
+            "price": "10.00",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "2000",
+            "price": "10.01",
+            "at": 2
+          },
+          {
+            "side": "sell",
+            "qty": "4000",
+            "price": "10.01",
+            "at": 3
+          }
+        ]
+      },
+      "expected": {
+        "realised": "10.00",
+        "unrealised": "0.00",
+        "qty": "-1000"
+      },
+      "notes": "0012 followed by a new short based at the sell price, so nothing is unrealised at a mark of 10.01."
+    },
+    {
+      "id": "0017-inverse-average-two-prices",
+      "title": "inverse, average: buy 100@100, buy 100@200, sell 200@200",
+      "since": "0.75.0",
+      "tags": [
+        "inverse",
+        "average",
+        "nonlinear",
+        "hazard"
+      ],
+      "fn": "realisedAndUnrealised",
+      "input": {
+        "basis": "average",
+        "contractType": "inverse",
+        "multiplier": "1",
+        "moneyExp": 8,
+        "mark": "200",
+        "fills": [
+          {
+            "side": "buy",
+            "qty": "100",
+            "price": "100",
+            "at": 1
+          },
+          {
+            "side": "buy",
+            "qty": "100",
+            "price": "200",
+            "at": 2
+          },
+          {
+            "side": "sell",
+            "qty": "200",
+            "price": "200",
+            "at": 3
+          }
+        ]
+      },
+      "expected": {
+        "realised": "0.50000000",
+        "unrealised": "0.00000000",
+        "qty": "0"
+      },
+      "notes": "100 x (1/100 - 1/200) + 100 x (1/200 - 1/200) = 0.5. An inverse contract's value is qty / price, so its break-even price is the harmonic mean (133.33...), not the arithmetic 150: averaging the prices reports 0.33333333."
     }
   ]
 }

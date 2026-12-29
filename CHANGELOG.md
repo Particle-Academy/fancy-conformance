@@ -10,6 +10,16 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Six `shared/trading-pnl` rows for average cost when the average price does not
+  divide evenly, and for an inverse position opened at two prices. Buying 1,000 at
+  10.00 and 2,000 at 10.01 and selling all of it at 10.01 is a profit of `10.00`; a
+  rounded average reports `0.00`. The expected values are worked out by hand in each
+  row's note. fancy-trading-js 0.3.0 passes them and 0.2.1 fails five; the sixth is a
+  FIFO control. The 11 earlier rows are unchanged. **What to do:** if you run this
+  suite, keep an average-cost lot's exact total cost and round only the result.
+
 ## [0.74.0] - 2026-12-28
 
 ### Added
