@@ -212,7 +212,7 @@ function numberOf(field: string, m: Mutations): { value: number; decimals: numbe
   if (m.anyNumeric && field.trim() !== "" && Number.isFinite(Number(field))) return { value: Number(field), decimals: 0 };
   const [, sign, whole, frac] = /^(-?)(0|[1-9]\d*)(?:\.(\d+))?$/.exec(field) ?? [];
   if (whole === undefined) return null;
-  const digits = (whole + (frac ?? "")).replace(/^0+/, "").replace(frac ? /0+$/ : /$^/, "");
+  const digits = (whole + (frac ?? "").replace(/0+$/, "")).replace(/^0+/, "");
   if (digits.length > 15 || (frac?.length ?? 0) > 14 || (frac !== undefined && frac.length > 10 && frac.endsWith("0"))) return null;
   if (sign && digits === "") return null;
   return { value: Number(field), decimals: frac?.length ?? 0 };
