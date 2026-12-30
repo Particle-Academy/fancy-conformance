@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/formula-result",
+  "cases": [
+    {
+      "id": "0001-the-result-12-5",
+      "title": "the result 12.5",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": 12.5
+      },
+      "expected": {
+        "type": "",
+        "value": 12.5
+      }
+    },
+    {
+      "id": "0002-the-result-7",
+      "title": "the result 7",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": 7
+      },
+      "expected": {
+        "type": "",
+        "value": 7
+      }
+    },
+    {
+      "id": "0003-the-result-true",
+      "title": "the result true",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": true
+      },
+      "expected": {
+        "type": "b",
+        "value": true
+      }
+    },
+    {
+      "id": "0004-the-result-false",
+      "title": "the result false",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": false
+      },
+      "expected": {
+        "type": "b",
+        "value": false
+      }
+    },
+    {
+      "id": "0005-the-result-abc",
+      "title": "the result \"abc\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "abc"
+      },
+      "expected": {
+        "type": "str",
+        "value": "abc"
+      }
+    },
+    {
+      "id": "0006-the-result-007",
+      "title": "the result \"007\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "007"
+      },
+      "expected": {
+        "type": "str",
+        "value": "007"
+      },
+      "notes": "Digits that are text stay text."
+    },
+    {
+      "id": "0007-the-result-12",
+      "title": "the result \"12\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "12"
+      },
+      "expected": {
+        "type": "str",
+        "value": "12"
+      }
+    },
+    {
+      "id": "0008-the-result-a-b-c",
+      "title": "the result \"a < b & c\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "a < b & c"
+      },
+      "expected": {
+        "type": "str",
+        "value": "a < b & c"
+      }
+    },
+    {
+      "id": "0009-the-result-n-a",
+      "title": "the result \"#N/A\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "#N/A"
+      },
+      "expected": {
+        "type": "e",
+        "value": "#N/A"
+      },
+      "notes": "An error stored as text no longer counts as an error: ISNA is FALSE and SUM ignores it."
+    },
+    {
+      "id": "0010-the-result-div-0",
+      "title": "the result \"#DIV/0!\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "#DIV/0!"
+      },
+      "expected": {
+        "type": "e",
+        "value": "#DIV/0!"
+      }
+    },
+    {
+      "id": "0011-the-result-hashtag",
+      "title": "the result \"#hashtag\"",
+      "since": "0.75.0",
+      "tags": [
+        "formula-result"
+      ],
+      "fn": "storeResult",
+      "input": {
+        "value": "#hashtag"
+      },
+      "expected": {
+        "type": "str",
+        "value": "#hashtag"
+      },
+      "notes": "Text that begins with # is not an error."
+    }
+  ]
+}

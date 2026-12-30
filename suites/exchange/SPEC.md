@@ -213,7 +213,7 @@ list.
 | `chart-as-table` | approximated | a chart was carried as its data table (host option) |
 | `code-as-text` | approximated | a code block became a paragraph of one `code` run |
 | `csv-escaped` | approximated | a CSV field was prefixed with `'` (section 12) |
-| `format-approximated` | approximated | a foreign number format became `{kind:"number"}` |
+| `format-approximated` | approximated | a number format code that the portable format does not show exactly, or a date layout (section 6.3) |
 | `formula-as-value` | approximated | a formula was written as its value |
 | `formula-uncomputed` | approximated | a formula had no cached value; the cell is `empty` |
 | `header-rows-flattened` | approximated | header rows beyond the first, or non-leading header rows, became body rows |
@@ -273,6 +273,51 @@ date part; a `date` value shown with `kind: "datetime"` displays `00:00:00`. A
 number with a date kind, or a date with a number kind, displays canonical(v).
 
 `bool`, `string`, `error` and `empty` ignore the format.
+
+### 6.3 A raw number format code
+
+Since 0.75.0. A file's number format is a code (`0.00`, `#,##0.00;(#,##0.00)`,
+`0 "kg"`), and most codes are not one of section 6.2's layouts. A number shown by
+such a code gets the closest portable format, `text` with what the file shows, and
+`format-approximated` only where the two differ.
+
+The code is split into sections at `;`, outside quoted text, brackets and escapes.
+The format comes from the FIRST section:
+
+- `kind` is `percent` when the section has a `%`, else `currency` when the reader
+  named one (`currency` beside the code, three capitals), else `number`. A sign the
+  reader did not name is never a currency: section 6.2 shows a currency with no name
+  as dollars.
+- `decimals` is the number of `0`, `#` and `?` after the point, at most 10.
+
+`text` comes from the section that shows the value: the second of two or more for a
+negative number, the third of three or more for zero, else the first.
+
+- The value is rounded as in 6.2 step 3, after moving the point two places for `%`.
+- Whole digits are padded with zeros to the number of digit places from the first
+  `0` on, and are grouped by `,` only when a comma stands between two of them.
+- A trailing zero under `#` shows as nothing and under `?` as a space.
+- Quoted text, `\x` and any other character are shown where they stand. `[$kr-41D]`
+  shows `kr`. `_x` is a space, and `* ` (fill) is nothing. Spaces at both ends are
+  then removed.
+- Only a code of ONE section adds a minus, in front of everything, and not when every
+  digit is zero. Another section shows a negative by its own means.
+
+It is exact, and not reported, when `text` equals display(t, v, format) and the
+section has no colour. When `text` would be empty (a section that hides the value),
+or a section has a condition (`[>100]`), or the section that shows the value cannot be
+worked out, `text` is display(t, v, format) and it is reported.
+
+A code whose first section cannot be worked out keeps the fallback:
+`{kind: "number"}` without `decimals`, `text` canonical(v), reported. Those are
+exponents, fractions, scaling (`0,` shows thousands), digits split by text
+(`000-000`), elapsed time, a section with no digits, letters outside quotes, an
+unclosed quote or bracket, and a fill with a character other than a space.
+
+A date's own layout (`dd/mm/yyyy`) is not carried: `text` follows 6.2, and it is
+reported.
+
+Codes come from untrusted files: work out a code in one pass over its characters.
 
 ## 7. Validation (`exchange/content`)
 
@@ -457,11 +502,13 @@ raw code of a number format the reader does not recognise).
   `#REF!`, `#NAME?`, `#NUM!`, `#N/A`, `#SPILL!`, `#CALC!` is `t: "error"`); no
   `computedValue` is `{t: "empty", formula}` (`formula-uncomputed`). Otherwise
   `value` by JSON type; a string under a `date` / `datetime` displayFormat
-  that matches section 3.2's pattern is `t: "date"` / `"datetime"`.
+  that matches one of section 3.2's patterns is `t: "date"` or `"datetime"`, by the
+  shape of the VALUE: a value with a time under a `date` format keeps its time.
 - Format: `number`, `currency`, `percentage` (as `percent`), `date`,
   `datetime`, `text` map across with their `decimals` and `currency`; `auto`
-  is no format. A `formatCode` on a number is `{kind: "number"}` and its text
-  is canonical(v) (`format-approximated`). Formats are emitted only on
+  is no format. A `formatCode` on a number, with no displayFormat or `auto`,
+  follows section 6.3; with another displayFormat it is ignored, as the writer
+  ignores it. A `formatCode` beside `date` / `datetime` is `format-approximated`. Formats are emitted only on
   `number`, `date` and `datetime` cells. `text` is display(t, v, format) when
   it differs from canonical(v).
 - `bold`/`italic` become a single run over the display string (when that is

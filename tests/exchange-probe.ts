@@ -248,6 +248,114 @@ export function display(t: string, v: J, fmt: J, m: Mutations = {}): string {
 const displayOf = (cell: J): string => cell.text ?? canonical(cell.t, cell.v);
 
 // ---------------------------------------------------------------------------
+// a number shown by a raw format code (SPEC 6.3)
+// ---------------------------------------------------------------------------
+
+interface Section {
+  before: string;
+  after: string;
+  places: string;
+  zeros: number;
+  point: boolean;
+  grouped: boolean;
+  percent: boolean;
+  number: boolean;
+  condition: boolean;
+  colour: boolean;
+}
+
+/** The sections of a code; null for one that is not worked out. */
+function codeSections(code: string): Array<Section | null> {
+  const blank = (): Section => ({ before: "", after: "", places: "", zeros: 0, point: false, grouped: false, percent: false, number: false, condition: false, colour: false });
+  const chars = [...code];
+  const out: Array<Section | null> = [];
+  let s = blank();
+  let bad = false, comma = false, ended = false;
+  const literal = (text: string): void => {
+    if (s.number || s.point) {
+      s.after += text;
+      ended = true;
+    } else s.before += text;
+  };
+  for (let i = 0; i <= chars.length; i++) {
+    const ch = chars[i] ?? ";";
+    if (ch === ";") {
+      out.push(bad || comma || (s.point && !s.number) ? null : s);
+      s = blank();
+      bad = comma = ended = false;
+    } else if (ch === '"' || ch === "[") {
+      const end = chars.indexOf(ch === '"' ? '"' : "]", i + 1);
+      if (end < 0) return [...out, null];
+      const text = chars.slice(i + 1, end).join("");
+      i = end;
+      if (ch === '"') literal(text);
+      else if (text.startsWith("$")) literal(text.slice(1).split("-")[0]!);
+      else if (/^[<>=]/.test(text)) s.condition = true;
+      else if (/^(h+|m+|s+)$/i.test(text)) bad = true;
+      else s.colour = true;
+    } else if (ch === "\\") literal(chars[++i] ?? "");
+    else if (ch === "_") {
+      i++;
+      literal(" ");
+    } else if (ch === "*") bad ||= (chars[++i] ?? " ") !== " ";
+    else if ("0#?".includes(ch)) {
+      bad ||= ended;
+      s.number = true;
+      if (s.point) s.places += ch;
+      else {
+        s.grouped ||= comma;
+        if (ch === "0" || s.zeros > 0) s.zeros++;
+      }
+      comma = false;
+    } else if (ch === ",") {
+      bad ||= !s.number || s.point || ended;
+      comma = true;
+    } else if (ch === ".") {
+      bad ||= s.point || comma || ended;
+      s.point = true;
+    } else if (ch === "%") {
+      bad ||= s.percent;
+      s.percent = true;
+      literal("%");
+    } else if (ch === "@" || (ch === "/" && s.number) || /^[A-Za-z]$/.test(ch)) bad = true;
+    else literal(ch);
+  }
+  return out;
+}
+
+/** The closest portable format and the text the file shows, or null (the fallback). */
+export function codeFormat(code: string, currency: string | null, v: number, m: Mutations = {}): { format: J; text: string; exact: boolean } | null {
+  const sections = codeSections(code);
+  const first = sections[0];
+  if (!first?.number) return null;
+  const format: J = { kind: first.percent ? "percent" : currency ? "currency" : "number", decimals: m.codeDecimalsUnbounded ? first.places.length : Math.min(10, first.places.length) };
+  if (format.kind === "currency") format.currency = currency;
+  const portable = display("number", v, format);
+  if (m.codeTextPortable) return { format, text: portable, exact: true };
+
+  const n = sections.length;
+  const s = sections.some((x) => x?.condition) ? null : sections[n > 1 && v < 0 && !m.codeFirstSection ? 1 : n > 2 && v === 0 ? 2 : 0]!;
+  if (s === null) return { format, text: portable, exact: false };
+  let shown = "";
+  if (s.number) {
+    let d = plainDecimal(v);
+    if (s.percent) {
+      const [w, f = ""] = d.split(".") as [string, string?];
+      const ff = f.padEnd(2, "0");
+      d = w + ff.slice(0, 2) + (ff.length > 2 ? "." + ff.slice(2) : "");
+    }
+    let [whole, frac = ""] = roundDecimal(d, s.places.length, false).split(".") as [string, string?];
+    whole = whole.replace(/^0+/, "").padStart(m.codeNoLeadingZeros ? 1 : s.zeros, "0");
+    if (s.grouped || m.codeAlwaysGrouped) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    for (let i = frac.length - 1; i >= 0 && frac[i] === "0" && s.places[i] !== "0" && !m.codeOptionalShown; i--) frac = frac.slice(0, i) + (s.places[i] === "?" ? " " : "") + frac.slice(i + 1);
+    shown = s.point ? `${whole}.${frac}` : whole;
+  }
+  const minus = (n === 1 || m.codeDoubleMinus) && v < 0 && /[1-9]/.test(shown) ? "-" : "";
+  const text = (minus + s.before + shown + s.after).replace(/^ +| +$/g, "");
+  return { format, text: text || portable, exact: text === portable && (!s.colour || !!m.codeColourSilent) };
+}
+
+// ---------------------------------------------------------------------------
 // validation (SPEC 7, 9)
 // ---------------------------------------------------------------------------
 
@@ -1026,33 +1134,39 @@ function mapHsCell(raw: J, cp: string, guard: Guard, rep: Report, limits: Record
   else if (typeof value === "boolean") out = { t: "bool", v: value };
   else if (typeof value === "number") out = { t: "number", v: value };
   else if (hasFormula && ERRORS.includes(value) && !m.noErrorType) out = { t: "error", v: value };
-  else if (f.displayFormat === "date" && isDate(value)) out = { t: "date", v: value };
-  else if (f.displayFormat === "datetime" && isDateTime(value)) out = { t: "datetime", v: value };
+  else if ((f.displayFormat === "date" || f.displayFormat === "datetime") && isDate(value)) out = { t: "date", v: value };
+  else if ((f.displayFormat === "datetime" || (f.displayFormat === "date" && !m.dateTimeAsText)) && isDateTime(value)) out = { t: "datetime", v: value };
   else if (m.stringPromoted && value.startsWith("=")) out = { t: "empty", formula: value.slice(1) };
   else out = { t: "string", v: value };
   if (hasFormula) out.formula = raw.formula;
 
-  let approximated = false;
+  // What the file shows, for a format section 6.2 has no name for (SPEC 6.3).
+  let sourceText: string | null = null;
+  const code = typeof f.formatCode === "string" && f.formatCode !== "" ? f.formatCode : null;
+  const named = f.displayFormat !== undefined && f.displayFormat !== "auto" && !m.codeOverDisplayFormat;
   if (out.t === "number") {
-    if (typeof f.formatCode === "string") {
-      out.format = { kind: "number" };
-      approximated = !m.formatForeign;
-      rep.add("format-approximated", cp);
+    if (code !== null && !named) {
+      const currency = m.codeCurrencyDefaultsToUsd && code.includes('"kr"') ? "USD" : /^[A-Z]{3}$/.test(f.currency ?? "") ? f.currency : null;
+      const of = m.codeAsPlainNumber ? null : codeFormat(code, currency, out.v, m);
+      out.format = of?.format ?? { kind: "number" };
+      sourceText = of ? guard.strip(of.text) : m.formatForeign ? null : canonical("number", out.v);
+      if (!of?.exact || m.codeAlwaysReported) rep.add("format-approximated", cp);
     } else if (DF[f.displayFormat]) {
       out.format = { kind: DF[f.displayFormat] };
       if (f.decimals !== undefined) out.format.decimals = f.decimals;
       if (f.currency !== undefined) out.format.currency = f.currency;
     }
-  } else if ((out.t === "date" || out.t === "datetime") && DF[f.displayFormat]) out.format = { kind: DF[f.displayFormat] };
+  } else if ((out.t === "date" || out.t === "datetime") && DF[f.displayFormat]) {
+    out.format = { kind: DF[f.displayFormat] };
+    if (code !== null && !m.dateLayoutSilent) rep.add("format-approximated", cp);
+  }
   let truncated = false;
   if (out.t === "string" && utf8Len(out.v) > limits.cellBytes!) {
     out.v = truncateCell(out.v, limits.cellBytes!).text;
     rep.add("cell-truncated", cp);
     truncated = true;
   }
-  // A foreign format's best-effort text is canonical(v) (SPEC 10.1), never the
-  // approximated {kind: "number"} formatted at its 0-place default.
-  const shown = out.format && !approximated ? display(out.t, out.v, out.format) : canonical(out.t, out.v);
+  const shown = sourceText !== null ? sourceText : out.format ? display(out.t, out.v, out.format) : canonical(out.t, out.v);
   if (out.format && shown !== canonical(out.t, out.v)) out.text = shown;
   if ((f.bold || f.italic) && shown !== "" && !truncated) {
     const run: J = { text: shown };

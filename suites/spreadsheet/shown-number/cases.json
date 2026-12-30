@@ -1,0 +1,453 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/shown-number",
+  "cases": [
+    {
+      "id": "0001-two-places",
+      "title": "two places",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 12.5,
+        "format": {
+          "formatCode": "0.00"
+        }
+      },
+      "expected": "12.50"
+    },
+    {
+      "id": "0002-no-thousands-separator",
+      "title": "no thousands separator",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.56,
+        "format": {
+          "formatCode": "0.00"
+        }
+      },
+      "expected": "1234.56"
+    },
+    {
+      "id": "0003-a-year",
+      "title": "a year",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 2024,
+        "format": {
+          "formatCode": "0"
+        }
+      },
+      "expected": "2024",
+      "notes": "2,024 is not a year."
+    },
+    {
+      "id": "0004-half-away-from-zero",
+      "title": "half away from zero",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1.005,
+        "format": {
+          "formatCode": "0.00"
+        }
+      },
+      "expected": "1.01",
+      "notes": "The double is a little under 1.005. Rounding it in binary shows 1.00."
+    },
+    {
+      "id": "0005-no-minus-on-nothing",
+      "title": "no minus on nothing",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -0.04,
+        "format": {
+          "formatCode": "0.0"
+        }
+      },
+      "expected": "0.0"
+    },
+    {
+      "id": "0006-brackets-positive",
+      "title": "brackets, positive",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.5,
+        "format": {
+          "formatCode": "#,##0.00;(#,##0.00)"
+        }
+      },
+      "expected": "1,234.50"
+    },
+    {
+      "id": "0007-brackets-negative",
+      "title": "brackets, negative",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1234.5,
+        "format": {
+          "formatCode": "#,##0.00;(#,##0.00)"
+        }
+      },
+      "expected": "(1,234.50)",
+      "notes": "The brackets are the sign; no minus beside them."
+    },
+    {
+      "id": "0008-red-and-brackets-negative",
+      "title": "red and brackets, negative",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1234.56,
+        "format": {
+          "formatCode": "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)",
+          "currency": "USD"
+        }
+      },
+      "expected": "($1,234.56)"
+    },
+    {
+      "id": "0009-a-sign-with-a-locale",
+      "title": "a sign with a locale",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1234.5,
+        "format": {
+          "formatCode": "[$NZ$-1409]#,##0.00",
+          "currency": "NZD"
+        }
+      },
+      "expected": "-NZ$1,234.50",
+      "notes": "The minus goes before the sign."
+    },
+    {
+      "id": "0010-a-sign-after-the-number",
+      "title": "a sign after the number",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.5,
+        "format": {
+          "formatCode": "#,##0.00 \"€\"",
+          "currency": "EUR"
+        }
+      },
+      "expected": "1,234.50 €"
+    },
+    {
+      "id": "0011-a-sign-nobody-can-name",
+      "title": "a sign nobody can name",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234,
+        "format": {
+          "formatCode": "\"kr\"#,##0"
+        }
+      },
+      "expected": "kr1,234"
+    },
+    {
+      "id": "0012-a-word-before",
+      "title": "a word before",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1235,
+        "format": {
+          "formatCode": "\"Qty \"0"
+        }
+      },
+      "expected": "-Qty 1235"
+    },
+    {
+      "id": "0013-a-word-after",
+      "title": "a word after",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 5,
+        "format": {
+          "formatCode": "0 \"kg\""
+        }
+      },
+      "expected": "5 kg"
+    },
+    {
+      "id": "0014-escaped-letters",
+      "title": "escaped letters",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 5,
+        "format": {
+          "formatCode": "0\\ \\k\\g"
+        }
+      },
+      "expected": "5 kg"
+    },
+    {
+      "id": "0015-accounting",
+      "title": "accounting",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.5,
+        "format": {
+          "formatCode": "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"
+        }
+      },
+      "expected": "1,234.50"
+    },
+    {
+      "id": "0016-accounting-negative",
+      "title": "accounting, negative",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1234.5,
+        "format": {
+          "formatCode": "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"
+        }
+      },
+      "expected": "(1,234.50)"
+    },
+    {
+      "id": "0017-accounting-zero",
+      "title": "accounting, zero",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 0,
+        "format": {
+          "formatCode": "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"
+        }
+      },
+      "expected": "-"
+    },
+    {
+      "id": "0018-a-percentage",
+      "title": "a percentage",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 0.145,
+        "format": {
+          "formatCode": "0.0%"
+        }
+      },
+      "expected": "14.5%",
+      "notes": "Multiplying the double by 100 gives 14.499999999999998."
+    },
+    {
+      "id": "0019-a-percentage-with-a-space",
+      "title": "a percentage with a space",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 0.125,
+        "format": {
+          "formatCode": "0.00 %"
+        }
+      },
+      "expected": "12.50 %"
+    },
+    {
+      "id": "0020-leading-zeros",
+      "title": "leading zeros",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 42,
+        "format": {
+          "formatCode": "00000"
+        }
+      },
+      "expected": "00042"
+    },
+    {
+      "id": "0021-an-optional-digit-that-is-not-there",
+      "title": "an optional digit that is not there",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1.5,
+        "format": {
+          "formatCode": "0.##"
+        }
+      },
+      "expected": "1.5"
+    },
+    {
+      "id": "0022-more-places-than-the-number-has",
+      "title": "more places than the number has",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 0.5,
+        "format": {
+          "formatCode": "0.000000000000"
+        }
+      },
+      "expected": "0.500000000000"
+    },
+    {
+      "id": "0023-a-fraction-shows-the-plain-value",
+      "title": "a fraction shows the plain value",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 0.5,
+        "format": {
+          "formatCode": "# ?/?"
+        }
+      },
+      "expected": "0.5",
+      "notes": "Neither works it out, and a plain value is right where a guess is not."
+    },
+    {
+      "id": "0024-elapsed-time-on-a-number-shows-the-plain-value",
+      "title": "elapsed time on a number shows the plain value",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1.5,
+        "format": {
+          "formatCode": "[h]:mm"
+        }
+      },
+      "expected": "1.5"
+    },
+    {
+      "id": "0025-displayformat-number",
+      "title": "displayFormat number",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.5,
+        "format": {
+          "displayFormat": "number",
+          "decimals": 1
+        }
+      },
+      "expected": "1,234.5"
+    },
+    {
+      "id": "0026-displayformat-currency",
+      "title": "displayFormat currency",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": -1235,
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "NZD"
+        }
+      },
+      "expected": "-NZD 1,235.00"
+    },
+    {
+      "id": "0027-displayformat-before-formatcode",
+      "title": "displayFormat before formatCode",
+      "since": "0.75.0",
+      "tags": [
+        "shown-number"
+      ],
+      "fn": "show",
+      "input": {
+        "value": 1234.5,
+        "format": {
+          "displayFormat": "number",
+          "decimals": 1,
+          "formatCode": "0.000"
+        }
+      },
+      "expected": "1,234.5",
+      "notes": "As the writer decides it."
+    }
+  ]
+}

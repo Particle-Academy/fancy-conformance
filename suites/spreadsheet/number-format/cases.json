@@ -1,0 +1,999 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/number-format",
+  "cases": [
+    {
+      "id": "0001-number-2",
+      "title": "the code #,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "number",
+          "decimals": 2
+        },
+        "rewrites": "#,##0.00"
+      }
+    },
+    {
+      "id": "0002-number-0",
+      "title": "the code #,##0;-#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0;-#,##0"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "number",
+          "decimals": 0
+        },
+        "rewrites": "#,##0"
+      }
+    },
+    {
+      "id": "0003-number-2",
+      "title": "the code #,##0.00;-#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00;-#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "number",
+          "decimals": 2
+        },
+        "rewrites": "#,##0.00"
+      },
+      "notes": "The second section says what one section says already."
+    },
+    {
+      "id": "0004-percentage-2",
+      "title": "the code 0.00%",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.00%"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "percentage",
+          "decimals": 2
+        },
+        "rewrites": "0.00%"
+      }
+    },
+    {
+      "id": "0005-percentage-1",
+      "title": "the code 0.0%;-0.0%",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.0%;-0.0%"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "percentage",
+          "decimals": 1
+        },
+        "rewrites": "0.0%"
+      }
+    },
+    {
+      "id": "0006-currency-usd-2",
+      "title": "the code \"$\"#,##0.00;-\"$\"#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"$\"#,##0.00;-\"$\"#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "USD"
+        },
+        "rewrites": "\"$\"#,##0.00;-\"$\"#,##0.00"
+      }
+    },
+    {
+      "id": "0007-currency-eur-0",
+      "title": "the code \"€\"#,##0;-\"€\"#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"€\"#,##0;-\"€\"#,##0"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 0,
+          "currency": "EUR"
+        },
+        "rewrites": "\"€\"#,##0;-\"€\"#,##0"
+      }
+    },
+    {
+      "id": "0008-currency-cny-2",
+      "title": "the code [$¥-804]#,##0.00;-[$¥-804]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$¥-804]#,##0.00;-[$¥-804]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "CNY"
+        },
+        "rewrites": "[$¥-804]#,##0.00;-[$¥-804]#,##0.00"
+      }
+    },
+    {
+      "id": "0009-currency-btc-4",
+      "title": "the code \"BTC \"#,##0.0000;-\"BTC \"#,##0.0000",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"BTC \"#,##0.0000;-\"BTC \"#,##0.0000"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 4,
+          "currency": "BTC"
+        },
+        "rewrites": "\"BTC \"#,##0.0000;-\"BTC \"#,##0.0000"
+      }
+    },
+    {
+      "id": "0010-currency-nzd-2",
+      "title": "the code \"NZD \"#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"NZD \"#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "NZD"
+        },
+        "rewrites": "\"NZD \"#,##0.00;-\"NZD \"#,##0.00"
+      },
+      "notes": "One section: the writer writes the negative section out, which shows the same."
+    },
+    {
+      "id": "0011-currency-usd-2",
+      "title": "the code \"$\"#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"$\"#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "USD"
+        },
+        "rewrites": "\"$\"#,##0.00;-\"$\"#,##0.00"
+      }
+    },
+    {
+      "id": "0012-code",
+      "title": "the code 0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0"
+        },
+        "rewrites": "0"
+      }
+    },
+    {
+      "id": "0013-code",
+      "title": "the code 0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.00"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0.00"
+        },
+        "rewrites": "0.00"
+      },
+      "notes": "No thousands separator, so it is not {displayFormat: number}: 2024 would become 2,024."
+    },
+    {
+      "id": "0014-code",
+      "title": "the code 00000",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "00000"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "00000"
+        },
+        "rewrites": "00000"
+      }
+    },
+    {
+      "id": "0015-code",
+      "title": "the code 0.0#",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.0#"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0.0#"
+        },
+        "rewrites": "0.0#"
+      }
+    },
+    {
+      "id": "0016-code",
+      "title": "the code #,###",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,###"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,###"
+        },
+        "rewrites": "#,###"
+      }
+    },
+    {
+      "id": "0017-code",
+      "title": "the code 0,",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0,"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0,"
+        },
+        "rewrites": "0,"
+      },
+      "notes": "Shows thousands: 1234 is shown as 1."
+    },
+    {
+      "id": "0018-code",
+      "title": "the code #,##0,,\"M\"",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0,,\"M\""
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0,,\"M\""
+        },
+        "rewrites": "#,##0,,\"M\""
+      }
+    },
+    {
+      "id": "0019-code",
+      "title": "the code 0.00E+00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.00E+00"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0.00E+00"
+        },
+        "rewrites": "0.00E+00"
+      }
+    },
+    {
+      "id": "0020-code",
+      "title": "the code # ?/?",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "# ?/?"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "# ?/?"
+        },
+        "rewrites": "# ?/?"
+      }
+    },
+    {
+      "id": "0021-code",
+      "title": "the code #,##0;(#,##0)",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0;(#,##0)"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0;(#,##0)"
+        },
+        "rewrites": "#,##0;(#,##0)"
+      },
+      "notes": "Reading the first section alone turns (5) into -5."
+    },
+    {
+      "id": "0022-code",
+      "title": "the code #,##0_);[Red]\\(#,##0\\)",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0_);[Red]\\(#,##0\\)"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0_);[Red]\\(#,##0\\)"
+        },
+        "rewrites": "#,##0_);[Red]\\(#,##0\\)"
+      }
+    },
+    {
+      "id": "0023-code",
+      "title": "the code #,##0;[Red]-#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0;[Red]-#,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0;[Red]-#,##0"
+        },
+        "rewrites": "#,##0;[Red]-#,##0"
+      }
+    },
+    {
+      "id": "0024-code",
+      "title": "the code #,##0;-#,##0;\"-\"",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0;-#,##0;\"-\""
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0;-#,##0;\"-\""
+        },
+        "rewrites": "#,##0;-#,##0;\"-\""
+      }
+    },
+    {
+      "id": "0025-code",
+      "title": "the code #,##0%",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0%"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0%"
+        },
+        "rewrites": "#,##0%"
+      }
+    },
+    {
+      "id": "0026-code",
+      "title": "the code 0%;(0%)",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0%;(0%)"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0%;(0%)"
+        },
+        "rewrites": "0%;(0%)"
+      }
+    },
+    {
+      "id": "0027-code",
+      "title": "the code 0.00 %",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "0.00 %"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "0.00 %"
+        },
+        "rewrites": "0.00 %"
+      }
+    },
+    {
+      "id": "0028-code",
+      "title": "the code #,##0\\%",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0\\%"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0\\%"
+        },
+        "rewrites": "#,##0\\%"
+      }
+    },
+    {
+      "id": "0029-code",
+      "title": "the code #,##0_%",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0_%"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0_%"
+        },
+        "rewrites": "#,##0_%"
+      }
+    },
+    {
+      "id": "0030-code",
+      "title": "the code \"5% \"0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"5% \"0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"5% \"0"
+        },
+        "rewrites": "\"5% \"0"
+      }
+    },
+    {
+      "id": "0031-code-nzd",
+      "title": "the code [$NZ$-1409]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$NZ$-1409]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "NZD",
+          "formatCode": "[$NZ$-1409]#,##0.00"
+        },
+        "rewrites": "[$NZ$-1409]#,##0.00"
+      },
+      "notes": "The locale names the country; the sign alone would not."
+    },
+    {
+      "id": "0032-code-nzd",
+      "title": "the code [$NZD] #,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$NZD] #,##0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "NZD",
+          "formatCode": "[$NZD] #,##0.00"
+        },
+        "rewrites": "[$NZD] #,##0.00"
+      }
+    },
+    {
+      "id": "0033-code-usd",
+      "title": "the code [$$-409]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$$-409]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "USD",
+          "formatCode": "[$$-409]#,##0.00"
+        },
+        "rewrites": "[$$-409]#,##0.00"
+      }
+    },
+    {
+      "id": "0034-code-aud",
+      "title": "the code [$$-C09]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$$-C09]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "AUD",
+          "formatCode": "[$$-C09]#,##0.00"
+        },
+        "rewrites": "[$$-C09]#,##0.00"
+      }
+    },
+    {
+      "id": "0035-code-eur",
+      "title": "the code #,##0.00 [$€-407]",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00 [$€-407]"
+      },
+      "expected": {
+        "format": {
+          "currency": "EUR",
+          "formatCode": "#,##0.00 [$€-407]"
+        },
+        "rewrites": "#,##0.00 [$€-407]"
+      }
+    },
+    {
+      "id": "0036-code-jpy",
+      "title": "the code [$¥-411]#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$¥-411]#,##0"
+      },
+      "expected": {
+        "format": {
+          "currency": "JPY",
+          "formatCode": "[$¥-411]#,##0"
+        },
+        "rewrites": "[$¥-411]#,##0"
+      }
+    },
+    {
+      "id": "0037-code-sek",
+      "title": "the code #,##0.00\\ [$kr-41D]",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00\\ [$kr-41D]"
+      },
+      "expected": {
+        "format": {
+          "currency": "SEK",
+          "formatCode": "#,##0.00\\ [$kr-41D]"
+        },
+        "rewrites": "#,##0.00\\ [$kr-41D]"
+      }
+    },
+    {
+      "id": "0038-code-eur",
+      "title": "the code #,##0.00 \"€\"",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00 \"€\""
+      },
+      "expected": {
+        "format": {
+          "currency": "EUR",
+          "formatCode": "#,##0.00 \"€\""
+        },
+        "rewrites": "#,##0.00 \"€\""
+      }
+    },
+    {
+      "id": "0039-code-usd",
+      "title": "the code $#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "$#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "USD",
+          "formatCode": "$#,##0.00"
+        },
+        "rewrites": "$#,##0.00"
+      }
+    },
+    {
+      "id": "0040-code-usd",
+      "title": "the code \"$\"0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"$\"0.00"
+      },
+      "expected": {
+        "format": {
+          "currency": "USD",
+          "formatCode": "\"$\"0.00"
+        },
+        "rewrites": "\"$\"0.00"
+      }
+    },
+    {
+      "id": "0041-code-usd",
+      "title": "the code \"$\"#,##0.00_);(\"$\"#,##0.00)",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"$\"#,##0.00_);(\"$\"#,##0.00)"
+      },
+      "expected": {
+        "format": {
+          "currency": "USD",
+          "formatCode": "\"$\"#,##0.00_);(\"$\"#,##0.00)"
+        },
+        "rewrites": "\"$\"#,##0.00_);(\"$\"#,##0.00)"
+      }
+    },
+    {
+      "id": "0042-code-usd",
+      "title": "the code _(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"
+      },
+      "expected": {
+        "format": {
+          "currency": "USD",
+          "formatCode": "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"
+        },
+        "rewrites": "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"
+      }
+    },
+    {
+      "id": "0043-code",
+      "title": "the code \"kr\"#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"kr\"#,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"kr\"#,##0"
+        },
+        "rewrites": "\"kr\"#,##0"
+      },
+      "notes": "A currency with no name is read by every consumer as US dollars. It is a number with a code."
+    },
+    {
+      "id": "0044-code",
+      "title": "the code \"R$ \"#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"R$ \"#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"R$ \"#,##0.00"
+        },
+        "rewrites": "\"R$ \"#,##0.00"
+      }
+    },
+    {
+      "id": "0045-code",
+      "title": "the code [$$-2C0A]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$$-2C0A]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "[$$-2C0A]#,##0.00"
+        },
+        "rewrites": "[$$-2C0A]#,##0.00"
+      }
+    },
+    {
+      "id": "0046-code",
+      "title": "the code [$$]#,##0.00",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$$]#,##0.00"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "[$$]#,##0.00"
+        },
+        "rewrites": "[$$]#,##0.00"
+      },
+      "notes": "A dollar sign with no country: which dollar is not known."
+    },
+    {
+      "id": "0047-code",
+      "title": "the code [$¥] #,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$¥] #,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "[$¥] #,##0"
+        },
+        "rewrites": "[$¥] #,##0"
+      }
+    },
+    {
+      "id": "0048-code",
+      "title": "the code [$kr]#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "[$kr]#,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "[$kr]#,##0"
+        },
+        "rewrites": "[$kr]#,##0"
+      }
+    },
+    {
+      "id": "0049-code",
+      "title": "the code \"Qty \"0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"Qty \"0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"Qty \"0"
+        },
+        "rewrites": "\"Qty \"0"
+      }
+    },
+    {
+      "id": "0050-code",
+      "title": "the code \"QTY \"#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"QTY \"#,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"QTY \"#,##0"
+        },
+        "rewrites": "\"QTY \"#,##0"
+      }
+    },
+    {
+      "id": "0051-code",
+      "title": "the code \"USD\" #,##0 \"EUR\"",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"USD\" #,##0 \"EUR\""
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"USD\" #,##0 \"EUR\""
+        },
+        "rewrites": "\"USD\" #,##0 \"EUR\""
+      },
+      "notes": "Two currencies: neither is certain."
+    },
+    {
+      "id": "0052-code",
+      "title": "the code #,##0.00\"kr",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "#,##0.00\"kr"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "#,##0.00\"kr"
+        },
+        "rewrites": "#,##0.00\"kr"
+      },
+      "notes": "An unclosed quote. It comes back as it was, and reading it does not fail."
+    },
+    {
+      "id": "0053-code",
+      "title": "the code \"nzd \"#,##0;-\"nzd \"#,##0",
+      "since": "0.75.0",
+      "tags": [
+        "number-format"
+      ],
+      "fn": "readFormat",
+      "input": {
+        "code": "\"nzd \"#,##0;-\"nzd \"#,##0"
+      },
+      "expected": {
+        "format": {
+          "formatCode": "\"nzd \"#,##0;-\"nzd \"#,##0"
+        },
+        "rewrites": "\"nzd \"#,##0;-\"nzd \"#,##0"
+      }
+    }
+  ]
+}

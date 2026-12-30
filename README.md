@@ -77,6 +77,13 @@ verbatim.
 | `shared/expr` | 20 | `{{ }}` dot-path resolution and branch truthiness for fancy-flow node config |
 | `shared/image-header` | 16 | Image dimensions read from the header bytes, without an image library |
 | `shared/flow-run-identity` | 25 | fancy-flow's run/step identity: the idempotency key a retrying connector sends, and when a retry may still reuse it |
+| `spreadsheet/number-format` | 53 | A number format code in a file: which codes are a plain number, percentage or currency, which come back as they are, and which currency a sign names |
+| `spreadsheet/date-value` | 32 | A number under a date format: the time of day, the layout of the file, text in a date cell, and numbers no date can hold |
+| `spreadsheet/formula-result` | 11 | The stored result of a formula keeps its type |
+| `spreadsheet/round-trip` | 49 | A cell written to .xlsx and read back, with a reason on every row that does not come back as it was |
+| `spreadsheet/from-csv` | 31 | CSV text to typed columns and rows, where an id stays the id it was |
+| `spreadsheet/open-csv` | 27 | The values a CSV opens to, the same in the workbook grid and in a file |
+| `spreadsheet/shown-number` | 27 | The text of a formatted number, the same in the workbook grid and in portable content |
 | `flow/graph-runs` | 23 | Whole-graph execution: the same `WorkflowSchema` in, the same `RunResult.outputs` out |
 | `flow/run-diagnostics` | 14 | The run-time warnings for a graph that delivers nothing: an edge naming a port its source can never publish, and a route taken on a path that did not resolve. Half the rows pin when to stay silent |
 | `flow/port-activation` | 12 | Which output ports a node lights and what each carries: a chosen SUBSET via `__ports`, one port via `__port` / `branch`, and the declared-port fallbacks. One row records a real disagreement as a skip rather than omitting it |

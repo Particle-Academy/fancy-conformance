@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "spreadsheet/date-value",
+  "title": "A number under a date format, and the date or time it is",
+  "since": "0.75.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "A date cell keeps the whole value the file has: its time of day also under a format that shows the day alone, and its own layout beside displayFormat.",
+    "functions": {
+      "readDate": "readDate({value, code}) -> {value, format}: write a cell holding value with that formatCode to .xlsx and read it",
+      "writeDate": "writeDate({value, format}) -> string: the text of <v> in the .xlsx written for that cell"
+    },
+    "reference": "authored",
+    "referenceNote": "Written by hand from the meaning of the file format and the holy-sheet schema, on 2026-12-30, before the engines were run against them.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "python",
+        "package": "holy-sheet",
+        "symbol": "Agent"
+      }
+    ]
+  },
+  "notes": [
+    "Days are counted from 1899-12-30. Before March 1900 that is one day off an application that has a 29 February 1900.",
+    "A value reads as a date, or a date and time in UTC, whole to the second, rounded.",
+    "NOT COVERED: built-in formats 14 and 22, which are the layout of whoever opens the file; the engines return format.builtinFormat for them and check it in the round trip suite.",
+    "Discrimination: tests/discrimination-spreadsheet.test.ts carries a faithful control that passes every row and mutants that each fail an exact set of ids."
+  ]
+}

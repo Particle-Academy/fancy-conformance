@@ -2516,6 +2516,1958 @@
         }
       },
       "notes": "v is the CACHED computedValue only (plan 3.1). A value beside a formula with no cache is not a computed result, and reading it would let a file claim any figure it likes for a formula."
+    },
+    {
+      "id": "0033-code-two-decimals",
+      "title": "0.00 is a number of two places, and nothing is lost below a thousand",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 12.5,
+                  "format": {
+                    "formatCode": "0.00"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 12.5,
+                      "text": "12.50",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The commonest code in real files. Saying {kind: number} alone would show 12.5 as 13."
+    },
+    {
+      "id": "0034-code-no-separator",
+      "title": "The same code from a thousand up: the text has no comma, so it is reported",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.56,
+                  "format": {
+                    "formatCode": "0.00"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.56,
+                      "text": "1234.56",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "text is what the file shows. The portable format alone would show 1,234.56. canonical(v) is 1234.55999999999995 (section 6.1), so text is present."
+    },
+    {
+      "id": "0035-code-year",
+      "title": "A year under 0 stays 2024",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 2024,
+                  "format": {
+                    "formatCode": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 2024,
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "text equals canonical(v) and is omitted; a consumer that formats by itself would show 2,024, hence the report."
+    },
+    {
+      "id": "0036-code-brackets-positive",
+      "title": "Brackets for negatives: a positive number loses nothing",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.5,
+                  "format": {
+                    "formatCode": "#,##0.00;(#,##0.00)"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.5,
+                      "text": "1,234.50",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Whether something is lost depends on the VALUE as well as the code."
+    },
+    {
+      "id": "0037-code-brackets-negative",
+      "title": "Brackets for negatives: a negative number keeps them in its text",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": -1234.5,
+                  "format": {
+                    "formatCode": "#,##0.00;(#,##0.00)"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": -1234.5,
+                      "text": "(1,234.50)",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The second section shows the number without its sign: the brackets are the sign."
+    },
+    {
+      "id": "0038-code-currency-negative",
+      "title": "A currency code whose second section is red and in brackets",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": -1234.56,
+                  "format": {
+                    "formatCode": "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)",
+                    "currency": "USD"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": -1234.56,
+                      "text": "($1,234.56)",
+                      "format": {
+                        "kind": "currency",
+                        "decimals": 2,
+                        "currency": "USD"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The currency comes from the reader's format.currency, never from the sign in the code."
+    },
+    {
+      "id": "0039-code-currency-positive",
+      "title": "The same code and a positive amount: exact",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.56,
+                  "format": {
+                    "formatCode": "\"$\"#,##0.00_);[Red](\"$\"#,##0.00)",
+                    "currency": "USD"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.56,
+                      "text": "$1,234.56",
+                      "format": {
+                        "kind": "currency",
+                        "decimals": 2,
+                        "currency": "USD"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The space that _) leaves at the end is padding, not text."
+    },
+    {
+      "id": "0040-code-currency-sign-differs",
+      "title": "A currency whose sign in the file is not the portable one",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 5,
+                  "format": {
+                    "formatCode": "[$NZ$-1409]#,##0.00",
+                    "currency": "NZD"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 5,
+                      "text": "NZ$5.00",
+                      "format": {
+                        "kind": "currency",
+                        "decimals": 2,
+                        "currency": "NZD"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Section 6.2 shows NZD as 'NZD 5.00'. [$NZ$-1409] is a sign and a locale; the locale is not shown."
+    },
+    {
+      "id": "0041-code-sign-after",
+      "title": "A sign after the number",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.5,
+                  "format": {
+                    "formatCode": "#,##0.00 \"€\"",
+                    "currency": "EUR"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.5,
+                      "text": "1,234.50 €",
+                      "format": {
+                        "kind": "currency",
+                        "decimals": 2,
+                        "currency": "EUR"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Where the sign stands is not part of a portable format."
+    },
+    {
+      "id": "0042-code-sign-unnamed",
+      "title": "A sign the reader could not name is a number, never dollars",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234,
+                  "format": {
+                    "formatCode": "\"kr\"#,##0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234,
+                      "text": "kr1,234",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "kind currency with no currency means USD (section 6.2), so it must not be used here."
+    },
+    {
+      "id": "0043-code-percent",
+      "title": "A percentage in two sections that say the same",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": -0.125,
+                  "format": {
+                    "formatCode": "0.0%;-0.0%"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": -0.125,
+                      "text": "-12.5%",
+                      "format": {
+                        "kind": "percent",
+                        "decimals": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The minus of the second section is in the code itself; adding one more would show --12.5%."
+    },
+    {
+      "id": "0044-code-percent-space",
+      "title": "A space before the percent sign is shown",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 0.125,
+                  "format": {
+                    "formatCode": "0.00 %"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 0.125,
+                      "text": "12.50 %",
+                      "format": {
+                        "kind": "percent",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Text between the digits and the sign."
+    },
+    {
+      "id": "0045-code-word",
+      "title": "A unit beside the number",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 5,
+                  "format": {
+                    "formatCode": "0 \"kg\""
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 5,
+                      "text": "5 kg",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The unit survives in text only."
+    },
+    {
+      "id": "0046-code-accounting-zero",
+      "title": "The accounting format shows nothing owed as a dash",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 0,
+                  "format": {
+                    "formatCode": "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 0,
+                      "text": "-",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The third section has no digit that shows: ?? is two spaces, and the ends are trimmed."
+    },
+    {
+      "id": "0047-code-colour",
+      "title": "A colour alone is reported though the text is the same",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": -5,
+                  "format": {
+                    "formatCode": "#,##0;[Red]-#,##0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": -5,
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Red is how that file says negative. The section the value does not use has no colour to lose."
+    },
+    {
+      "id": "0048-code-leading-zeros",
+      "title": "Leading zeros are kept in the text",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 42,
+                  "format": {
+                    "formatCode": "00000"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 42,
+                      "text": "00042",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Postcodes and part numbers."
+    },
+    {
+      "id": "0049-code-optional-digits",
+      "title": "A decimal place that shows only when it is there",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1.5,
+                  "format": {
+                    "formatCode": "0.##"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1.5,
+                      "format": {
+                        "kind": "number",
+                        "decimals": 2
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "decimals counts the places the code has room for; the portable format alone would show 1.50."
+    },
+    {
+      "id": "0050-code-many-decimals",
+      "title": "More decimals than a portable format has",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 0.5,
+                  "format": {
+                    "formatCode": "0.000000000000"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 0.5,
+                      "text": "0.500000000000",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 10
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Section 3.2 allows 10. The text has the 12 the file shows."
+    },
+    {
+      "id": "0051-code-exponent",
+      "title": "Scientific notation has no portable format: the plain value",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.5,
+                  "format": {
+                    "formatCode": "0.00E+00"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.5,
+                      "format": {
+                        "kind": "number"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The fallback of section 6.3. {kind: number} has no decimals here, so a renderer must use text or canonical(v), never the 0-place default."
+    },
+    {
+      "id": "0052-code-scaled",
+      "title": "A code that shows thousands is not a number of that many digits",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234,
+                  "format": {
+                    "formatCode": "0.0,"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234,
+                      "format": {
+                        "kind": "number"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "Showing 1.2 for 1234 with nothing beside it to say thousands would be a wrong figure."
+    },
+    {
+      "id": "0053-code-hides-the-value",
+      "title": "An empty section hides a negative number; the content still shows it",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": -5,
+                  "format": {
+                    "formatCode": "0;;"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": -5,
+                      "format": {
+                        "kind": "number",
+                        "decimals": 0
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "A portable cell with a value is never shown as nothing without a report."
+    },
+    {
+      "id": "0054-code-condition",
+      "title": "A section chosen by a condition is not worked out",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 5,
+                  "format": {
+                    "formatCode": "[>=1000]0.0;0.00"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 5,
+                      "text": "5.0",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The first section's format, shown as section 6.2 does."
+    },
+    {
+      "id": "0055-code-beside-display-format",
+      "title": "displayFormat decides when a cell has both",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": 1234.5,
+                  "format": {
+                    "displayFormat": "number",
+                    "decimals": 1,
+                    "formatCode": "0.000"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "number",
+                      "v": 1234.5,
+                      "text": "1,234.5",
+                      "format": {
+                        "kind": "number",
+                        "decimals": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "As holy-sheet's writer does: the code is not written, so nothing shows it."
+    },
+    {
+      "id": "0056-date-own-layout",
+      "title": "A date in the file's own layout is shown as ISO, and reported",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": "2026-10-27",
+                  "format": {
+                    "displayFormat": "date",
+                    "formatCode": "dd/mm/yyyy"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [
+              {
+                "kind": "format-approximated",
+                "count": 1,
+                "where": [
+                  "/sheets/0/cells/A1"
+                ]
+              }
+            ],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "date",
+                      "v": "2026-10-27",
+                      "format": {
+                        "kind": "date"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "The date is exact; only its layout is not carried."
+    },
+    {
+      "id": "0057-date-format-hides-a-time",
+      "title": "A time of day under a date format is kept, and shown as its day",
+      "since": "0.75.0",
+      "tags": [
+        "from-holy-sheet"
+      ],
+      "fn": "toPortable",
+      "input": {
+        "model": {
+          "sheets": [
+            {
+              "name": "S",
+              "cells": {
+                "A1": {
+                  "value": "2026-10-27T12:00:00Z",
+                  "format": {
+                    "displayFormat": "date"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "selector": "S!A1"
+      },
+      "expected": {
+        "ok": true,
+        "content": {
+          "fancyContent": 1,
+          "source": {
+            "package": "holy-sheet",
+            "selector": {
+              "kind": "range",
+              "sheet": "S",
+              "start": "A1",
+              "end": "A1",
+              "headerRows": 0
+            }
+          },
+          "report": {
+            "dropped": [],
+            "approximated": [],
+            "guard": {
+              "findings": []
+            }
+          },
+          "items": [
+            {
+              "type": "table",
+              "headerRows": 0,
+              "rows": [
+                {
+                  "cells": [
+                    {
+                      "t": "datetime",
+                      "v": "2026-10-27T12:00:00Z",
+                      "text": "2026-10-27",
+                      "format": {
+                        "kind": "date"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "notes": "t follows the value and kind follows the format, so neither the time nor what the file shows is lost."
     }
   ]
 }

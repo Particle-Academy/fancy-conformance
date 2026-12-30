@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "spreadsheet/shown-number",
+  "title": "What a formatted number shows, in the grid and in portable content",
+  "since": "0.75.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "The text of a number under a cell format is the same in the workbook a person reads and in the content an agent reads.",
+    "functions": {
+      "show": "show({value, format}) -> string: the text of a cell, without the spaces at its ends. holy-sheet: text of the cell in Extractor::toPortable, or canonical(v) when it has none. fancy-sheets: formatCellValue"
+    },
+    "reference": "authored",
+    "referenceNote": "Written by hand from the rules in suites/exchange/SPEC.md section 6.3, on 2026-12-30.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/fancy-sheets",
+        "symbol": "formatCellValue"
+      }
+    ]
+  },
+  "notes": [
+    "Normative text: suites/exchange/SPEC.md sections 6.2 and 6.3.",
+    "NOT COVERED, because the two differ on purpose: exponents, scaling and conditions, which the grid shows and portable content does not work out; a section that hides a value, which the grid leaves blank and portable content never does; and \"0.##\" for a whole number, where applications differ about the point that is left (5. or 5).",
+    "Discrimination: tests/discrimination-spreadsheet.test.ts carries a faithful control that passes every row and mutants that each fail an exact set of ids."
+  ]
+}

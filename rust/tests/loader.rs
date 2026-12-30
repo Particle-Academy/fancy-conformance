@@ -409,7 +409,7 @@ fn the_exchange_suites_load_with_exact_counts() {
         ("exchange/csv", 12),
         ("exchange/from-dark-slide", 18),
         ("exchange/from-fine-print", 9),
-        ("exchange/from-holy-sheet", 32),
+        ("exchange/from-holy-sheet", 57),
         ("exchange/from-last-word", 22),
         ("exchange/limits", 32),
         ("exchange/number-display", 44),

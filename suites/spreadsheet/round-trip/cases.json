@@ -1,0 +1,1066 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/round-trip",
+  "cases": [
+    {
+      "id": "0001-text",
+      "title": "text",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "text"
+        }
+      },
+      "expected": {
+        "value": "text"
+      }
+    },
+    {
+      "id": "0002-text-with-leading-zeros",
+      "title": "text with leading zeros",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "007"
+        }
+      },
+      "expected": {
+        "value": "007"
+      }
+    },
+    {
+      "id": "0003-text-that-is-a-number",
+      "title": "text that is a number",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "12"
+        }
+      },
+      "expected": {
+        "value": "12"
+      }
+    },
+    {
+      "id": "0004-empty-text",
+      "title": "empty text",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": ""
+        }
+      },
+      "expected": {
+        "value": ""
+      }
+    },
+    {
+      "id": "0005-spaces-lines-and-tabs",
+      "title": "spaces, lines and tabs",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": " two  spaces\nline\ttab "
+        }
+      },
+      "expected": {
+        "value": " two  spaces\nline\ttab "
+      }
+    },
+    {
+      "id": "0006-text-that-begins-with",
+      "title": "text that begins with =",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "=not a formula"
+        }
+      },
+      "expected": {
+        "value": "=not a formula"
+      }
+    },
+    {
+      "id": "0007-zero",
+      "title": "zero",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 0
+        }
+      },
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "0008-a-decimal",
+      "title": "a decimal",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 0.1
+        }
+      },
+      "expected": {
+        "value": 0.1
+      }
+    },
+    {
+      "id": "0009-a-small-number",
+      "title": "a small number",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1e-07
+        }
+      },
+      "expected": {
+        "value": 1e-07
+      }
+    },
+    {
+      "id": "0010-a-very-small-number",
+      "title": "a very small number",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1.5e-20
+        }
+      },
+      "expected": {
+        "value": 1.5e-20
+      }
+    },
+    {
+      "id": "0011-a-small-number-half-way-between-two",
+      "title": "a small number half way between two",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 2.384185791015625e-07
+        }
+      },
+      "expected": {
+        "value": 2.38418579101562e-07
+      },
+      "notes": "15 digits are written, and a tie goes to the even one."
+    },
+    {
+      "id": "0012-a-negative-very-small-number",
+      "title": "a negative very small number",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": -2.5e-200
+        }
+      },
+      "expected": {
+        "value": -2.5e-200
+      }
+    },
+    {
+      "id": "0013-a-whole-number-past-64-bits",
+      "title": "a whole number past 64 bits",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1e+21
+        }
+      },
+      "expected": {
+        "value": 1e+21
+      }
+    },
+    {
+      "id": "0014-a-large-decimal",
+      "title": "a large decimal",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234567.891234
+        }
+      },
+      "expected": {
+        "value": 1234567.891234
+      }
+    },
+    {
+      "id": "0015-a-number-of-more-than-14-decimal-places",
+      "title": "a number of more than 14 decimal places",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 0.1234567890123456
+        }
+      },
+      "expected": {
+        "value": 0.12345678901235
+      },
+      "notes": "A number is written with 14 decimal places; a spreadsheet keeps 15 digits."
+    },
+    {
+      "id": "0016-false",
+      "title": "false",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": false
+        }
+      },
+      "expected": {
+        "value": false
+      }
+    },
+    {
+      "id": "0017-a-formula-and-its-result",
+      "title": "a formula and its result",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "formula": "1+1",
+          "computedValue": 2
+        }
+      },
+      "expected": {
+        "value": null,
+        "formula": "1+1",
+        "computedValue": 2
+      }
+    },
+    {
+      "id": "0018-a-formula-with-no-result",
+      "title": "a formula with no result",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "formula": "A9"
+        }
+      },
+      "expected": {
+        "value": null,
+        "formula": "A9"
+      }
+    },
+    {
+      "id": "0019-bold",
+      "title": "bold",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "bold": true
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "bold": true
+        }
+      }
+    },
+    {
+      "id": "0020-right",
+      "title": "right",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "textAlign": "right"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "textAlign": "right"
+        }
+      }
+    },
+    {
+      "id": "0021-auto",
+      "title": "auto",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "auto"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567
+      },
+      "notes": "It is what a cell with no format has."
+    },
+    {
+      "id": "0022-text-format",
+      "title": "text format",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "text"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "displayFormat": "text"
+        }
+      }
+    },
+    {
+      "id": "0023-text-in-a-text-format",
+      "title": "text in a text format",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "012",
+          "format": {
+            "displayFormat": "text"
+          }
+        }
+      },
+      "expected": {
+        "value": "012",
+        "format": {
+          "displayFormat": "text"
+        }
+      }
+    },
+    {
+      "id": "0024-number",
+      "title": "number",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "number"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "displayFormat": "number",
+          "decimals": 0
+        }
+      },
+      "notes": "The default is written out."
+    },
+    {
+      "id": "0025-percentage",
+      "title": "percentage",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "percentage"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "displayFormat": "percentage",
+          "decimals": 1
+        }
+      },
+      "notes": "The default is written out."
+    },
+    {
+      "id": "0026-currency",
+      "title": "currency",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "currency"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "USD"
+        }
+      },
+      "notes": "The defaults are written out."
+    },
+    {
+      "id": "0027-currency-nzd",
+      "title": "currency, NZD",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "displayFormat": "currency",
+            "decimals": 2,
+            "currency": "NZD"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "displayFormat": "currency",
+          "decimals": 2,
+          "currency": "NZD"
+        }
+      }
+    },
+    {
+      "id": "0028-date-with-a-time",
+      "title": "date with a time",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05T18:00:00Z",
+          "format": {
+            "displayFormat": "date"
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0029-datetime",
+      "title": "datetime",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05T18:00:01Z",
+          "format": {
+            "displayFormat": "datetime"
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:01Z",
+        "format": {
+          "displayFormat": "datetime"
+        }
+      }
+    },
+    {
+      "id": "0030-datetime-with-a-time-zone",
+      "title": "datetime with a time zone",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05T18:00:00+02:00",
+          "format": {
+            "displayFormat": "datetime"
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05T16:00:00Z",
+        "format": {
+          "displayFormat": "datetime"
+        }
+      },
+      "notes": "A spreadsheet date has no time zone; it is written in UTC."
+    },
+    {
+      "id": "0031-decimal-places-alone",
+      "title": "decimal places alone",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "decimals": 2
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "formatCode": "0.00"
+        }
+      },
+      "notes": "The code says the same: no thousands separator, two places."
+    },
+    {
+      "id": "0032-a-currency-with-no-display-format",
+      "title": "a currency with no display format",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "currency": "EUR"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567
+      },
+      "notes": "It says nothing without displayFormat: \"currency\"."
+    },
+    {
+      "id": "0033-a-format-code",
+      "title": "a format code",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "formatCode": "0.000 \"kg\""
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "formatCode": "0.000 \"kg\""
+        }
+      }
+    },
+    {
+      "id": "0034-more-than-10-decimal-places",
+      "title": "more than 10 decimal places",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "formatCode": "0.000000000000"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "formatCode": "0.000000000000"
+        }
+      }
+    },
+    {
+      "id": "0035-backgroundcolor",
+      "title": "backgroundColor",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "backgroundColor": "#AABBCC"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "backgroundColor": "#AABBCC"
+        }
+      }
+    },
+    {
+      "id": "0036-fontsize-11",
+      "title": "fontSize 11",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "fontSize": 11
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567
+      },
+      "notes": "It is the default size of a file."
+    },
+    {
+      "id": "0037-a-border",
+      "title": "a border",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "borderTop": "#FF0000"
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "borderTop": "#FF0000"
+        }
+      }
+    },
+    {
+      "id": "0038-a-double-border",
+      "title": "a double border",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "borderRight": {
+              "style": "double",
+              "color": "#00FF00"
+            }
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "borderRight": {
+            "style": "double",
+            "color": "#00FF00"
+          }
+        }
+      }
+    },
+    {
+      "id": "0039-a-border-with-no-color",
+      "title": "a border with no color",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1234.567,
+          "format": {
+            "borderBottom": {
+              "style": "dashed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "value": 1234.567,
+        "format": {
+          "borderBottom": {
+            "style": "dashed",
+            "color": "#000000"
+          }
+        }
+      },
+      "notes": "The default is written out."
+    },
+    {
+      "id": "0040-a-comment",
+      "title": "a comment",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1,
+          "comment": {
+            "text": "one\ntwo",
+            "author": "A"
+          }
+        }
+      },
+      "expected": {
+        "value": 1,
+        "comment": {
+          "text": "one\ntwo",
+          "author": "A"
+        }
+      }
+    },
+    {
+      "id": "0041-a-comment-with-no-author",
+      "title": "a comment with no author",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1,
+          "comment": {
+            "text": "t"
+          }
+        }
+      },
+      "expected": {
+        "value": 1,
+        "comment": {
+          "text": "t",
+          "author": "Author"
+        }
+      },
+      "notes": "The file must name one."
+    },
+    {
+      "id": "0042-a-comment-color",
+      "title": "a comment color",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 1,
+          "comment": {
+            "text": "t",
+            "author": "A",
+            "color": "#FF0000"
+          }
+        }
+      },
+      "expected": {
+        "value": 1,
+        "comment": {
+          "text": "t",
+          "author": "A"
+        }
+      },
+      "notes": "It is not written: a file holds it in the drawing of the note, not in the note."
+    },
+    {
+      "id": "0043-a-format-with-no-value",
+      "title": "a format with no value",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": null,
+          "format": {
+            "bold": true
+          }
+        }
+      },
+      "expected": {
+        "value": null,
+        "format": {
+          "bold": true
+        }
+      }
+    },
+    {
+      "id": "0044-a-year",
+      "title": "a year",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": 2024,
+          "format": {
+            "formatCode": "0"
+          }
+        }
+      },
+      "expected": {
+        "value": 2024,
+        "format": {
+          "formatCode": "0"
+        }
+      }
+    },
+    {
+      "id": "0045-formula-text-in-a-text-format",
+      "title": "formula text in a text format",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "=A9",
+          "format": {
+            "displayFormat": "text"
+          }
+        }
+      },
+      "expected": {
+        "value": "=A9",
+        "format": {
+          "displayFormat": "text"
+        }
+      }
+    },
+    {
+      "id": "0046-a-date-in-its-own-layout",
+      "title": "a date in its own layout",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05",
+          "format": {
+            "displayFormat": "date",
+            "formatCode": "dd/mm/yyyy"
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "dd/mm/yyyy"
+        }
+      }
+    },
+    {
+      "id": "0047-a-date-and-time-in-its-own-layout",
+      "title": "a date and time in its own layout",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05T18:00:00Z",
+          "format": {
+            "displayFormat": "datetime",
+            "formatCode": "d mmm yyyy, h:mm"
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "d mmm yyyy, h:mm"
+        }
+      }
+    },
+    {
+      "id": "0048-a-date-in-the-reader-s-own-layout",
+      "title": "a date in the reader's own layout",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05",
+          "format": {
+            "displayFormat": "date",
+            "builtinFormat": 14
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "builtinFormat": 14
+        }
+      }
+    },
+    {
+      "id": "0049-a-date-and-time-in-the-reader-s-own-layout",
+      "title": "a date and time in the reader's own layout",
+      "since": "0.75.0",
+      "tags": [
+        "round-trip"
+      ],
+      "fn": "roundTrip",
+      "input": {
+        "cell": {
+          "value": "2024-05-05T18:00:00Z",
+          "format": {
+            "displayFormat": "datetime",
+            "builtinFormat": 22
+          }
+        }
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "builtinFormat": 22
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,608 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/date-value",
+  "cases": [
+    {
+      "id": "0001-a-whole-day",
+      "title": "a whole day",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 1234,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "1903-05-18",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0002-a-time-of-day-in-a-date-format",
+      "title": "a time of day in a date format",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 1234.5,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "1903-05-18T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "notes": "The time was lost on reading, and again on writing."
+    },
+    {
+      "id": "0003-one-second-past-midnight",
+      "title": "one second past midnight",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417.00001157408,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "2024-05-05T00:00:01Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0004-less-than-half-a-second-past-midnight",
+      "title": "less than half a second past midnight",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417.000001,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0005-less-than-half-a-second-before-midnight",
+      "title": "less than half a second before midnight",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417.999999,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "2024-05-06",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "notes": "Rounded, not cut off: 23:59:59.9 is the next day."
+    },
+    {
+      "id": "0006-before-the-first-day",
+      "title": "before the first day",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": -1.5,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "1899-12-28T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0007-a-date-and-time-format",
+      "title": "a date and time format",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 1234.5,
+        "code": "yyyy-mm-dd hh:mm:ss"
+      },
+      "expected": {
+        "value": "1903-05-18T12:00:00Z",
+        "format": {
+          "displayFormat": "datetime"
+        }
+      }
+    },
+    {
+      "id": "0008-a-time-alone",
+      "title": "a time alone",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 0.25,
+        "code": "h:mm"
+      },
+      "expected": {
+        "value": "1899-12-30T06:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "h:mm"
+        }
+      }
+    },
+    {
+      "id": "0009-hours-that-go-past-24",
+      "title": "hours that go past 24",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 1.5,
+        "code": "[h]:mm"
+      },
+      "expected": {
+        "value": "1899-12-31T12:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "[h]:mm"
+        }
+      }
+    },
+    {
+      "id": "0010-the-last-second-a-date-can-hold",
+      "title": "the last second a date can hold",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 2958465.5,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "9999-12-31T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0011-a-number-no-date-can-hold",
+      "title": "a number no date can hold",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 2958466,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": 2958466,
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "notes": "The year 10000. It stays the number the file has."
+    },
+    {
+      "id": "0012-a-number-far-past-any-date",
+      "title": "a number far past any date",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 1000000000000000.0,
+        "code": "yyyy-mm-dd hh:mm:ss"
+      },
+      "expected": {
+        "value": 1000000000000000.0,
+        "format": {
+          "displayFormat": "datetime"
+        }
+      }
+    },
+    {
+      "id": "0013-a-negative-number-no-date-can-hold",
+      "title": "a negative number no date can hold",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": -800000,
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": -800000,
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0014-text",
+      "title": "text",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": "TBD",
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "TBD",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0015-text-that-is-a-number",
+      "title": "text that is a number",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": "42",
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "42",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "notes": "Text in a date cell stays text; as a number it would be a day in 1900."
+    },
+    {
+      "id": "0016-text-with-leading-zeros",
+      "title": "text with leading zeros",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": "007",
+        "code": "yyyy-mm-dd hh:mm:ss"
+      },
+      "expected": {
+        "value": "007",
+        "format": {
+          "displayFormat": "datetime"
+        }
+      }
+    },
+    {
+      "id": "0017-text-a-date-parser-accepts-12-rooms",
+      "title": "text a date parser accepts: 12 rooms",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": "12 rooms",
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "12 rooms",
+        "format": {
+          "displayFormat": "date"
+        }
+      }
+    },
+    {
+      "id": "0018-text-a-date-parser-accepts-room-12",
+      "title": "text a date parser accepts: Room 12",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": "Room 12",
+        "code": "yyyy-mm-dd"
+      },
+      "expected": {
+        "value": "Room 12",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "notes": "A lenient date parser reads this as December 2001."
+    },
+    {
+      "id": "0019-a-layout-with-month-names",
+      "title": "a layout with month names",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417,
+        "code": "d mmmm yyyy"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "d mmmm yyyy"
+        }
+      }
+    },
+    {
+      "id": "0020-a-layout-with-points",
+      "title": "a layout with points",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417,
+        "code": "dd.mm.yyyy"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "dd.mm.yyyy"
+        }
+      }
+    },
+    {
+      "id": "0021-a-layout-with-a-locale",
+      "title": "a layout with a locale",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417,
+        "code": "[$-407]dddd, d. mmmm yyyy"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "[$-407]dddd, d. mmmm yyyy"
+        }
+      }
+    },
+    {
+      "id": "0022-a-layout-with-words",
+      "title": "a layout with words",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417,
+        "code": "\"on\" d/m/yy"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "\"on\" d/m/yy"
+        }
+      }
+    },
+    {
+      "id": "0023-the-capitals-of-another-application",
+      "title": "the capitals of another application",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417,
+        "code": "YYYY-MM-DD"
+      },
+      "expected": {
+        "value": "2024-05-05",
+        "format": {
+          "displayFormat": "date",
+          "formatCode": "YYYY-MM-DD"
+        }
+      }
+    },
+    {
+      "id": "0024-a-day-and-time-in-another-order",
+      "title": "a day and time in another order",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417.75,
+        "code": "dd/mm/yyyy hh:mm"
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "dd/mm/yyyy hh:mm"
+        }
+      }
+    },
+    {
+      "id": "0025-twelve-hours",
+      "title": "twelve hours",
+      "since": "0.75.0",
+      "tags": [
+        "read"
+      ],
+      "fn": "readDate",
+      "input": {
+        "value": 45417.75,
+        "code": "m/d/yy h:mm AM/PM"
+      },
+      "expected": {
+        "value": "2024-05-05T18:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "m/d/yy h:mm AM/PM"
+        }
+      }
+    },
+    {
+      "id": "0026-written-a-whole-day",
+      "title": "written: a whole day",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "1903-05-18",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "1234"
+    },
+    {
+      "id": "0027-written-a-time-of-day-in-a-date-format",
+      "title": "written: a time of day in a date format",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "1903-05-18T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "1234.5"
+    },
+    {
+      "id": "0028-written-less-than-half-a-second-before-midnight",
+      "title": "written: less than half a second before midnight",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "2024-05-06",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "45418"
+    },
+    {
+      "id": "0029-written-before-the-first-day",
+      "title": "written: before the first day",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "1899-12-28T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "-1.5"
+    },
+    {
+      "id": "0030-written-a-time-alone",
+      "title": "written: a time alone",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "1899-12-30T06:00:00Z",
+        "format": {
+          "displayFormat": "datetime",
+          "formatCode": "h:mm"
+        }
+      },
+      "expected": "0.25"
+    },
+    {
+      "id": "0031-written-the-last-second-a-date-can-hold",
+      "title": "written: the last second a date can hold",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": "9999-12-31T12:00:00Z",
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "2958465.5"
+    },
+    {
+      "id": "0032-written-a-number-no-date-can-hold",
+      "title": "written: a number no date can hold",
+      "since": "0.75.0",
+      "tags": [
+        "write"
+      ],
+      "fn": "writeDate",
+      "input": {
+        "value": 2958466,
+        "format": {
+          "displayFormat": "date"
+        }
+      },
+      "expected": "2958466"
+    }
+  ]
+}

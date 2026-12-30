@@ -30,6 +30,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent / "suites"
 SINCE = "0.37.0"
 SINCE_MIXED_PAGES = "0.44.0"
+SINCE_FORMAT_CODES = "0.75.0"
 SINCE_MIXED_DOCX = "0.45.0"
 SINCE_SHAPES = "0.63.0"
 SUITE_SINCE = {"doc-model/page-refusal": SINCE_MIXED_PAGES}
@@ -2338,6 +2339,259 @@ def from_holy_sheet_suite() -> Suite:
             )
         ),
         note="v is the CACHED computedValue only (plan 3.1). A value beside a formula with no cache is not a computed result, and reading it would let a file claim any figure it likes for a formula.",
+    )
+
+    # SPEC 6.3: a number shown by a raw format code. One cell, one row each.
+    def coded(
+        cid: str,
+        title: str,
+        cell: dict[str, Any],
+        out: dict[str, Any],
+        reported: bool,
+        note: str,
+    ) -> None:
+        entries = [ent("format-approximated", 1, ["/sheets/0/cells/A1"])]
+        s.add(
+            cid,
+            title,
+            f,
+            {"model": wb(sh("S", {"A1": cell})), "selector": "S!A1"},
+            ok_content(
+                content(
+                    table(row(out), headerRows=0),
+                    source=hs_src(**rsel("S", "A1", "A1", 0)),
+                    report=report(approximated=entries) if reported else EMPTY_REPORT,
+                )
+            ),
+            note,
+            since=SINCE_FORMAT_CODES,
+        )
+
+    def num(code: str, v: float, currency: str | None = None) -> dict[str, Any]:
+        fmt: dict[str, Any] = {"formatCode": code}
+        if currency is not None:
+            fmt["currency"] = currency
+        return {"value": v, "format": fmt}
+
+    def got(v: float, text: str | None, kind: str = "number", **k: Any) -> dict[str, Any]:
+        out: dict[str, Any] = {"t": "number", "v": v}
+        if text is not None:
+            out["text"] = text
+        out["format"] = {"kind": kind, **k}
+        return out
+
+    accounting = r'_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)'
+    dollars = '"$"#,##0.00_);[Red]("$"#,##0.00)'
+    coded(
+        "0033-code-two-decimals",
+        "0.00 is a number of two places, and nothing is lost below a thousand",
+        num("0.00", 12.5),
+        got(12.5, "12.50", decimals=2),
+        False,
+        "The commonest code in real files. Saying {kind: number} alone would show 12.5 as 13.",
+    )
+    coded(
+        "0034-code-no-separator",
+        "The same code from a thousand up: the text has no comma, so it is reported",
+        num("0.00", 1234.56),
+        got(1234.56, "1234.56", decimals=2),
+        True,
+        "text is what the file shows. The portable format alone would show 1,234.56. canonical(v) is 1234.55999999999995 (section 6.1), so text is present.",
+    )
+    coded(
+        "0035-code-year",
+        "A year under 0 stays 2024",
+        num("0", 2024),
+        got(2024, None, decimals=0),
+        True,
+        "text equals canonical(v) and is omitted; a consumer that formats by itself would show 2,024, hence the report.",
+    )
+    coded(
+        "0036-code-brackets-positive",
+        "Brackets for negatives: a positive number loses nothing",
+        num("#,##0.00;(#,##0.00)", 1234.5),
+        got(1234.5, "1,234.50", decimals=2),
+        False,
+        "Whether something is lost depends on the VALUE as well as the code.",
+    )
+    coded(
+        "0037-code-brackets-negative",
+        "Brackets for negatives: a negative number keeps them in its text",
+        num("#,##0.00;(#,##0.00)", -1234.5),
+        got(-1234.5, "(1,234.50)", decimals=2),
+        True,
+        "The second section shows the number without its sign: the brackets are the sign.",
+    )
+    coded(
+        "0038-code-currency-negative",
+        "A currency code whose second section is red and in brackets",
+        num(dollars, -1234.56, "USD"),
+        got(-1234.56, "($1,234.56)", "currency", decimals=2, currency="USD"),
+        True,
+        "The currency comes from the reader's format.currency, never from the sign in the code.",
+    )
+    coded(
+        "0039-code-currency-positive",
+        "The same code and a positive amount: exact",
+        num(dollars, 1234.56, "USD"),
+        got(1234.56, "$1,234.56", "currency", decimals=2, currency="USD"),
+        False,
+        "The space that _) leaves at the end is padding, not text.",
+    )
+    coded(
+        "0040-code-currency-sign-differs",
+        "A currency whose sign in the file is not the portable one",
+        num("[$NZ$-1409]#,##0.00", 5, "NZD"),
+        got(5, "NZ$5.00", "currency", decimals=2, currency="NZD"),
+        True,
+        "Section 6.2 shows NZD as 'NZD 5.00'. [$NZ$-1409] is a sign and a locale; the locale is not shown.",
+    )
+    coded(
+        "0041-code-sign-after",
+        "A sign after the number",
+        num('#,##0.00 "\u20ac"', 1234.5, "EUR"),
+        got(1234.5, "1,234.50 \u20ac", "currency", decimals=2, currency="EUR"),
+        True,
+        "Where the sign stands is not part of a portable format.",
+    )
+    coded(
+        "0042-code-sign-unnamed",
+        "A sign the reader could not name is a number, never dollars",
+        num('"kr"#,##0', 1234),
+        got(1234, "kr1,234", decimals=0),
+        True,
+        "kind currency with no currency means USD (section 6.2), so it must not be used here.",
+    )
+    coded(
+        "0043-code-percent",
+        "A percentage in two sections that say the same",
+        num("0.0%;-0.0%", -0.125),
+        got(-0.125, "-12.5%", "percent", decimals=1),
+        False,
+        "The minus of the second section is in the code itself; adding one more would show --12.5%.",
+    )
+    coded(
+        "0044-code-percent-space",
+        "A space before the percent sign is shown",
+        num("0.00 %", 0.125),
+        got(0.125, "12.50 %", "percent", decimals=2),
+        True,
+        "Text between the digits and the sign.",
+    )
+    coded(
+        "0045-code-word",
+        "A unit beside the number",
+        num('0 "kg"', 5),
+        got(5, "5 kg", decimals=0),
+        True,
+        "The unit survives in text only.",
+    )
+    coded(
+        "0046-code-accounting-zero",
+        "The accounting format shows nothing owed as a dash",
+        num(accounting, 0),
+        got(0, "-", decimals=2),
+        True,
+        "The third section has no digit that shows: ?? is two spaces, and the ends are trimmed.",
+    )
+    coded(
+        "0047-code-colour",
+        "A colour alone is reported though the text is the same",
+        num("#,##0;[Red]-#,##0", -5),
+        got(-5, None, decimals=0),
+        True,
+        "Red is how that file says negative. The section the value does not use has no colour to lose.",
+    )
+    coded(
+        "0048-code-leading-zeros",
+        "Leading zeros are kept in the text",
+        num("00000", 42),
+        got(42, "00042", decimals=0),
+        True,
+        "Postcodes and part numbers.",
+    )
+    coded(
+        "0049-code-optional-digits",
+        "A decimal place that shows only when it is there",
+        num("0.##", 1.5),
+        got(1.5, None, decimals=2),
+        True,
+        "decimals counts the places the code has room for; the portable format alone would show 1.50.",
+    )
+    coded(
+        "0050-code-many-decimals",
+        "More decimals than a portable format has",
+        num("0.000000000000", 0.5),
+        got(0.5, "0.500000000000", decimals=10),
+        True,
+        "Section 3.2 allows 10. The text has the 12 the file shows.",
+    )
+    coded(
+        "0051-code-exponent",
+        "Scientific notation has no portable format: the plain value",
+        num("0.00E+00", 1234.5),
+        got(1234.5, None),
+        True,
+        "The fallback of section 6.3. {kind: number} has no decimals here, so a renderer must use text or canonical(v), never the 0-place default.",
+    )
+    coded(
+        "0052-code-scaled",
+        "A code that shows thousands is not a number of that many digits",
+        num("0.0,", 1234),
+        got(1234, None),
+        True,
+        "Showing 1.2 for 1234 with nothing beside it to say thousands would be a wrong figure.",
+    )
+    coded(
+        "0053-code-hides-the-value",
+        "An empty section hides a negative number; the content still shows it",
+        num("0;;", -5),
+        got(-5, None, decimals=0),
+        True,
+        "A portable cell with a value is never shown as nothing without a report.",
+    )
+    coded(
+        "0054-code-condition",
+        "A section chosen by a condition is not worked out",
+        num("[>=1000]0.0;0.00", 5),
+        got(5, "5.0", decimals=1),
+        True,
+        "The first section's format, shown as section 6.2 does.",
+    )
+    coded(
+        "0055-code-beside-display-format",
+        "displayFormat decides when a cell has both",
+        {
+            "value": 1234.5,
+            "format": {"displayFormat": "number", "decimals": 1, "formatCode": "0.000"},
+        },
+        got(1234.5, "1,234.5", decimals=1),
+        False,
+        "As holy-sheet's writer does: the code is not written, so nothing shows it.",
+    )
+    coded(
+        "0056-date-own-layout",
+        "A date in the file's own layout is shown as ISO, and reported",
+        {
+            "value": "2026-10-27",
+            "format": {"displayFormat": "date", "formatCode": "dd/mm/yyyy"},
+        },
+        {"t": "date", "v": "2026-10-27", "format": {"kind": "date"}},
+        True,
+        "The date is exact; only its layout is not carried.",
+    )
+    coded(
+        "0057-date-format-hides-a-time",
+        "A time of day under a date format is kept, and shown as its day",
+        {"value": "2026-10-27T12:00:00Z", "format": {"displayFormat": "date"}},
+        {
+            "t": "datetime",
+            "v": "2026-10-27T12:00:00Z",
+            "text": "2026-10-27",
+            "format": {"kind": "date"},
+        },
+        False,
+        "t follows the value and kind follows the format, so neither the time nor what the file shows is lost.",
     )
     return s
 

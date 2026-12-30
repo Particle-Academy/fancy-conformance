@@ -166,6 +166,9 @@ the template engine belongs in this fixture repository.
    every mutant. Rows come from `scripts/build-exchange-cases.py`; edit the
    generator, regenerate, and re-run both. A mutant whose set goes EMPTY is a
    hazard no row catches any more: add a row, never delete the mutant.
+   **`spreadsheet/*` has one too**, `tests/spreadsheet-probe.ts`. Its rows are written
+   by hand in `cases.json`; there is no generator. The probe goes from what is written
+   to what is read back and never makes an .xlsx.
 4. **Goldens captured from Google Sheets** (`formula/*`, for fancy-formula)
    use `reference: "google-sheets"` with a `referenceNote` naming the capture.
    They come ONLY from `scripts/build-formula-cases.py`, which refuses an export

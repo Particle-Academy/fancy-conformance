@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "spreadsheet/number-format",
+  "title": "A number format code in a file: the format read, and the code written back",
+  "since": "0.75.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "A code becomes displayFormat, decimals and currency only when those describe it exactly. Any other code comes back verbatim as formatCode, so a number never shows differently after being read and written.",
+    "functions": {
+      "readFormat": "readFormat({code}) -> {format, rewrites}: write a numeric cell with that formatCode to .xlsx, read it (format), write what was read and take the code in the file (rewrites)"
+    },
+    "reference": "authored",
+    "referenceNote": "Written by hand from the meaning of the file format and the holy-sheet schema, on 2026-12-30, before the engines were run against them.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "python",
+        "package": "holy-sheet",
+        "symbol": "Agent"
+      }
+    ]
+  },
+  "notes": [
+    "currency beside a formatCode names the currency only when the code is certain about it. A guess shows an amount in the wrong money.",
+    "NOT COVERED: codes that show a date (spreadsheet/date-value), and codes longer than 255 characters, which a file cannot hold.",
+    "Discrimination: tests/discrimination-spreadsheet.test.ts carries a faithful control that passes every row and mutants that each fail an exact set of ids."
+  ]
+}

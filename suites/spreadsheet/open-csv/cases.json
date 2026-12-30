@@ -1,0 +1,505 @@
+{
+  "$schema": "../../../schema/case-table.schema.json",
+  "suite": "spreadsheet/open-csv",
+  "cases": [
+    {
+      "id": "0001-007-is-text",
+      "title": "007 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n007,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "007",
+        "B2": "y"
+      },
+      "notes": "Opening an id must not change it."
+    },
+    {
+      "id": "0002-00-5-is-text",
+      "title": "00.5 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n00.5,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "00.5",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0003-15550100-is-text",
+      "title": "+15550100 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n+15550100,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "+15550100",
+        "B2": "y"
+      },
+      "notes": "A telephone number."
+    },
+    {
+      "id": "0004-12e5-is-text",
+      "title": "12E5 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n12E5,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "12E5",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0005-5-is-text",
+      "title": ".5 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n.5,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": ".5",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0006-5-is-text",
+      "title": "5. is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n5.,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "5.",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0007-0-is-text",
+      "title": "-0 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n-0,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "-0",
+        "B2": "y"
+      },
+      "notes": "As a number it would be saved as 0."
+    },
+    {
+      "id": "0008-1234567890123456-is-text",
+      "title": "1234567890123456 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n1234567890123456,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "1234567890123456",
+        "B2": "y"
+      },
+      "notes": "Sixteen digits, one more than a spreadsheet keeps."
+    },
+    {
+      "id": "0009-0x10-is-text",
+      "title": "0x10 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n0x10,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "0x10",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0010-infinity-is-text",
+      "title": "Infinity is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\nInfinity,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "Infinity",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0011-1-234-is-text",
+      "title": "1,234 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n\"1,234\",y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "1,234",
+        "B2": "y"
+      },
+      "notes": "A thousands separator in one country and a decimal point in another."
+    },
+    {
+      "id": "0012-1-1-is-text",
+      "title": "=1+1 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n=1+1,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "=1+1",
+        "B2": "y"
+      },
+      "notes": "Text, not a formula."
+    },
+    {
+      "id": "0013-2024-05-05-is-text",
+      "title": "2024-05-05 is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n2024-05-05,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "2024-05-05",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0014-true-is-text",
+      "title": "TRUE is text",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\nTRUE,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "TRUE",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0015-0-is-a-number",
+      "title": "0 is a number",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n0,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 0,
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0016-12-is-a-number",
+      "title": "-12 is a number",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n-12,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": -12,
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0017-123456789012345-is-a-number",
+      "title": "123456789012345 is a number",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n123456789012345,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 123456789012345,
+        "B2": "y"
+      },
+      "notes": "Fifteen digits."
+    },
+    {
+      "id": "0018-1234-56-is-a-number",
+      "title": "1234.56 is a number",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n1234.56,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 1234.56,
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0019-3-00-is-a-number",
+      "title": "3.00 is a number",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n3.00,y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 3,
+        "B2": "y"
+      },
+      "notes": "The two places are its format, not its value."
+    },
+    {
+      "id": "0020-spaces-around-a-field-are-part-of-it",
+      "title": "spaces around a field are part of it",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n\" 12 \",y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": " 12 ",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0021-a-quote-inside-a-field",
+      "title": "a quote inside a field",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n5\" pipe,say \"hi\""
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "5\" pipe",
+        "B2": "say \"hi\""
+      },
+      "notes": "A quote opens a quoted field only at its start. Read as an opening quote, it swallows the rest of the file."
+    },
+    {
+      "id": "0022-a-doubled-quote",
+      "title": "a doubled quote",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n\"a \"\"b\"\"\",y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "a \"b\"",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0023-a-comma-and-a-line-end-inside-quotes",
+      "title": "a comma and a line end inside quotes",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n\"a, b\nc\",y"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "a, b\nc",
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0024-windows-line-ends",
+      "title": "Windows line ends",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\r\n1,y\r\n"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 1,
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0025-old-mac-line-ends",
+      "title": "old Mac line ends",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\r1,y\r"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": 1,
+        "B2": "y"
+      }
+    },
+    {
+      "id": "0026-an-empty-field",
+      "title": "an empty field",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n,y\n2,"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "B2": "y",
+        "A3": 2
+      },
+      "notes": "Nothing, not empty text and not 0."
+    },
+    {
+      "id": "0027-ids-beside-numbers",
+      "title": "ids beside numbers",
+      "since": "0.75.0",
+      "tags": [
+        "open-csv"
+      ],
+      "fn": "openCsv",
+      "input": {
+        "csv": "v,x\n007,y\n12,z"
+      },
+      "expected": {
+        "A1": "v",
+        "B1": "x",
+        "A2": "007",
+        "B2": "y",
+        "A3": 12,
+        "B3": "z"
+      },
+      "notes": "Each field on its own: one id does not turn the numbers of its column into text."
+    }
+  ]
+}

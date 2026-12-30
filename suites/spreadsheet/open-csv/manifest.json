@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "spreadsheet/open-csv",
+  "title": "The cell values a CSV opens to, in the grid and in a file",
+  "since": "0.75.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "Opening a CSV in the workbook and converting it to a file give the same values at the same addresses.",
+    "functions": {
+      "openCsv": "openCsv({csv}) -> {address: value}: every cell that is not empty. holy-sheet: fromCsv, write to .xlsx, read. fancy-sheets: csvToWorkbook"
+    },
+    "reference": "authored",
+    "referenceNote": "Written by hand from the meaning of the file format and the holy-sheet schema, on 2026-12-30, before the engines were run against them.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "python",
+        "package": "holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/fancy-sheets",
+        "symbol": "csvToWorkbook"
+      }
+    ]
+  },
+  "notes": [
+    "The first row is text in every row here: holy-sheet reads it as headers.",
+    "NOT COVERED: a byte order mark. fancy-sheets keeps it in the first cell so that saving gives the same file, and holy-sheet takes it off.",
+    "Discrimination: tests/discrimination-spreadsheet.test.ts carries a faithful control that passes every row and mutants that each fail an exact set of ids."
+  ]
+}

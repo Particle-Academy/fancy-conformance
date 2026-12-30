@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schema/suite-manifest.schema.json",
+  "suite": "spreadsheet/from-csv",
+  "title": "CSV text to typed columns and rows",
+  "since": "0.75.0",
+  "caseFormat": "table",
+  "cases": "cases.json",
+  "contract": {
+    "summary": "A field is a number only when writing that number gives the field back. An id is never changed by reading the file it is in.",
+    "functions": {
+      "fromCsv": "fromCsv({csv, options?}) -> {columns, rows}: the first sheet of the schema fromCsv returns. A cell {value: \"007\"} is text the writer must not turn into a number"
+    },
+    "reference": "authored",
+    "referenceNote": "Written by hand from the meaning of the file format and the holy-sheet schema, on 2026-12-30, before the engines were run against them.",
+    "implementations": [
+      {
+        "language": "php",
+        "package": "particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "node",
+        "package": "@particle-academy/holy-sheet",
+        "symbol": "Agent"
+      },
+      {
+        "language": "python",
+        "package": "holy-sheet",
+        "symbol": "Agent"
+      }
+    ]
+  },
+  "notes": [
+    "A string cell is wrapped as {value} exactly when the bare string would be taken for a number or a formula by the writer.",
+    "A column named like money (price) is a currency column, US dollars. That is fromCsv naming a default for a new sheet, not a reader naming a sign.",
+    "Discrimination: tests/discrimination-spreadsheet.test.ts carries a faithful control that passes every row and mutants that each fail an exact set of ids."
+  ]
+}

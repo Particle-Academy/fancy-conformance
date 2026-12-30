@@ -10,8 +10,18 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-30
+
 ### Added
 
+- Seven `spreadsheet/*` suites, 230 rows: `number-format`, `date-value`,
+  `formula-result`, `round-trip`, `from-csv`, `open-csv` and `shown-number`. They pin
+  what is kept when a spreadsheet or a .csv is read, opened in the grid and written
+  again. holy-sheet runs them in PHP, Node and Python, except `shown-number`, which is
+  PHP and fancy-sheets; fancy-sheets also runs `open-csv`. **What to do:** nothing, unless
+  you maintain one of those packages.
+- 25 `exchange/from-holy-sheet` rows (0033-0057) and SPEC section 6.3, for a number shown
+  by a raw format code and for dates with a layout or a time of their own.
 - Six `shared/trading-pnl` rows for average cost when the average price does not
   divide evenly, and for an inverse position opened at two prices. Buying 1,000 at
   10.00 and 2,000 at 10.01 and selling all of it at 10.01 is a profit of `10.00`; a
@@ -19,6 +29,17 @@ promising otherwise until 1.0.
   row's note. fancy-trading-js 0.3.0 passes them and 0.2.1 fails five; the sixth is a
   FIFO control. The 11 earlier rows are unchanged. **What to do:** if you run this
   suite, keep an average-cost lot's exact total cost and round only the result.
+
+### Changed
+
+- **BREAKING:** `exchange/*` content from holy-sheet: a number with a `formatCode` is
+  no longer always `{kind: "number"}` with its plain value as text. It gets the closest
+  portable format, with decimals, percentage and currency, and `text` is what the file
+  shows. `format-approximated` is reported only where the portable format alone would
+  show something else, and is now also reported for a date whose own layout is not
+  carried. A code with no portable form (an exponent, a fraction) is as before. **What to
+  do:** a consumer that prints `text`, or the plain value when there is none, needs no
+  change. An implementation must pass rows 0033-0057.
 
 ## [0.74.0] - 2026-12-28
 
