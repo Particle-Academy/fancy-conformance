@@ -10,6 +10,12 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Fixed
+
+- The note on `merge-unread` said dark-slide's pptx reader cannot read merged cells
+  "today". It now says what the kind is for: a file reader that cannot read merges.
+  Wording only. No row changed.
+
 ## [0.75.0] - 2026-12-30
 
 ### Added

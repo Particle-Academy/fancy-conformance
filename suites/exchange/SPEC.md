@@ -220,7 +220,7 @@ list.
 | `layout-not-preserved` | approximated | positions, page breaks, rules, paragraph spacing and table geometry |
 | `markup-as-text` | approximated | markdown or html source text was kept literally |
 | `merge-flattened` | approximated | a merged region was unmerged |
-| `merge-unread` | approximated | the reader cannot read merges (dark-slide pptx today) |
+| `merge-unread` | approximated | the file reader cannot read merges, as the pptx readers could not up to dark-slide 0.23.0, dark-slide-js 0.20.3 and dark-slide-py 0.15.3; a reader that reads them never emits it |
 | `quote-flattened` | approximated | a quote's blocks were lifted out of it |
 | `structure-not-recovered` | approximated | a PDF page was read as text only |
 | `typed-as-text` | approximated | a typed value (number, bool, date, datetime, error) became display text |

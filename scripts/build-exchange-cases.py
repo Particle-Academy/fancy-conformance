@@ -5476,7 +5476,7 @@ META: dict[str, tuple[str, dict[str, str], list[dict[str, str]], list[str]]] = {
         },
         DS,
         [
-            "SPEC section 10.3. Spans are read from the MODEL here; merge-unread is the pptx reader's kind until it reads them, so no row in this suite emits it."
+            "SPEC section 10.3. Spans are read from the MODEL here; merge-unread is for a file reader that cannot read merges, as the pptx readers could not up to dark-slide 0.23.0, dark-slide-js 0.20.3 and dark-slide-py 0.15.3, so no row in this suite emits it."
         ],
     ),
     "exchange/from-fine-print": (
