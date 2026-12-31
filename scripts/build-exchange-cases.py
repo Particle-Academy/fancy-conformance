@@ -4890,9 +4890,9 @@ def doc_model_suite() -> Suite:
             "document",
             fields(
                 ["title", "blocks", "page", "defaultFont", "defaultSize", "meta"],
-                lw=["comments"],
+                lw=["comments", "styles"],
             ),
-            "Deliberate delta: last-word documents carry top-level review comments (Word comments, from its comments release); fine-print has none yet. meta ({author}) is SHARED since fine-print's mixed-pages release: it writes the PDF's Author and an {author} band token from it.",
+            "Deliberate delta: last-word documents carry top-level review comments (Word comments, from its comments release); fine-print has none yet. styles (sizes and spacing by kind of text, from last-word 0.24.0) is last-word only too: fine-print draws a document in its own look. meta ({author}) is SHARED since fine-print's mixed-pages release: it writes the PDF's Author and an {author} band token from it.",
         ),
         (
             "0002-page",

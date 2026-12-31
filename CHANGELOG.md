@@ -10,6 +10,12 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Changed
+
+- `doc-model/shared` 0001-document lists `styles` in `lastWordOnly`: the sizes and spacing a last-word document sets
+  for itself, from last-word 0.24.0 (Node 0.20.0, Python 0.15.0). **What to do:** nothing, unless you maintain
+  last-word; its older versions fail this row.
+
 ### Fixed
 
 - The note on `merge-unread` said dark-slide's pptx reader cannot read merged cells

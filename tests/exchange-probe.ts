@@ -1999,7 +1999,7 @@ function schemas(m: Mutations): { lw: Record<string, string[]>; fp: Record<strin
   lw.paragraph!.push("revision");
   lw.heading!.push("revision");
   lw.listItem!.push("revision");
-  lw.document!.push("comments");
+  lw.document!.push("comments", "styles");
   if (!m.lastWordNoFootnote) lw.run!.push("footnote");
   if (!m.lastWordNoMeta) lw.document!.push("meta");
   if (!m.lastWordNoPageVariants) lw.page!.push("firstHeader", "firstFooter", "evenHeader", "evenFooter");
