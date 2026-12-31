@@ -10,6 +10,8 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-30
+
 ### Changed
 
 - `doc-model/shared` 0001-document lists `styles` in `lastWordOnly`: the sizes and spacing a last-word document sets
